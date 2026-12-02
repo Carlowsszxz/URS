@@ -5953,6 +5953,246 @@ body.user-is-keyboard-navigating .special-design-badge:focus {
     display: none;
 }
 
+/* Profile editor follows the flat editorial styling used by the shared shell. */
+#editProfileModal {
+    padding: 20px;
+    background: rgba(55, 37, 30, 0.42);
+}
+
+#editProfileModal .modal-content {
+    display: flex;
+    width: min(100%, 460px);
+    max-width: 460px;
+    max-height: calc(100vh - 40px);
+    overflow: hidden;
+    flex-direction: column;
+    border: 1px solid var(--feed-border);
+    border-radius: 6px;
+    background: var(--feed-card);
+    box-shadow: none !important;
+    animation: none;
+}
+
+#editProfileModal .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 18px;
+    border-bottom: 1px solid var(--feed-border-light);
+    border-radius: 0;
+    background: var(--feed-ivory);
+    color: var(--feed-brown);
+}
+
+#editProfileModal .modal-header h2 {
+    margin: 0;
+    color: var(--feed-brown);
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 21px;
+    font-weight: 700;
+    letter-spacing: -0.2px;
+}
+
+#editProfileModal .modal-close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--feed-muted);
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+    transition: none;
+}
+
+#editProfileModal .modal-close:hover,
+#editProfileModal .modal-close:focus-visible {
+    border-color: var(--feed-border);
+    background: var(--feed-soft);
+    color: var(--feed-burgundy);
+    outline: none;
+    transform: none;
+}
+
+#editProfileModal .modal-body {
+    padding: 20px 22px 18px;
+    overflow-y: auto;
+    background: var(--feed-card);
+}
+
+#editProfileModal .form-group {
+    margin: 0 0 17px;
+}
+
+#editProfileModal .form-group:last-child {
+    margin-bottom: 0;
+}
+
+#editProfileModal .form-group > label,
+#editProfileModal .profile-field-label {
+    display: block;
+    margin: 0 0 7px;
+    color: var(--feed-brown);
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+#editProfileModal .profile-avatar-field {
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--feed-border-light);
+}
+
+#editProfileModal .profile-avatar-control {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+#editProfileModal .avatar-preview-wrap {
+    flex: 0 0 auto;
+    padding: 3px;
+    border: 1px solid var(--feed-border);
+    border-radius: 50%;
+    background: var(--feed-ivory);
+}
+
+#editProfileModal #avatarPreview {
+    display: block;
+    width: 72px;
+    height: 72px;
+    border: 0;
+    border-radius: 50%;
+    object-fit: cover;
+    box-shadow: none;
+    cursor: pointer;
+    transition: none;
+}
+
+#editProfileModal #avatarPreview:hover {
+    transform: none;
+}
+
+#editProfileModal .profile-avatar-control p,
+#editProfileModal .profile-field-help {
+    margin: 0;
+    color: var(--feed-muted);
+    font-size: 11px;
+    line-height: 1.45;
+}
+
+#editProfileModal #editAvatar {
+    display: none;
+}
+
+#editProfileModal #editName,
+#editProfileModal #editBio {
+    box-sizing: border-box;
+    width: 100%;
+    border: 1px solid var(--feed-border);
+    border-radius: 5px;
+    background: #fffdf9;
+    color: var(--feed-brown);
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 13px;
+    box-shadow: none;
+    transition: none;
+}
+
+#editProfileModal #editName {
+    height: 39px;
+    padding: 0 11px;
+}
+
+#editProfileModal #editBio {
+    min-height: 88px;
+    padding: 10px 11px;
+    resize: vertical;
+}
+
+#editProfileModal #editName:focus,
+#editProfileModal #editBio:focus {
+    border-color: var(--feed-burgundy);
+    outline: 2px solid rgba(125, 53, 55, 0.1);
+}
+
+#editProfileModal .profile-field-help {
+    margin-top: 6px;
+}
+
+#editProfileModal .modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 13px 18px;
+    border-top: 1px solid var(--feed-border-light);
+    border-radius: 0;
+    background: var(--feed-ivory);
+}
+
+#editProfileModal .btn-cancel,
+#editProfileModal .btn-save {
+    min-width: 88px;
+    min-height: 34px;
+    padding: 7px 14px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: none !important;
+    transition: none;
+}
+
+#editProfileModal .btn-cancel {
+    border: 1px solid var(--feed-border);
+    background: var(--feed-card);
+    color: var(--feed-brown);
+}
+
+#editProfileModal .btn-save {
+    border: 1px solid var(--feed-burgundy);
+    background: var(--feed-burgundy);
+    color: #fff;
+}
+
+#editProfileModal .btn-cancel:hover {
+    background: var(--feed-soft);
+}
+
+#editProfileModal .btn-save:hover {
+    background: var(--feed-burgundy-dark);
+    transform: none;
+}
+
+#editProfileModal .btn-save:disabled {
+    cursor: wait;
+    opacity: 0.65;
+}
+
+@media (max-width: 520px) {
+    #editProfileModal {
+        padding: 12px;
+    }
+
+    #editProfileModal .modal-content {
+        max-height: calc(100vh - 24px);
+    }
+
+    #editProfileModal .modal-body {
+        padding: 17px 16px;
+    }
+
+    #editProfileModal .modal-footer {
+        padding: 12px 16px;
+    }
+}
+
 .course-feed-page .post-card {
     display: block;
     height: auto;

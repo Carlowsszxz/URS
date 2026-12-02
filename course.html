@@ -6,7 +6,7 @@
     <title>Readings in Philippine History</title>
     <link rel="icon" href="Images/favicon.png" type="image/png">
     <link rel="stylesheet" href="Styles/course.css?v=3">
-    <link rel="stylesheet" href="Styles/course-feed.css?v=24">
+    <link rel="stylesheet" href="Styles/course-feed.css?v=25">
     <link rel="stylesheet" href="Styles/shared-app.css?v=2">
     <!-- Lucide Icons - Modern Icon Library -->
     <script src="https://unpkg.com/lucide@latest"></script>
@@ -268,44 +268,40 @@
 
     <!-- Edit Profile Modal -->
     <div class="modal" id="editProfileModal">
-        <div class="modal-content" style="max-width: 500px; border-radius: 16px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);">
-            <div class="modal-header" style="background: linear-gradient(135deg, #5C3422 0%, #8B7355 100%); color: white; border-radius: 16px 16px 0 0; padding: 24px;">
-                <div style="display: flex; align-items: center; gap: 12px;">
-                    <h2 style="margin: 0; font-size: 1.5rem; font-weight: 600;">Edit Your Profile</h2>
-                </div>
-                <button class="modal-close" id="closeEditModal" style="color: white; font-size: 24px; background: none; border: none; cursor: pointer; padding: 4px; border-radius: 50%; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; transition: background 0.2s ease;">&times;</button>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Edit Your Profile</h2>
+                <button class="modal-close" id="closeEditModal" type="button" aria-label="Close profile editor">&times;</button>
             </div>
-            <div class="modal-body" style="padding: 32px; background: #fafafa;">
+            <div class="modal-body">
                 <!-- Profile Picture Section -->
-                <div class="form-group" style="text-align: center; margin-bottom: 32px; padding: 24px; background: white; border-radius: 12px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);">
-                    <label style="display: block; font-weight: 600; color: #333; margin-bottom: 16px; font-size: 1.1rem;">Profile Picture</label>
-                    <div style="position: relative; display: inline-block;">
-                        <img id="avatarPreview" src="https://i.pravatar.cc/80?img=20" alt="Profile preview" style="width: 100px; height: 100px; border-radius: 50%; object-fit: cover; border: 4px solid #5C3422; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);" />
+                <div class="form-group profile-avatar-field">
+                    <label class="profile-field-label">Profile Picture</label>
+                    <div class="profile-avatar-control">
+                        <div class="avatar-preview-wrap">
+                            <img id="avatarPreview" src="https://i.pravatar.cc/80?img=20" alt="Profile preview" />
+                        </div>
+                        <p>Click the picture to choose a new profile photo.</p>
                     </div>
-                    <input type="file" id="editAvatar" accept="image/*" style="display: none;" />
-                    <p style="margin: 16px 0 0 0; color: #666; font-size: 14px;">Click the picture to change your profile picture</p>
+                    <input type="file" id="editAvatar" accept="image/*" />
                 </div>
 
                 <!-- Name Field -->
-                <div class="form-group" style="margin-bottom: 24px;">
-                    <label for="editName" style="display: block; font-weight: 600; color: #333; margin-bottom: 8px; font-size: 1rem;">Full Name</label>
-                    <div style="position: relative;">
-                        <input type="text" id="editName" placeholder="Enter your full name" style="width: 100%; padding: 14px 16px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 16px; transition: border-color 0.3s ease; box-sizing: border-box;" />
-                    </div>
+                <div class="form-group">
+                    <label for="editName">Full Name</label>
+                    <input type="text" id="editName" placeholder="Enter your full name" />
                 </div>
 
                 <!-- Bio Field -->
-                <div class="form-group" style="margin-bottom: 32px;">
-                    <label for="editBio" style="display: block; font-weight: 600; color: #333; margin-bottom: 8px; font-size: 1rem;">Bio</label>
-                    <div style="position: relative;">
-                        <textarea id="editBio" placeholder="Tell us about yourself..." rows="4" style="width: 100%; padding: 14px 16px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 16px; resize: vertical; min-height: 100px; transition: border-color 0.3s ease; box-sizing: border-box; font-family: inherit;"></textarea>
-                    </div>
-                    <p style="margin: 8px 0 0 0; color: #999; font-size: 12px;">Share a bit about yourself (optional)</p>
+                <div class="form-group">
+                    <label for="editBio">Bio</label>
+                    <textarea id="editBio" placeholder="Tell us about yourself..." rows="4"></textarea>
+                    <p class="profile-field-help">Share a bit about yourself (optional)</p>
                 </div>
             </div>
-            <div class="modal-footer" style="padding: 24px 32px; background: white; border-top: 1px solid #e0e0e0; border-radius: 0 0 16px 16px; display: flex; gap: 12px; justify-content: flex-end;">
-                <button class="btn-cancel" id="cancelEditBtn" style="padding: 12px 24px; border: 2px solid #e0e0e0; background: white; color: #666; border-radius: 8px; font-weight: 500; cursor: pointer; transition: all 0.3s ease;">Cancel</button>
-                <button class="btn-save" id="saveProfileBtn" style="padding: 12px 24px; border: none; background: linear-gradient(135deg, #5C3422 0%, #8B7355 100%); color: white; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 4px 12px rgba(92, 52, 34, 0.3);">Save Changes</button>
+            <div class="modal-footer">
+                <button class="btn-cancel" id="cancelEditBtn" type="button">Cancel</button>
+                <button class="btn-save" id="saveProfileBtn" type="button">Save Changes</button>
             </div>
         </div>
     </div>
