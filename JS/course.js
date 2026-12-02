@@ -1698,9 +1698,7 @@ class CourseInterface {
                     </button>` : `<button class="post-menu-btn" type="button" title="Post options" aria-label="Post options"><i data-lucide="more-horizontal" aria-hidden="true"></i></button>`}
                 </div>
 
-                <div class="post-content">
-                    <p>${this.escapeHtml(postData.content)}</p>
-                </div>
+                <div class="post-content"><p>${this.escapeHtml(postData.content)}</p></div>
 
                 ${postData.image_url ? `<div class="post-image"><img src="${postData.image_url}" alt="Post image" /></div>` : ''}
                 ${this.renderYouTubeEmbed(postData.video_url)}
@@ -1825,9 +1823,7 @@ class CourseInterface {
                 </button>` : `<button class="post-menu-btn" type="button" title="Post options" aria-label="Post options"><i data-lucide="more-horizontal" aria-hidden="true"></i></button>`}
             </div>
 
-            <div class="post-content">
-                <p>${this.escapeHtml(postData.content)}</p>
-            </div>
+            <div class="post-content"><p>${this.escapeHtml(postData.content)}</p></div>
 
             ${postData.image_url ? `<div class="post-image"><img src="${postData.image_url}" alt="Post image" /></div>` : ''}
             ${this.renderYouTubeEmbed(postData.video_url)}
