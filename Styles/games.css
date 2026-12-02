@@ -1,308 +1,3 @@
-        .games-container {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 40px 20px;
-            width: 100%;
-            flex: 1;
-        }
-
-        .page-title {
-            margin-bottom: 40px;
-        }
-
-        .page-title h1 {
-            font-size: 48px;
-            font-weight: 800;
-            color: #51513E;
-            margin: 0 0 8px 0;
-            letter-spacing: -1px;
-        }
-
-        .page-title p {
-            font-size: 18px;
-            color: #7A5B47;
-            margin: 0;
-            font-weight: 400;
-        }
-
-        /* Category Filter */
-        .category-filter {
-            background: #FFF8F0;
-            border-radius: 16px;
-            padding: 24px;
-            margin-bottom: 24px;
-            text-align: left;
-        }
-
-        .category-filter h3 {
-            font-size: 18px;
-            font-weight: 700;
-            color: #5C3422;
-            margin-bottom: 16px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .category-filter h3 svg {
-            width: 20px;
-            height: 20px;
-            color: #FF6B35;
-        }
-
-        .category-chips {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-        }
-
-        .category-chip {
-            padding: 10px 18px;
-            border-radius: 24px;
-            border: 2px solid #E2D5C2;
-            background: white;
-            color: #5C3422;
-            font-size: 13px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            white-space: nowrap;
-        }
-
-        .category-chip:hover {
-            background: #FFF8F0;
-            transform: translateY(-2px);
-        }
-
-        .category-chip.active {
-            background: linear-gradient(135deg, #FF6B35, #F7931E);
-            color: white;
-            border-color: transparent;
-            box-shadow: 0 4px 12px rgba(255, 107, 53, 0.3);
-        }
-
-        .category-chip.active svg {
-            color: white;
-        }
-
-        .category-chip svg {
-            width: 16px;
-            height: 16px;
-            flex-shrink: 0;
-        }
-        }
-
-        .category-chip:hover {
-            border-color: #B89F7D;
-            background: #F9F6F0;
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(184, 159, 125, 0.2);
-        }
-
-        .category-chip.active {
-            border-color: #B89F7D;
-            background: #B89F7D;
-            color: #FFFFFF;
-            box-shadow: 0 4px 12px rgba(184, 159, 125, 0.3);
-        }
-
-        .category-chip svg {
-            width: 20px;
-            height: 20px;
-            flex-shrink: 0;
-        }
-
-        .games-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 28px;
-            padding: 0;
-        }
-
-        .game-card {
-            position: relative;
-            height: 300px;
-            border-radius: 16px;
-            overflow: hidden;
-            cursor: pointer;
-            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
-            box-shadow: 0 8px 24px rgba(68, 41, 19, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.1);
-            text-decoration: none;
-            display: flex;
-            flex-direction: column;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            will-change: transform;
-        }
-
-        .game-card:hover {
-            transform: translateY(-12px) scale(1.02);
-            box-shadow: 0 20px 48px rgba(68, 41, 19, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.15);
-        }
-
-        .game-card::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background: rgba(68, 41, 19, 0.2);
-            opacity: 0;
-            transition: opacity 0.3s ease;
-            z-index: 1;
-        }
-
-        .game-card:hover::before {
-            opacity: 1;
-        }
-
-        .game-card::after {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.3) 70%, rgba(0, 0, 0, 0.6) 100%);
-            pointer-events: none;
-            z-index: 2;
-            border-radius: 16px;
-        }
-
-        .game-card-background {
-            width: 100%;
-            height: 100%;
-            background-size: cover;
-            background-position: center;
-            position: absolute;
-            inset: 0;
-        }
-
-        .game-card-overlay {
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            z-index: 3;
-        }
-
-        .game-card-title {
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            background: linear-gradient(180deg, rgba(68, 41, 19, 0.8), rgba(68, 41, 19, 0.4) 80%, transparent);
-            color: white;
-            padding: 18px 20px;
-            font-weight: 700;
-            font-size: 17px;
-            z-index: 4;
-            text-align: left;
-            line-height: 1.4;
-            letter-spacing: -0.3px;
-            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
-        }
-
-        .game-card-meta {
-            position: absolute;
-            top: 60px;
-            left: 20px;
-            display: flex;
-            gap: 8px;
-            z-index: 4;
-        }
-
-        .difficulty-badge,
-        .time-badge {
-            background: rgba(255, 255, 255, 0.2);
-            backdrop-filter: blur(12px);
-            color: white;
-            padding: 6px 12px;
-            border-radius: 8px;
-            font-size: 12px;
-            font-weight: 600;
-            border: 1px solid rgba(255, 255, 255, 0.3);
-            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
-        }
-
-        .game-card-description {
-            position: absolute;
-            bottom: 20px;
-            left: 20px;
-            right: 20px;
-            color: rgba(255, 255, 255, 0.95);
-            font-size: 14px;
-            line-height: 1.5;
-            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
-            z-index: 4;
-        }
-
-
-        .game-controller-icon {
-            width: 80px;
-            height: 80px;
-            background: rgba(255, 255, 255, 0.12);
-            border-radius: 16px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            backdrop-filter: blur(20px);
-            border: 2px solid rgba(255, 255, 255, 0.3);
-            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
-            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.4);
-            will-change: transform, background, border-color;
-        }
-
-        .game-card:hover .game-controller-icon {
-            background: rgba(255, 255, 255, 0.2);
-            transform: scale(1.15) rotateY(5deg);
-            border-color: rgba(255, 255, 255, 0.5);
-            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.5);
-        }
-
-        .game-controller-icon svg {
-            width: 44px;
-            height: 44px;
-            color: white;
-            filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.2));
-            transition: filter 0.3s ease;
-        }
-        
-        .game-card:hover .game-controller-icon svg {
-            filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.3));
-        }
-
-        /* Game-specific colors with enhanced gradients */
-        .game-card.katipunan {
-            background: linear-gradient(135deg, #A52A2A 0%, #DC143C 50%, #FF6347 100%);
-        }
-
-        .game-card.guess {
-            background: linear-gradient(135deg, #5B2E8F 0%, #8B008B 50%, #9932CC 100%);
-        }
-
-        .game-card.whichodd {
-            background: linear-gradient(135deg, #704214 0%, #A0522D 50%, #CD853F 100%);
-        }
-
-        .game-card.voices {
-            background: linear-gradient(135deg, #1873CC 0%, #4169E1 50%, #6495ED 100%);
-        }
-
-        .game-card.concept-map {
-            background: linear-gradient(135deg, #2c3e50 0%, #34495e 50%, #7f8c8d 100%);
-        }
-
-        .game-card.fourpics {
-            background: linear-gradient(135deg, #D4A574 0%, #8B7355 50%, #704214 100%);
-        }
-
-        /* Trivia Race specific color */
-        .game-card.trivia-race {
-            background: linear-gradient(135deg, #FF6B35 0%, #F7931E 50%, #FDC830 100%);
-        }
-
         /* ==================== TRIVIA MODAL STYLES ==================== */
 
         /* Category Selection */
@@ -3650,202 +3345,444 @@
             height: 24px;
         }
 
-/* ===== GAME TIPS WIDGET ENHANCEMENTS ===== */
-
-.widget {
-    background: #FFFFFF;
-    border: 1px solid #E2D5C2;
-    border-radius: 12px;
-    overflow: hidden;
-    transition: all 0.3s ease;
-    box-shadow: 0 2px 8px rgba(92, 51, 34, 0.08);
+/* Games page surface. Shared application tokens remain the source of truth. */
+.games-page .main-content {
+    padding: 28px 28px 40px;
 }
 
-.widget:hover {
-    box-shadow: 0 4px 16px rgba(92, 51, 34, 0.12);
-    border-color: #D4C4A8;
-}
-
-.widget-header {
-    padding: 16px;
-    border-bottom: 1px solid #E2D5C2;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    background: linear-gradient(135deg, #FAF9F7 0%, #F5F3F0 100%);
-}
-
-.widget-header h3 {
-    font-size: 14px;
-    font-weight: 600;
-    color: #5C3422;
-    margin: 0;
-}
-
-.widget-header svg {
-    color: #F4A460;
-    flex-shrink: 0;
-    transition: all 0.3s ease;
-}
-
-.widget:hover .widget-header svg {
-    color: #E6A055;
-    transform: scale(1.1);
-}
-
-.widget-content {
-    padding: 16px;
-}
-
-.ideas-list {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-}
-
-.idea-card {
-    display: flex;
-    gap: 10px;
-    padding: 12px;
-    border-radius: 8px;
-    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-    cursor: pointer;
-    text-decoration: none;
-    color: inherit;
-    background: #F5F3F0;
-    border: 1px solid transparent;
-    position: relative;
-    overflow: hidden;
-}
-
-.idea-card::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: -100%;
+.games-page .games-container {
     width: 100%;
-    height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(244, 164, 96, 0.1), transparent);
-    transition: left 0.5s ease;
-}
-
-.idea-card:hover::before {
-    left: 100%;
-}
-
-.idea-card:hover {
-    background: linear-gradient(135deg, #E2D5C2 0%, #D4C4A8 100%);
-    transform: translateX(4px);
-    box-shadow: 0 4px 12px rgba(92, 51, 34, 0.15);
-    border-color: #C4B499;
-}
-
-.idea-card svg {
-    transition: all 0.3s ease;
-    flex-shrink: 0;
-    margin-top: 2px;
-}
-
-.idea-card:hover svg {
-    transform: scale(1.2) rotate(5deg);
-    color: #E6A055 !important;
-}
-
-.idea-card strong {
-    font-size: 13px;
-    color: #5C3422;
-    display: block;
-    margin-bottom: 4px;
-    transition: color 0.3s ease;
-}
-
-.idea-card:hover strong {
-    color: #4A2A1A;
-}
-
-.idea-card p {
-    font-size: 12px;
-    color: #666;
+    max-width: 920px;
     margin: 0;
-    transition: color 0.3s ease;
+    padding: 0;
 }
 
-.idea-card:hover p {
-    color: #555;
+.games-page .page-title {
+    margin: 0 0 22px !important;
 }
 
-/* Tooltip styles for additional details */
-.idea-card {
+.games-page .page-title h1 {
+    margin: 0 0 6px;
+    color: var(--feed-brown);
+    font-family: var(--font-body);
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.45px;
+}
+
+.games-page .page-title p {
+    margin: 0;
+    color: var(--feed-muted);
+    font-size: 16px;
+    line-height: 1.5;
+}
+
+.games-page .games-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    padding: 0;
+}
+
+.games-page .game-card {
     position: relative;
+    display: flex;
+    height: auto;
+    min-width: 0;
+    min-height: 330px;
+    padding: 0;
+    overflow: hidden;
+    flex-direction: column;
+    border: 1px solid var(--feed-border) !important;
+    border-radius: 6px !important;
+    background: var(--feed-card) !important;
+    color: var(--feed-brown) !important;
+    text-align: left;
+    cursor: pointer;
+    box-shadow: none !important;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
-.idea-card::after {
-    content: attr(data-tooltip);
-    position: absolute;
-    bottom: 100%;
-    left: 50%;
-    transform: translateX(-50%);
-    background: #5C3422;
-    color: white;
-    padding: 8px 12px;
+.games-page .game-card::before,
+.games-page .game-card::after {
+    display: none;
+}
+
+.games-page .game-card:hover {
+    border-color: #c8b7a7 !important;
+    background: #fffaf5 !important;
+    transform: none !important;
+}
+
+.games-page .game-card:focus-visible {
+    border-color: var(--feed-burgundy) !important;
+    outline: 3px solid rgba(125, 53, 55, 0.14);
+    outline-offset: 2px;
+}
+
+.games-page .game-card-visual {
+    display: flex;
+    min-height: 132px;
+    align-items: center;
+    justify-content: center;
+    border-bottom: 1px solid var(--feed-border-light);
+    background: var(--feed-soft);
+}
+
+.games-page .voices .game-card-visual {
+    background: #efece3;
+}
+
+.games-page .game-controller-icon {
+    display: flex;
+    width: 62px;
+    height: 62px;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #d7c8bb;
     border-radius: 6px;
-    font-size: 11px;
-    white-space: nowrap;
-    opacity: 0;
-    visibility: hidden;
-    transition: all 0.3s ease;
-    pointer-events: none;
-    z-index: 1000;
-    margin-bottom: 8px;
+    background: var(--feed-card);
+    color: var(--feed-burgundy-dark);
+    box-shadow: none;
+    transition: border-color 0.15s ease, color 0.15s ease;
 }
 
-.idea-card::after {
-    content: '';
+.games-page .game-card:hover .game-controller-icon {
+    border-color: var(--feed-burgundy);
+    color: var(--feed-burgundy);
+    transform: none;
+    box-shadow: none;
 }
 
-.idea-card:hover::after {
-    opacity: 1;
-    visibility: visible;
-    transform: translateX(-50%) translateY(-4px);
+.games-page .game-controller-icon svg {
+    width: 31px;
+    height: 31px;
+    color: currentColor;
+    filter: none;
+    stroke-width: 1.6;
 }
 
-/* Specific tooltips for each tip */
-.idea-card:nth-child(1)::after {
-    content: 'Quick answers earn 2x points!';
+.games-page .game-card-body {
+    display: flex;
+    min-height: 0;
+    padding: 18px;
+    flex: 1 1 auto;
+    flex-direction: column;
+    align-items: flex-start;
 }
 
-.idea-card:nth-child(2)::after {
-    content: 'Remember: chronological order matters!';
+.games-page .game-card-meta {
+    position: static;
+    display: flex;
+    margin: 0 0 11px;
+    gap: 7px;
 }
 
-.idea-card:nth-child(3)::after {
-    content: '3-in-a-row = triple points!';
+.games-page .difficulty-badge,
+.games-page .time-badge {
+    display: inline-flex;
+    min-height: 25px;
+    padding: 4px 8px;
+    align-items: center;
+    border: 1px solid var(--feed-border-light);
+    border-radius: 4px;
+    background: var(--feed-ivory);
+    color: var(--feed-muted);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1;
+    text-shadow: none;
+    backdrop-filter: none;
 }
 
-.idea-card:nth-child(4)::after {
-    content: 'Hints cost 50 points but save time';
+.games-page .game-card-title {
+    position: static;
+    display: block;
+    margin: 0 0 7px;
+    padding: 0;
+    background: transparent;
+    color: var(--feed-brown);
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.2px;
+    text-shadow: none;
 }
 
-.idea-card:nth-child(5)::after {
-    content: '50/50 removes 2 wrong answers';
+.games-page .game-card-description {
+    position: static;
+    display: block;
+    margin: 0 0 18px;
+    color: var(--feed-muted);
+    font-size: 16px;
+    line-height: 1.5;
+    text-shadow: none;
 }
 
-.idea-card:nth-child(6)::after {
-    content: 'Beat your high score!';
+.games-page .game-card-action {
+    display: inline-flex;
+    margin-top: auto;
+    align-items: center;
+    gap: 7px;
+    color: var(--feed-burgundy-dark);
+    font-size: 14px;
+    font-weight: 700;
 }
 
-/* Pulse animation for first tip */
-@keyframes pulse {
-    0% { transform: scale(1); }
-    50% { transform: scale(1.05); }
-    100% { transform: scale(1); }
+.games-page .game-card-action svg {
+    width: 17px;
+    height: 17px;
+    stroke-width: 1.8;
+    transition: transform 0.15s ease;
 }
 
-.idea-card:nth-child(1) {
-    animation: pulse 2s infinite;
+.games-page .game-card:hover .game-card-action svg {
+    transform: translateX(2px);
 }
 
-.idea-card:nth-child(1):hover {
-    animation-play-state: paused;
+.games-page .game-guide-widget .game-tip-link {
+    display: block;
+    color: inherit;
+    text-decoration: none;
 }
-```
+
+.games-page .game-guide-widget .game-tip-link:focus-visible {
+    outline: 2px solid var(--feed-burgundy);
+    outline-offset: -2px;
+}
+
+/* Keep the game interfaces within the same flat editorial system. */
+.games-page .trivia-modal,
+.games-page .timeline-modal {
+    background: rgba(55, 37, 30, 0.48);
+    backdrop-filter: none;
+}
+
+.games-page .trivia-modal-content,
+.games-page .timeline-modal-content {
+    border: 1px solid var(--feed-border);
+    border-radius: 6px;
+    background: var(--feed-card);
+    color: var(--feed-brown);
+    box-shadow: none;
+}
+
+.games-page .trivia-close-btn,
+.games-page .timeline-close-btn {
+    width: 36px;
+    height: 36px;
+    border: 1px solid var(--feed-border);
+    border-radius: 5px;
+    background: var(--feed-ivory);
+    color: var(--feed-brown);
+}
+
+.games-page .trivia-close-btn:hover,
+.games-page .timeline-close-btn:hover {
+    border-color: var(--feed-burgundy);
+    background: var(--feed-soft);
+    color: var(--feed-burgundy);
+    transform: none;
+}
+
+.games-page .trivia-screen,
+.games-page .timeline-screen {
+    color: var(--feed-brown);
+}
+
+.games-page .trivia-start-content h2,
+.games-page .trivia-end-content h2,
+.games-page .timeline-start-content h2,
+.games-page .timeline-end-content h2 {
+    color: var(--feed-brown);
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: -0.35px;
+}
+
+.games-page .trivia-description,
+.games-page .timeline-description {
+    color: var(--feed-muted);
+    font-size: 16px;
+}
+
+.games-page .trivia-icon-large,
+.games-page .timeline-icon-large {
+    width: 76px;
+    height: 76px;
+    border: 1px solid #d9c9bc;
+    border-radius: 6px;
+    background: var(--feed-soft);
+    color: var(--feed-burgundy-dark);
+    box-shadow: none;
+}
+
+.games-page .trivia-icon-large svg,
+.games-page .timeline-icon-large svg {
+    width: 38px;
+    height: 38px;
+    color: currentColor;
+    stroke-width: 1.6;
+}
+
+.games-page .category-filter,
+.games-page .trivia-category-select,
+.games-page .trivia-rules,
+.games-page .timeline-era-select,
+.games-page .timeline-rules,
+.games-page .trivia-powerups-bar,
+.games-page .trivia-question-container,
+.games-page .timeline-track-container,
+.games-page .timeline-cards-container {
+    border: 1px solid var(--feed-border-light);
+    border-radius: 6px;
+    background: var(--feed-panel);
+    box-shadow: none;
+}
+
+.games-page .category-filter,
+.games-page .trivia-category-select,
+.games-page .trivia-rules,
+.games-page .timeline-era-select,
+.games-page .timeline-rules {
+    padding: 20px;
+}
+
+.games-page .category-filter h3,
+.games-page .trivia-category-select h3,
+.games-page .trivia-rules h3,
+.games-page .timeline-era-select h3,
+.games-page .timeline-rules h3,
+.games-page .timeline-cards-header h3 {
+    color: var(--feed-brown);
+    font-weight: 700;
+}
+
+.games-page .category-chip,
+.games-page .era-chip,
+.games-page .sound-btn,
+.games-page .filter-btn,
+.games-page .powerup-btn,
+.games-page .trivia-answer-btn,
+.games-page .timeline-hint-btn {
+    border: 1px solid var(--feed-border);
+    border-radius: 5px;
+    background: var(--feed-card);
+    color: var(--feed-brown);
+    box-shadow: none;
+    transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.games-page .category-chip:hover,
+.games-page .era-chip:hover,
+.games-page .sound-btn:hover,
+.games-page .filter-btn:hover,
+.games-page .powerup-btn:hover:not(:disabled),
+.games-page .trivia-answer-btn:hover:not(:disabled),
+.games-page .timeline-hint-btn:hover {
+    border-color: var(--feed-burgundy);
+    background: var(--feed-soft);
+    color: var(--feed-burgundy-dark);
+    transform: none;
+    box-shadow: none;
+}
+
+.games-page .category-chip.active,
+.games-page .era-chip.active,
+.games-page .filter-btn.active {
+    border-color: var(--feed-burgundy) !important;
+    background: var(--feed-burgundy) !important;
+    color: #fff !important;
+    box-shadow: none;
+}
+
+.games-page .trivia-btn-primary,
+.games-page .timeline-btn-primary,
+.games-page .trivia-btn-secondary,
+.games-page .timeline-btn-secondary {
+    min-height: 40px;
+    padding: 9px 16px;
+    border-radius: 5px;
+    box-shadow: none;
+    transform: none;
+}
+
+.games-page .trivia-btn-primary:hover,
+.games-page .timeline-btn-primary:hover,
+.games-page .trivia-btn-secondary:hover,
+.games-page .timeline-btn-secondary:hover {
+    transform: none;
+    box-shadow: none;
+}
+
+.games-page #timelineStartBtn {
+    animation: none;
+}
+
+.games-page .trivia-game-header,
+.games-page .timeline-game-header,
+.games-page .trivia-final-stat,
+.games-page .timeline-final-stat,
+.games-page .leaderboard-entry,
+.games-page .timeline-leaderboard-entry {
+    border-color: var(--feed-border-light);
+    border-radius: 6px;
+    background: var(--feed-card);
+    box-shadow: none;
+}
+
+.games-page .trivia-question,
+.games-page .timeline-stat,
+.games-page .trivia-stat {
+    color: var(--feed-brown);
+}
+
+@media (max-width: 1100px) {
+    .games-page .main-content {
+        padding: 24px 20px 36px;
+    }
+
+    .games-page .game-card {
+        min-height: 310px;
+    }
+}
+
+@media (max-width: 720px) {
+    .games-page .main-content {
+        padding: 18px 14px 32px !important;
+    }
+
+    .games-page .page-title h1 {
+        font-size: 26px;
+    }
+
+    .games-page .games-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .games-page .game-card {
+        min-height: 0;
+    }
+
+    .games-page .game-card-visual {
+        min-height: 112px;
+    }
+
+    .games-page .game-card-body {
+        padding: 16px;
+    }
+
+    .games-page .trivia-screen,
+    .games-page .timeline-screen {
+        padding: 54px 16px 20px;
+    }
+
+    .games-page .trivia-start-content h2,
+    .games-page .trivia-end-content h2,
+    .games-page .timeline-start-content h2,
+    .games-page .timeline-end-content h2 {
+        font-size: 26px;
+    }
+}

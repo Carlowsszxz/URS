@@ -6,7 +6,6 @@
     <title>Games - Readings in Philippine History</title>
     <link rel="icon" href="Images/favicon.png" type="image/png">
     <link rel="stylesheet" href="Styles/course.css">
-    <link rel="stylesheet" href="Styles/games.css">
     <link rel="stylesheet" href="Styles/course-feed.css?v=33">
     <link rel="stylesheet" href="Styles/shared-app.css?v=2">
     <!-- Lucide Icons -->
@@ -16,8 +15,9 @@
     <script src="JS/supabase-config.js"></script>
     <script src="JS/db-helpers.js"></script>
     <link rel="stylesheet" href="Styles/typography.css?v=2">
+    <link rel="stylesheet" href="Styles/games.css?v=2">
 </head>
-<body class="course-feed-page unified-app-page">
+<body class="course-feed-page unified-app-page games-page">
     <!-- Header Navigation -->
     <header class="header">
         <div class="header-container">
@@ -142,40 +142,40 @@
 
                 <div class="games-grid">
                     <!-- Historical Trivia Race Game Card -->
-                    <div class="game-card trivia-race" id="triviaRaceCard">
-                        <div class="game-card-background"></div>
-                        <div class="game-card-title">Historical Trivia Race</div>
-                        <div class="game-card-meta">
-                            <span class="difficulty-badge">Progressive</span>
-                            <span class="time-badge">10-15 min</span>
-                        </div>
-                        <div class="game-card-overlay">
-                            <div class="game-controller-icon">
+                    <button class="game-card trivia-race" id="triviaRaceCard" type="button" aria-describedby="triviaRaceDescription">
+                        <span class="game-card-visual" aria-hidden="true">
+                            <span class="game-controller-icon">
                                 <i data-lucide="zap"></i>
-                            </div>
-                        </div>
-                        <div class="game-card-description">
-                            Race against time! Answer rapid-fire questions and climb the leaderboard.
-                        </div>
-                    </div>
+                            </span>
+                        </span>
+                        <span class="game-card-body">
+                            <span class="game-card-meta">
+                                <span class="difficulty-badge">Progressive</span>
+                                <span class="time-badge">10–15 min</span>
+                            </span>
+                            <span class="game-card-title">Historical Trivia Race</span>
+                            <span class="game-card-description" id="triviaRaceDescription">Race against time, answer rapid-fire questions, and climb the leaderboard.</span>
+                            <span class="game-card-action">Start game <i data-lucide="arrow-right" aria-hidden="true"></i></span>
+                        </span>
+                    </button>
 
                     <!-- Timeline Quest Card -->
-                    <div class="game-card voices" id="timelineQuestCard">
-                        <div class="game-card-background"></div>
-                        <div class="game-card-title">Timeline Quest</div>
-                        <div class="game-card-meta">
-                            <span class="difficulty-badge">Progressive</span>
-                            <span class="time-badge">10-15 min</span>
-                        </div>
-                        <div class="game-card-overlay">
-                            <div class="game-controller-icon">
+                    <button class="game-card voices" id="timelineQuestCard" type="button" aria-describedby="timelineQuestDescription">
+                        <span class="game-card-visual" aria-hidden="true">
+                            <span class="game-controller-icon">
                                 <i data-lucide="clock"></i>
-                            </div>
-                        </div>
-                        <div class="game-card-description">
-                            Arrange historical events in chronological order.
-                        </div>
-                    </div>
+                            </span>
+                        </span>
+                        <span class="game-card-body">
+                            <span class="game-card-meta">
+                                <span class="difficulty-badge">Progressive</span>
+                                <span class="time-badge">10–15 min</span>
+                            </span>
+                            <span class="game-card-title">Timeline Quest</span>
+                            <span class="game-card-description" id="timelineQuestDescription">Arrange Philippine historical events in chronological order.</span>
+                            <span class="game-card-action">Start game <i data-lucide="arrow-right" aria-hidden="true"></i></span>
+                        </span>
+                    </button>
                 </div>
             </div>
             <!-- Timeline Quest Game Modal -->
@@ -629,109 +629,58 @@
             </div>
         </main>
 
-        <!-- Edit Profile Modal -->
-        <div class="modal" id="editProfileModal">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h2>Edit Profile</h2>
-                    <button class="modal-close" id="closeEditModal">&times;</button>
-                </div>
-                <div class="modal-body">
-                    <div style="text-align: center; padding: 20px;">
-                        <div style="font-size: 48px; margin-bottom: 16px;">👤</div>
-                        <h3 style="margin: 0 0 16px 0; color: #333;">Edit Your Profile</h3>
-                        <p style="margin: 0 0 20px 0; color: #666; line-height: 1.6;">
-                            To edit your profile information, please visit the <a href="course.html" style="color: #5C3422; text-decoration: underline; font-weight: 500;">Feed page</a>.
-                        </p>
-                        <p style="margin: 0; color: #999; font-size: 14px;">
-                            You can update your profile picture, name, and bio there.
-                        </p>
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button class="btn-cancel" id="cancelEditBtn">Cancel</button>
-                    <button class="btn-save" onclick="window.location.href='course.html'">Go to Feed</button>
-                </div>
-            </div>
-        </div>
-
         <!-- Right Sidebar -->
-        <aside class="right-sidebar">
-            <!-- To-do Section -->
-            
-
-            <!-- Game Tips Section -->
-            <div class="widget">
+        <aside class="right-sidebar" aria-label="Game guide">
+            <div class="widget game-guide-widget">
                 <div class="widget-header">
-                    <i data-lucide="lightbulb" style="width: 20px; height: 20px; color: #F4A460;"></i>
-                    <h3>Game Tips</h3>
+                    <h3>Game Guide</h3>
+                    <p>Quick tips for every challenge.</p>
                 </div>
 
                 <div class="widget-content ideas-list">
-                    <div class="idea-card" data-tooltip="Quick answers earn 2x points!">
-                        <div style="display: flex; align-items: flex-start; gap: 10px; min-width: 0;">
-                            <i data-lucide="zap" style="width: 18px; height: 18px; color: #5C3422; flex-shrink: 0; margin-top: 2px;"></i>
-                            <div class="idea-info" style="min-width: 0; word-wrap: break-word; overflow-wrap: break-word;">
-                                <strong>Trivia Race</strong>
-                                <p>Answer quickly for bonus points! Each question has a 30-second timer.</p>
-                            </div>
+                    <a class="idea-card game-tip-link" href="#triviaRaceCard">
+                        <div class="idea-card-inner">
+                            <span class="idea-icon"><i data-lucide="zap" aria-hidden="true"></i></span>
+                            <div class="idea-info"><strong>Trivia Race</strong><p>Answer quickly for bonus points. Each question has a 30-second timer.</p></div>
+                        </div>
+                    </a>
+
+                    <a class="idea-card game-tip-link" href="#timelineQuestCard">
+                        <div class="idea-card-inner">
+                            <span class="idea-icon"><i data-lucide="clock" aria-hidden="true"></i></span>
+                            <div class="idea-info"><strong>Timeline Quest</strong><p>Place events from earliest to latest, moving from left to right.</p></div>
+                        </div>
+                    </a>
+
+                    <div class="idea-card">
+                        <div class="idea-card-inner">
+                            <span class="idea-icon"><i data-lucide="target" aria-hidden="true"></i></span>
+                            <div class="idea-info"><strong>Build Streaks</strong><p>Consecutive correct answers multiply your Trivia Race score.</p></div>
                         </div>
                     </div>
 
-                    <div class="idea-card" data-tooltip="Remember: chronological order matters!">
-                        <div style="display: flex; align-items: flex-start; gap: 10px; min-width: 0;">
-                            <i data-lucide="clock" style="width: 18px; height: 18px; color: #5C3422; flex-shrink: 0; margin-top: 2px;"></i>
-                            <div class="idea-info" style="min-width: 0; word-wrap: break-word; overflow-wrap: break-word;">
-                                <strong>Timeline Quest</strong>
-                                <p>Drag events from earliest to latest (left to right) on the timeline.</p>
-                            </div>
+                    <div class="idea-card">
+                        <div class="idea-card-inner">
+                            <span class="idea-icon"><i data-lucide="lightbulb" aria-hidden="true"></i></span>
+                            <div class="idea-info"><strong>Use Hints Wisely</strong><p>Timeline hints cost points, but can help when you are stuck.</p></div>
                         </div>
                     </div>
 
-                    <div class="idea-card" data-tooltip="3-in-a-row = triple points!">
-                        <div style="display: flex; align-items: flex-start; gap: 10px; min-width: 0;">
-                            <i data-lucide="target" style="width: 18px; height: 18px; color: #5C3422; flex-shrink: 0; margin-top: 2px;"></i>
-                            <div class="idea-info" style="min-width: 0; word-wrap: break-word; overflow-wrap: break-word;">
-                                <strong>Build Streaks</strong>
-                                <p>Consecutive correct answers multiply your score in Trivia Race.</p>
-                            </div>
+                    <div class="idea-card">
+                        <div class="idea-card-inner">
+                            <span class="idea-icon"><i data-lucide="settings" aria-hidden="true"></i></span>
+                            <div class="idea-info"><strong>Power-ups</strong><p>Use 50/50, Skip, and Time Boost strategically in Trivia Race.</p></div>
                         </div>
                     </div>
 
-                    <div class="idea-card" data-tooltip="Hints cost 50 points but save time">
-                        <div style="display: flex; align-items: flex-start; gap: 10px; min-width: 0;">
-                            <i data-lucide="lightbulb" style="width: 18px; height: 18px; color: #5C3422; flex-shrink: 0; margin-top: 2px;"></i>
-                            <div class="idea-info" style="min-width: 0; word-wrap: break-word; overflow-wrap: break-word;">
-                                <strong>Use Hints Wisely</strong>
-                                <p>In Timeline Quest, hints cost points but can help when you're stuck.</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="idea-card" data-tooltip="50/50 removes 2 wrong answers">
-                        <div style="display: flex; align-items: flex-start; gap: 10px; min-width: 0;">
-                            <i data-lucide="settings" style="width: 18px; height: 18px; color: #5C3422; flex-shrink: 0; margin-top: 2px;"></i>
-                            <div class="idea-info" style="min-width: 0; word-wrap: break-word; overflow-wrap: break-word;">
-                                <strong>Power-ups</strong>
-                                <p>Use 50/50, Skip, and Time Boost strategically in Trivia Race.</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="idea-card" data-tooltip="Beat your high score!">
-                        <div style="display: flex; align-items: flex-start; gap: 10px; min-width: 0;">
-                            <i data-lucide="trophy" style="width: 18px; height: 18px; color: #5C3422; flex-shrink: 0; margin-top: 2px;"></i>
-                            <div class="idea-info" style="min-width: 0; word-wrap: break-word; overflow-wrap: break-word;">
-                                <strong>Leaderboard</strong>
-                                <p>Compete with other players and climb the rankings!</p>
-                            </div>
+                    <div class="idea-card">
+                        <div class="idea-card-inner">
+                            <span class="idea-icon"><i data-lucide="trophy" aria-hidden="true"></i></span>
+                            <div class="idea-info"><strong>Leaderboard</strong><p>Improve your score and climb the rankings.</p></div>
                         </div>
                     </div>
                 </div>
             </div>
-
-            <!-- Leaderboard Preview Section -->
-            
         </aside>
     </div>
 
