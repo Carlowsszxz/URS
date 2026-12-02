@@ -738,6 +738,12 @@ button[type="submit"]:active:not(.search-btn) {
    =================================================================== */
 .course-feed-page {
     --app-header-height: 72px;
+    --feed-action-control-size: 32px;
+    --feed-action-icon-size: 19px;
+    --feed-action-icon-stroke: 1.8;
+    --feed-action-inner-gap: 6px;
+    --feed-action-radius: 6px;
+    --feed-action-color: #66564c;
     --feed-ivory: #f8f5ef;
     --feed-panel: #fbf9f5;
     --feed-card: #fffdfa;
@@ -1211,7 +1217,7 @@ button[type="submit"]:active:not(.search-btn) {
 
 .course-feed-page .create-post {
     position: relative;
-    min-height: 90px;
+    min-height: 99px;
     margin: 0 0 8px;
     padding: 9px 12px 7px;
     overflow: visible;
@@ -1234,7 +1240,7 @@ button[type="submit"]:active:not(.search-btn) {
     display: flex;
     align-items: flex-start;
     gap: 10px;
-    padding: 0 0 27px;
+    padding: 0 0 36px;
     border: 0;
 }
 
@@ -1297,19 +1303,20 @@ button[type="submit"]:active:not(.search-btn) {
     position: absolute;
     right: 12px;
     bottom: 7px;
-    width: 51px;
-    height: 23px;
-    min-height: 0;
-    padding: 0;
+    width: auto;
+    min-width: 64px;
+    height: var(--feed-action-control-size);
+    min-height: var(--feed-action-control-size);
+    padding: 0 14px;
     border: 0;
-    border-radius: 4px;
+    border-radius: var(--feed-action-radius);
     background: var(--feed-burgundy) !important;
     box-shadow: none !important;
     color: #fff;
     font-size: 10px;
     font-weight: 500;
-    line-height: 23px;
-    transition: none;
+    line-height: 1;
+    transition: background-color 0.16s ease;
 }
 
 .course-feed-page .send-btn:hover {
@@ -1321,12 +1328,12 @@ button[type="submit"]:active:not(.search-btn) {
 .course-feed-page .create-post-footer {
     position: absolute;
     left: 59px;
-    right: 72px;
+    right: 82px;
     bottom: 7px;
     display: flex;
     align-items: center;
-    gap: 4px;
-    min-height: 23px;
+    gap: var(--feed-action-inner-gap);
+    min-height: var(--feed-action-control-size);
     padding: 0;
     border: 0;
     background: transparent !important;
@@ -1338,16 +1345,17 @@ button[type="submit"]:active:not(.search-btn) {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 22px;
-    height: 22px;
-    min-height: 0;
+    width: var(--feed-action-control-size);
+    height: var(--feed-action-control-size);
+    min-width: var(--feed-action-control-size);
+    min-height: var(--feed-action-control-size);
     padding: 0;
     border: 0;
-    border-radius: 3px;
+    border-radius: var(--feed-action-radius);
     background: transparent !important;
     box-shadow: none !important;
-    color: #8c7d73;
-    transition: none;
+    color: var(--feed-action-color);
+    transition: color 0.16s ease, background-color 0.16s ease;
 }
 
 .course-feed-page .image-upload-btn:hover,
@@ -1363,9 +1371,16 @@ button[type="submit"]:active:not(.search-btn) {
 .course-feed-page .image-upload-btn svg,
 .course-feed-page .video-upload-btn svg,
 .course-feed-page .poll-btn svg {
-    width: 14px !important;
-    height: 14px !important;
-    stroke-width: 1.6;
+    width: var(--feed-action-icon-size) !important;
+    height: var(--feed-action-icon-size) !important;
+    stroke-width: var(--feed-action-icon-stroke);
+}
+
+.course-feed-page .image-upload-btn:focus-visible,
+.course-feed-page .video-upload-btn:focus-visible,
+.course-feed-page .poll-btn:focus-visible {
+    outline: 2px solid var(--feed-burgundy);
+    outline-offset: 2px;
 }
 
 .course-feed-page #imagePreviewContainer,
@@ -1546,17 +1561,17 @@ button[type="submit"]:active:not(.search-btn) {
     display: inline-flex;
     align-items: center;
     justify-content: flex-start;
-    gap: 6px;
+    gap: var(--feed-action-inner-gap);
     width: auto;
     min-width: 0;
-    min-height: 32px;
+    min-height: var(--feed-action-control-size);
     flex: 0 0 auto;
     padding: 0 6px;
     border: 0;
-    border-radius: 6px;
+    border-radius: var(--feed-action-radius);
     background: transparent !important;
     box-shadow: none !important;
-    color: #66564c;
+    color: var(--feed-action-color);
     font-size: 13px;
     font-weight: 400;
     line-height: 1;
@@ -1578,13 +1593,13 @@ button[type="submit"]:active:not(.search-btn) {
 
 .course-feed-page .action-btn svg,
 .course-feed-page .action-btn i[data-lucide] {
-    width: 19px !important;
-    height: 19px !important;
-    flex: 0 0 19px;
+    width: var(--feed-action-icon-size) !important;
+    height: var(--feed-action-icon-size) !important;
+    flex: 0 0 var(--feed-action-icon-size);
     color: currentColor !important;
     fill: none !important;
     filter: none !important;
-    stroke-width: 1.8;
+    stroke-width: var(--feed-action-icon-stroke);
     transform: none !important;
 }
 
@@ -1896,7 +1911,7 @@ button[type="submit"]:active:not(.search-btn) {
     }
 
     .course-feed-page .create-post {
-        min-height: 94px;
+        min-height: 103px;
     }
 
     .course-feed-page .post-content,
