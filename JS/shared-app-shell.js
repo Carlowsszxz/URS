@@ -217,5 +217,34 @@
         });
     }
 
+    if (topicOpen) {
+        const rightSidebar = document.querySelector('.right-sidebar');
+        const sectionHeadings = Array.from(document.querySelectorAll('.educational-content .content-section > h4'))
+            .slice(0, 6);
+
+        if (rightSidebar && sectionHeadings.length) {
+            const outline = document.createElement('section');
+            outline.className = 'lesson-outline';
+            outline.setAttribute('aria-labelledby', 'lessonOutlineTitle');
+
+            const title = document.createElement('h3');
+            title.id = 'lessonOutlineTitle';
+            title.textContent = 'In this lesson';
+
+            const nav = document.createElement('nav');
+            nav.setAttribute('aria-label', 'Lesson sections');
+            sectionHeadings.forEach((heading, index) => {
+                if (!heading.id) heading.id = `lesson-section-${index + 1}`;
+                const link = document.createElement('a');
+                link.href = `#${heading.id}`;
+                link.textContent = heading.textContent.replace(/^[^A-Za-z0-9]+/, '').trim();
+                nav.appendChild(link);
+            });
+
+            outline.append(title, nav);
+            rightSidebar.appendChild(outline);
+        }
+    }
+
     if (window.lucide) window.lucide.createIcons();
 })();
