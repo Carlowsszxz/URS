@@ -60,6 +60,111 @@
     transition: opacity 0.12s ease;
 }
 
+.unified-app-page .user-profile {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    min-height: 0;
+    margin: 0 0 16px;
+    padding: 10px 11px;
+    overflow: visible;
+    border: 1px solid var(--app-border-light);
+    border-radius: 6px;
+    background: var(--app-card) !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+}
+
+.unified-app-page .user-profile .profile-avatar {
+    width: 46px;
+    height: 46px;
+    flex: 0 0 46px;
+    margin-top: 1px;
+    border: 1px solid var(--app-border-light);
+    border-radius: 50%;
+    object-fit: cover;
+    box-shadow: none !important;
+}
+
+.unified-app-page .profile-content {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+}
+
+.unified-app-page .profile-info {
+    width: 100%;
+    min-width: 0;
+}
+
+.unified-app-page .profile-name {
+    display: -webkit-box;
+    margin: 0 0 2px;
+    overflow: hidden;
+    color: var(--app-brown);
+    font-size: 16px !important;
+    font-weight: 700 !important;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+    white-space: normal;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+.unified-app-page .profile-email {
+    display: -webkit-box;
+    margin: 0;
+    overflow: hidden;
+    color: var(--app-muted);
+    font-size: 13px !important;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+.unified-app-page .edit-profile-btn {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 5px;
+    width: auto;
+    min-width: 0;
+    min-height: 26px;
+    margin: 3px 0 -3px -6px;
+    padding: 4px 6px;
+    border: 0;
+    border-radius: 4px;
+    background: transparent !important;
+    color: var(--app-burgundy);
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.unified-app-page .edit-profile-btn svg {
+    width: 14px;
+    height: 14px;
+    flex: 0 0 14px;
+    stroke-width: 1.8;
+}
+
+.unified-app-page .edit-profile-btn:hover,
+.unified-app-page .edit-profile-btn:focus-visible {
+    background: var(--app-soft) !important;
+    color: var(--app-burgundy-dark);
+    outline: none;
+    transform: none;
+}
+
+.unified-app-page .edit-profile-btn:focus-visible {
+    box-shadow: 0 0 0 2px rgba(125, 53, 55, 0.16) !important;
+}
+
 .unified-app-page .main-content > h1,
 .unified-app-page .main-content > h2,
 .unified-app-page .page-title,

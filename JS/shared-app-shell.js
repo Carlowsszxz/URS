@@ -30,13 +30,16 @@
     const sidebarMarkup = `
         <div class="user-profile" data-profile-state="loading">
             <img src="Images/favicon.png" alt="User avatar" class="profile-avatar" id="profileAvatar">
-            <div class="profile-info">
-                <h4 class="profile-name" id="profileName">Loading...</h4>
-                <p class="profile-email" id="profileEmail">Loading...</p>
+            <div class="profile-content">
+                <div class="profile-info">
+                    <h4 class="profile-name" id="profileName">Loading...</h4>
+                    <p class="profile-email" id="profileEmail">Loading...</p>
+                </div>
+                <button class="edit-profile-btn" id="editProfileBtn" type="button" title="Edit profile" aria-label="Edit profile">
+                    <i data-lucide="edit-2" aria-hidden="true"></i>
+                    <span class="edit-profile-label">Edit profile</span>
+                </button>
             </div>
-            <button class="edit-profile-btn" id="editProfileBtn" type="button" title="Edit profile" aria-label="Edit profile">
-                <i data-lucide="edit-2" aria-hidden="true"></i>
-            </button>
         </div>
         <p class="sidebar-eyebrow">Your Learning Space</p>
         <nav class="sidebar-nav" aria-label="Primary navigation">
@@ -211,12 +214,27 @@
     let authoritativeProfile = null;
     let isApplyingProfile = false;
 
+    function syncProfileNameTooltip() {
+        if (!profileName) return;
+
+        const isTruncated = profileName.scrollHeight > profileName.clientHeight + 1 ||
+            profileName.scrollWidth > profileName.clientWidth + 1;
+        if (isTruncated) {
+            profileName.title = profileName.textContent.trim();
+        } else {
+            profileName.removeAttribute('title');
+        }
+    }
+
     function applySharedProfile(profile) {
         if (!profile) return;
         authoritativeProfile = profile;
         isApplyingProfile = true;
 
-        if (profileName) profileName.textContent = profile.name;
+        if (profileName) {
+            profileName.textContent = profile.name;
+            window.requestAnimationFrame(syncProfileNameTooltip);
+        }
         if (profileBio) profileBio.textContent = profile.bio;
         if (profileAvatar) profileAvatar.src = profile.avatarUrl;
         if (headerAvatar) headerAvatar.src = profile.avatarUrl;
@@ -476,6 +494,14 @@
         if (event.key === 'Escape' && profileEditor?.classList.contains('show')) closeProfileEditor();
     });
     window.sharedProfileEditorReady = true;
+
+    if (profileName) {
+        if (typeof ResizeObserver === 'function') {
+            new ResizeObserver(syncProfileNameTooltip).observe(profileName);
+        } else {
+            window.addEventListener('resize', syncProfileNameTooltip);
+        }
+    }
 
     const profileGuard = new MutationObserver(() => {
         if (!authoritativeProfile || isApplyingProfile) return;
