@@ -176,22 +176,28 @@
     max-width: none;
     margin: 0;
     padding: 0;
+    border: 0 !important;
+    border-radius: 0 !important;
     color: #4e4038;
-    background: transparent;
+    background: transparent !important;
+    box-shadow: none !important;
 }
 
 .topic-page .educational-content > h3 {
-    margin: 14px 0 7px;
+    margin: 22px 0 14px;
+    padding: 0;
+    border: 0 !important;
     color: var(--app-brown);
     font-family: Georgia, 'Times New Roman', serif;
     font-size: 28px;
     font-weight: 700;
     letter-spacing: -0.25px;
     line-height: 1.12;
+    text-align: left;
 }
 
 .topic-page .content-section {
-    margin: 0 0 13px;
+    margin: 0 0 22px;
     padding: 0 !important;
     border: 0 !important;
     border-radius: 0 !important;
@@ -215,7 +221,7 @@
     line-height: 1.65;
 }
 
-.topic-page .content-section p { margin: 0 0 7px; }
+.topic-page .content-section p { margin: 0 0 10px; }
 
 .topic-page [class^="key-term"],
 .topic-page [class^="highlight"],
