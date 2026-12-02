@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no">
-    <meta name="theme-color" content="#2563eb">
+    <meta name="theme-color" content="#f8f5ef">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -14,19 +14,26 @@
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="preconnect" href="https://fpgatsvmogyjiziilmhy.supabase.co" crossorigin>
 
-    <!-- Load main stylesheet with preload for better performance -->
-    <link rel="preload" href="Styles/styles.css?v=3" as="style" onload="this.onload=null;this.rel='stylesheet'">
-    <noscript><link rel="stylesheet" href="Styles/styles.css?v=3"></noscript>
-    <link rel="stylesheet" href="Styles/typography.css?v=2">
+    <link rel="stylesheet" href="Styles/typography.css?v=3">
+    <link rel="stylesheet" href="Styles/auth.css?v=1">
 </head>
-<body>
-    <div class="login-container">
+<body class="auth-page auth-page-login">
+    <header class="auth-site-header">
+        <a class="auth-brand" href="index.html" aria-label="RPH Interactive Learning Hub sign in">
+            <img src="Images/favicon.png" alt="" aria-hidden="true">
+            <span class="auth-brand-name">RPH Interactive Learning Hub</span>
+        </a>
+        <p class="auth-site-context">Readings in Philippine History</p>
+    </header>
+
+    <main class="login-container">
         <div class="login-background"></div>
-        <div class="login-card">
+        <section class="login-card auth-card auth-card-login" aria-labelledby="loginTitle">
             <div class="login-header">
                 <img src="Images/favicon.png" alt="RPH Interactive Learning Hub Logo" class="login-logo" loading="eager">
-                <h1 class="brand-title">RPH Interactive<br> Learning Hub</h1>
-                <p>Sign in to your account to continue</p>
+                <span class="auth-kicker">Welcome back</span>
+                <h1 class="brand-title" id="loginTitle">Sign in</h1>
+                <p>Continue to your Philippine history learning space.</p>
             </div>
 
             <form id="loginForm" class="login-form" novalidate>
@@ -40,8 +47,9 @@
                         required
                         autocomplete="email"
                         inputmode="email"
+                        aria-describedby="emailError"
                     />
-                    <span class="error-message" id="emailError"></span>
+                    <span class="field-message error-message" id="emailError" aria-live="polite"></span>
                 </div>
 
                 <div class="form-group">
@@ -55,12 +63,13 @@
                             required
                             autocomplete="current-password"
                             inputmode="text"
+                            aria-describedby="passwordError"
                         />
                         <button
                             type="button"
                             class="password-toggle"
                             id="passwordToggle"
-                            aria-label="Toggle password visibility"
+                            aria-label="Show password"
                         >
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                 <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
@@ -68,7 +77,7 @@
                             </svg>
                         </button>
                     </div>
-                    <span class="error-message" id="passwordError"></span>
+                    <span class="field-message error-message" id="passwordError" aria-live="polite"></span>
                 </div>
 
                 <div class="form-options">
@@ -84,26 +93,29 @@
                         <input type="checkbox" id="termsAgreement" name="termsAgreement" />
                         <span>I agree to the <a href="#" id="termsLink">Terms and Rules</a><span class="required">*</span></span>
                     </label>
-                    <span class="error-message" id="termsError"></span>
+                    <span class="field-message error-message" id="termsError" aria-live="polite"></span>
                 </div>
 
-                <button type="submit" class="login-button" id="loginButton">Sign In</button>
+                <button type="submit" class="login-button auth-submit" id="loginButton">Sign in</button>
             </form>
 
             <div class="login-footer">
                 <p>Don't have an account? <a href="register.html">Create one</a></p>
             </div>
-        </div>
+        </section>
 
         <div class="login-background"></div>
-    </div>
+    </main>
 
     <!-- Forgot Password Modal -->
-    <div id="forgotPasswordModal" class="modal hidden">
+    <div id="forgotPasswordModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="forgotPasswordTitle" aria-hidden="true">
         <div class="modal-content">
             <div class="modal-header">
-                <h2>Reset Password</h2>
-                <button class="modal-close" id="closeForgotPasswordModal">&times;</button>
+                <div class="modal-heading-copy">
+                    <h2 id="forgotPasswordTitle">Reset your password</h2>
+                    <p>We will email you a secure link to choose a new password.</p>
+                </div>
+                <button class="modal-close" id="closeForgotPasswordModal" type="button" aria-label="Close password recovery">&times;</button>
             </div>
             <div class="modal-body">
                 <form id="forgotPasswordForm" novalidate>
@@ -116,25 +128,30 @@
                             placeholder="you@example.com"
                             required
                             inputmode="email"
+                            autocomplete="email"
+                            aria-describedby="forgotEmailError forgotEmailHelper"
                         />
-                        <span class="error-message" id="forgotEmailError"></span>
+                        <span class="field-message error-message" id="forgotEmailError" aria-live="polite"></span>
                         <span class="helper-message" id="forgotEmailHelper"></span>
                     </div>
-                    <button type="submit" class="login-button">Send Reset Link</button>
+                    <button type="submit" class="login-button auth-submit">Send reset link</button>
                 </form>
             </div>
-            <div id="resetSuccessMessage" class="success-message hidden">
+            <div id="resetSuccessMessage" class="success-message hidden" role="status" aria-live="polite">
                 <p>If an account exists for this email, you will receive password reset instructions.</p>
             </div>
         </div>
     </div>
 
     <!-- Terms and Rules Modal -->
-    <div id="termsModal" class="modal hidden">
+    <div id="termsModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="termsModalTitle" aria-hidden="true">
         <div class="modal-content terms-modal-content">
             <div class="modal-header">
-                <h2>Terms and Rules</h2>
-                <button class="modal-close" id="closeTermsModal">&times;</button>
+                <div class="modal-heading-copy">
+                    <h2 id="termsModalTitle">Terms and Rules</h2>
+                    <p>Standards for safe, respectful, and academically honest participation.</p>
+                </div>
+                <button class="modal-close" id="closeTermsModal" type="button" aria-label="Close terms and rules">&times;</button>
             </div>
             <div class="modal-body">
                 <div class="terms-content">

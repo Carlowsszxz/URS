@@ -28,8 +28,10 @@ if (forgotPasswordLink) {
     forgotPasswordLink.addEventListener('click', (e) => {
         e.preventDefault();
         forgotPasswordModal.classList.remove('hidden');
+        forgotPasswordModal.setAttribute('aria-hidden', 'false');
         forgotPasswordForm.classList.remove('hidden');
         resetSuccessMessage.classList.add('hidden');
+        window.requestAnimationFrame(() => document.getElementById('forgotEmail')?.focus());
     });
 }
 
@@ -37,6 +39,7 @@ if (forgotPasswordLink) {
 if (closeForgotPasswordModal) {
     closeForgotPasswordModal.addEventListener('click', () => {
         forgotPasswordModal.classList.add('hidden');
+        forgotPasswordModal.setAttribute('aria-hidden', 'true');
         forgotPasswordForm.reset();
         resetSuccessMessage.classList.add('hidden');
     });
@@ -47,6 +50,7 @@ if (forgotPasswordModal) {
     forgotPasswordModal.addEventListener('click', (e) => {
         if (e.target === forgotPasswordModal) {
             forgotPasswordModal.classList.add('hidden');
+            forgotPasswordModal.setAttribute('aria-hidden', 'true');
             forgotPasswordForm.reset();
             resetSuccessMessage.classList.add('hidden');
         }
@@ -65,15 +69,19 @@ if (forgotPasswordForm) {
         // Validate email
         if (!email) {
             emailError.textContent = 'Email is required';
+            document.getElementById('forgotEmail').setAttribute('aria-invalid', 'true');
             return;
         }
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
             emailError.textContent = 'Please enter a valid email address';
+            document.getElementById('forgotEmail').setAttribute('aria-invalid', 'true');
             return;
         }
 
         emailError.textContent = '';
+        document.getElementById('forgotEmail').setAttribute('aria-invalid', 'false');
         submitButton.disabled = true;
+        submitButton.classList.add('loading');
 
         try {
             if (!window.supabaseClient) {
@@ -91,6 +99,7 @@ if (forgotPasswordForm) {
             emailError.textContent = error.message || 'Unable to request a reset email. Please try again.';
         } finally {
             submitButton.disabled = false;
+            submitButton.classList.remove('loading');
         }
     });
 }
@@ -99,6 +108,8 @@ if (forgotPasswordForm) {
 const forgotEmailInput = document.getElementById('forgotEmail');
 if (forgotEmailInput && forgotEmailHelper) {
     forgotEmailInput.addEventListener('input', () => {
+        forgotEmailInput.setAttribute('aria-invalid', 'false');
+        document.getElementById('forgotEmailError').textContent = '';
         const email = forgotEmailInput.value.trim();
         if (email) {
             forgotEmailHelper.textContent = 'Check your email for password reset instructions after submitting.';
@@ -118,6 +129,7 @@ if (termsLink) {
     termsLink.addEventListener('click', (e) => {
         e.preventDefault();
         termsModal.classList.remove('hidden');
+        termsModal.setAttribute('aria-hidden', 'false');
     });
 }
 
@@ -125,6 +137,7 @@ if (termsLink) {
 if (closeTermsModal) {
     closeTermsModal.addEventListener('click', () => {
         termsModal.classList.add('hidden');
+        termsModal.setAttribute('aria-hidden', 'true');
     });
 }
 
@@ -133,6 +146,7 @@ if (termsModal) {
     termsModal.addEventListener('click', (e) => {
         if (e.target === termsModal) {
             termsModal.classList.add('hidden');
+            termsModal.setAttribute('aria-hidden', 'true');
         }
     });
 }

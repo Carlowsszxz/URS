@@ -5,23 +5,32 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Register - Readings in Philippine History</title>
     <link rel="icon" href="Images/favicon.png" type="image/png">
-    <link rel="stylesheet" href="Styles/register.css?v=7">
+    <link rel="stylesheet" href="Styles/typography.css?v=3">
+    <link rel="stylesheet" href="Styles/auth.css?v=1">
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
-    <link rel="stylesheet" href="Styles/typography.css?v=2">
 </head>
-<body>
-    <div class="auth-container">
-        <div class="auth-card">
+<body class="auth-page auth-page-register">
+    <header class="auth-site-header">
+        <a class="auth-brand" href="index.html" aria-label="RPH Interactive Learning Hub sign in">
+            <img src="Images/favicon.png" alt="" aria-hidden="true">
+            <span class="auth-brand-name">RPH Interactive Learning Hub</span>
+        </a>
+        <p class="auth-site-context">Readings in Philippine History</p>
+    </header>
+
+    <main class="auth-container">
+        <section class="auth-card auth-card-register" aria-labelledby="registerTitle">
             <div class="auth-header">
                 <img src="Images/favicon.png" alt="RPH Logo" class="auth-logo">
-                <h1>Create Account</h1>
-                <p>Join our learning community</p>
+                <span class="auth-kicker">Student registration</span>
+                <h1 id="registerTitle">Create your account</h1>
+                <p>Join the learning community and keep your progress in one place.</p>
             </div>
 
-            <form id="registerForm">
-                <div class="error-message" id="errorMessage"></div>
-                <div class="success-message" id="successMessage"></div>
+            <form id="registerForm" class="auth-form" novalidate>
+                <div class="form-alert form-alert-error error-message" id="errorMessage" role="alert"></div>
+                <div class="form-alert form-alert-success success-message" id="successMessage" role="status" aria-live="polite"></div>
 
                 <div class="form-row">
                     <div class="form-group">
@@ -30,6 +39,8 @@
                             type="text" 
                             id="studentId" 
                             placeholder="e.g., STU-2024-001" 
+                            name="studentId"
+                            autocomplete="username"
                             required 
                         />
                     </div>
@@ -40,6 +51,8 @@
                             type="text" 
                             id="fullName" 
                             placeholder="Your full name" 
+                            name="name"
+                            autocomplete="name"
                             required 
                         />
                     </div>
@@ -51,6 +64,9 @@
                         type="email" 
                         id="email" 
                         placeholder="your@email.com" 
+                        name="email"
+                        autocomplete="email"
+                        inputmode="email"
                         required 
                     />
                 </div>
@@ -58,27 +74,42 @@
                 <div class="form-row">
                     <div class="form-group">
                         <label for="password">Password</label>
-                        <input 
-                            type="password" 
-                            id="password" 
-                            placeholder="Enter a strong password" 
-                            required 
-                        />
+                        <div class="password-input-wrapper">
+                            <input
+                                type="password"
+                                id="password"
+                                name="password"
+                                placeholder="Enter a strong password"
+                                autocomplete="new-password"
+                                aria-describedby="passwordRequirements"
+                                required
+                            />
+                            <button type="button" class="password-toggle" id="registerPasswordToggle" aria-label="Show password">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                            </button>
+                        </div>
                     </div>
 
                     <div class="form-group">
                         <label for="confirmPassword">Confirm Password</label>
-                        <input 
-                            type="password" 
-                            id="confirmPassword" 
-                            placeholder="Confirm your password" 
-                            required 
-                        />
+                        <div class="password-input-wrapper">
+                            <input
+                                type="password"
+                                id="confirmPassword"
+                                name="confirmPassword"
+                                placeholder="Confirm your password"
+                                autocomplete="new-password"
+                                required
+                            />
+                            <button type="button" class="password-toggle" id="registerConfirmPasswordToggle" aria-label="Show password confirmation">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                            </button>
+                        </div>
                     </div>
                 </div>
 
-                <div class="password-requirements">
-                    <strong style="color: #51513E; display: block; margin-bottom: 6px;">Password Requirements:</strong>
+                <div class="password-requirements" id="passwordRequirements">
+                    <strong class="requirement-heading">Password requirements</strong>
                     <div class="requirement unmet" id="lengthReq">
                         <i data-lucide="check" class="requirement-icon"></i>
                         <span>At least 8 characters</span>
@@ -97,15 +128,15 @@
                     </div>
                 </div>
 
-                <button type="submit" class="register-btn" id="registerBtn">Create Account</button>
+                <button type="submit" class="register-btn auth-submit" id="registerBtn">Create account</button>
             </form>
 
             <div class="auth-footer">
                 Already have an account? 
                 <a href="index.html">Sign in here</a>
             </div>
-        </div>
-    </div>
+        </section>
+    </main>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="JS/supabase-config.js"></script>

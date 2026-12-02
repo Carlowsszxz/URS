@@ -14,6 +14,25 @@
         const lowercaseReq = document.getElementById('lowercaseReq');
         const numberReq = document.getElementById('numberReq');
 
+        function setupPasswordToggle(input, toggle, label) {
+            if (!input || !toggle) return;
+            toggle.addEventListener('click', () => {
+                const willShow = input.type === 'password';
+                input.type = willShow ? 'text' : 'password';
+                toggle.setAttribute('aria-label', `${willShow ? 'Hide' : 'Show'} ${label}`);
+
+                const svg = toggle.querySelector('svg');
+                if (svg) {
+                    svg.innerHTML = willShow
+                        ? '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line>'
+                        : '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle>';
+                }
+            });
+        }
+
+        setupPasswordToggle(passwordInput, document.getElementById('registerPasswordToggle'), 'password');
+        setupPasswordToggle(confirmPasswordInput, document.getElementById('registerConfirmPasswordToggle'), 'password confirmation');
+
         function updatePasswordRequirements() {
             const password = passwordInput.value;
 
@@ -56,10 +75,21 @@
 
         passwordInput.addEventListener('input', updatePasswordRequirements);
 
-        function showError(message) {
+        [studentIdInput, fullNameInput, emailInput, passwordInput, confirmPasswordInput].forEach(input => {
+            input.addEventListener('input', () => {
+                input.setAttribute('aria-invalid', 'false');
+                errorMessage.classList.remove('show');
+            });
+        });
+
+        function showError(message, input = null) {
             errorMessage.textContent = message;
             errorMessage.classList.add('show');
             successMessage.classList.remove('show');
+            if (input) {
+                input.setAttribute('aria-invalid', 'true');
+                input.focus();
+            }
         }
 
         function showSuccess(message) {
@@ -76,6 +106,8 @@
         registerForm.addEventListener('submit', async (e) => {
             e.preventDefault();
             hideMessages();
+            [studentIdInput, fullNameInput, emailInput, passwordInput, confirmPasswordInput]
+                .forEach(input => input.setAttribute('aria-invalid', 'false'));
 
             const studentId = studentIdInput.value.trim();
             const fullName = fullNameInput.value.trim();
@@ -85,53 +117,54 @@
 
             // Validation
             if (!studentId) {
-                showError('Please enter your student ID');
+                showError('Please enter your student ID', studentIdInput);
                 return;
             }
 
             if (!fullName) {
-                showError('Please enter your full name');
+                showError('Please enter your full name', fullNameInput);
                 return;
             }
 
             if (!email) {
-                showError('Please enter an email address');
+                showError('Please enter an email address', emailInput);
                 return;
             }
 
             if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-                showError('Please enter a valid email address');
+                showError('Please enter a valid email address', emailInput);
                 return;
             }
 
             if (password.length < 8) {
-                showError('Password must be at least 8 characters long');
+                showError('Password must be at least 8 characters long', passwordInput);
                 return;
             }
 
             if (!/[A-Z]/.test(password)) {
-                showError('Password must contain at least one uppercase letter');
+                showError('Password must contain at least one uppercase letter', passwordInput);
                 return;
             }
 
             if (!/[a-z]/.test(password)) {
-                showError('Password must contain at least one lowercase letter');
+                showError('Password must contain at least one lowercase letter', passwordInput);
                 return;
             }
 
             if (!/[0-9]/.test(password)) {
-                showError('Password must contain at least one number');
+                showError('Password must contain at least one number', passwordInput);
                 return;
             }
 
             if (password !== confirmPassword) {
-                showError('Passwords do not match');
+                showError('Passwords do not match', confirmPasswordInput);
                 return;
             }
 
             // Disable button and show loading state
             registerBtn.disabled = true;
             registerBtn.textContent = 'Creating account...';
+            registerBtn.classList.add('loading');
 
             try {
                 // Sign up with Supabase
@@ -151,11 +184,13 @@
                     showError(error.message || 'Failed to create account');
                     registerBtn.disabled = false;
                     registerBtn.textContent = 'Create Account';
+                    registerBtn.classList.remove('loading');
                     return;
                 }
 
                 showSuccess('Account created! Please check your email for confirmation instructions.');
                 registerBtn.textContent = 'Account Created!';
+                registerBtn.classList.remove('loading');
 
                 // Redirect to login after 3 seconds
                 setTimeout(() => {
@@ -167,6 +202,7 @@
                 showError(error.message || 'An unexpected error occurred');
                 registerBtn.disabled = false;
                 registerBtn.textContent = 'Create Account';
+                registerBtn.classList.remove('loading');
             }
         });
 

@@ -77,6 +77,7 @@ class LoginForm {
 
         const isPassword = this.passwordInput.type === 'password';
         this.passwordInput.type = isPassword ? 'text' : 'password';
+        this.passwordToggle.setAttribute('aria-label', isPassword ? 'Hide password' : 'Show password');
 
         // Update icon
         const svg = this.passwordToggle.querySelector('svg');
@@ -142,9 +143,8 @@ class LoginForm {
     }
 
     showSuccessMessage() {
-        const originalText = this.submitButton.textContent;
-        this.submitButton.textContent = '✓ Signed In';
-        this.submitButton.style.backgroundColor = '#48bb78';
+        this.submitButton.textContent = 'Signed in';
+        this.submitButton.classList.add('success');
 
         setTimeout(() => {
             // In a real app, redirect to dashboard
