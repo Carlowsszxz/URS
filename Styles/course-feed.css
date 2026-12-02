@@ -1535,8 +1535,8 @@ button[type="submit"]:active:not(.search-btn) {
 .course-feed-page .post-actions {
     display: flex;
     align-items: center;
-    gap: 14px;
-    min-height: 28px;
+    gap: 10px;
+    min-height: 34px;
     margin: 0 0 0 47px;
     padding: 0;
     border-top: 1px solid var(--feed-border-light);
@@ -1546,20 +1546,21 @@ button[type="submit"]:active:not(.search-btn) {
     display: inline-flex;
     align-items: center;
     justify-content: flex-start;
-    gap: 4px;
+    gap: 6px;
     width: auto;
     min-width: 0;
-    min-height: 27px;
+    min-height: 32px;
     flex: 0 0 auto;
-    padding: 0;
+    padding: 0 6px;
     border: 0;
-    border-radius: 0;
+    border-radius: 6px;
     background: transparent !important;
     box-shadow: none !important;
     color: #66564c;
-    font-size: 9px;
+    font-size: 13px;
     font-weight: 400;
-    transition: none;
+    line-height: 1;
+    transition: color 0.16s ease, background-color 0.16s ease;
 }
 
 .course-feed-page .action-btn::after {
@@ -1569,7 +1570,7 @@ button[type="submit"]:active:not(.search-btn) {
 .course-feed-page .action-btn:hover,
 .course-feed-page .action-btn:active {
     border: 0;
-    background: transparent !important;
+    background: var(--feed-soft) !important;
     box-shadow: none !important;
     color: var(--feed-burgundy);
     transform: none;
@@ -1577,20 +1578,22 @@ button[type="submit"]:active:not(.search-btn) {
 
 .course-feed-page .action-btn svg,
 .course-feed-page .action-btn i[data-lucide] {
-    width: 14px !important;
-    height: 14px !important;
+    width: 19px !important;
+    height: 19px !important;
+    flex: 0 0 19px;
     color: currentColor !important;
     fill: none !important;
     filter: none !important;
-    stroke-width: 1.5;
+    stroke-width: 1.8;
     transform: none !important;
 }
 
 .course-feed-page .action-btn span {
     min-width: 0;
     color: inherit;
-    font-size: 9px;
+    font-size: 13px;
     font-weight: 400;
+    line-height: 1;
 }
 
 .course-feed-page .like-btn {
