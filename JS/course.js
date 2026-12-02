@@ -1026,10 +1026,41 @@ class CourseInterface {
     }
 
     extractYouTubeId(url) {
-        // Handle various YouTube URL formats
-        const regExp = /^.*((youtu.be\/)|(v\/)|(\/u\/\w\/)|(embed\/)|(watch\?))\??v?=?([^#&?]*).*/;
-        const match = url.match(regExp);
-        return (match && match[7].length === 11) ? match[7] : null;
+        const value = String(url || '').trim();
+        const isVideoId = candidate => /^[A-Za-z0-9_-]{11}$/.test(candidate || '');
+
+        // Existing posts store the ID, while the composer accepts full URLs.
+        if (isVideoId(value)) return value;
+
+        try {
+            const parsedUrl = new URL(value);
+            const hostname = parsedUrl.hostname
+                .toLowerCase()
+                .replace(/^www\./, '')
+                .replace(/^m\./, '');
+            let candidate = null;
+
+            if (hostname === 'youtu.be') {
+                candidate = parsedUrl.pathname.split('/').filter(Boolean)[0];
+            } else if (hostname === 'youtube.com' || hostname === 'youtube-nocookie.com') {
+                if (parsedUrl.pathname === '/watch') {
+                    candidate = parsedUrl.searchParams.get('v');
+                } else {
+                    candidate = parsedUrl.pathname.match(/^\/(?:embed|shorts|live)\/([^/?]+)/)?.[1];
+                }
+            }
+
+            return isVideoId(candidate) ? candidate : null;
+        } catch (error) {
+            return null;
+        }
+    }
+
+    renderYouTubeEmbed(value) {
+        const videoId = this.extractYouTubeId(value);
+        if (!videoId) return '';
+
+        return `<div class="post-video"><iframe src="https://www.youtube-nocookie.com/embed/${videoId}" title="YouTube video player" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>`;
     }
 
     async handleLogout() {
@@ -1662,7 +1693,7 @@ class CourseInterface {
                 </div>
 
                 ${postData.image_url ? `<div class="post-image"><img src="${postData.image_url}" alt="Post image" /></div>` : ''}
-                ${postData.video_url ? `<div class="post-video"><iframe width="100%" height="315" src="https://www.youtube.com/embed/${postData.video_url}" title="YouTube video" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>` : ''}
+                ${this.renderYouTubeEmbed(postData.video_url)}
                 ${postData.poll_data ? this.renderPollInPost(postData.poll_data, postData.id) : ''}
 
                 <div class="post-actions">
@@ -1789,7 +1820,7 @@ class CourseInterface {
             </div>
 
             ${postData.image_url ? `<div class="post-image"><img src="${postData.image_url}" alt="Post image" /></div>` : ''}
-            ${postData.video_url ? `<div class="post-video"><iframe width="100%" height="315" src="https://www.youtube.com/embed/${postData.video_url}" title="YouTube video" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>` : ''}
+            ${this.renderYouTubeEmbed(postData.video_url)}
             ${postData.poll_data ? this.renderPollInPost(postData.poll_data, postData.id) : ''}
 
             <div class="post-actions">

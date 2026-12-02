@@ -5965,3 +5965,77 @@ body.user-is-keyboard-navigating .special-design-badge:focus {
 .course-feed-page .main-content::-webkit-scrollbar {
     display: none;
 }
+
+/* Final feed sizing guard. These rules intentionally follow the legacy theme
+   blocks so posts remain compact when the centre column grows on wide screens. */
+.course-feed-page .feed-sort select {
+    width: 80px;
+}
+
+.course-feed-page .post-card {
+    display: block;
+    height: auto;
+    min-height: 0;
+    padding: 8px 12px 0;
+    margin: 0 0 8px;
+    overflow: hidden;
+}
+
+.course-feed-page .post-header {
+    height: auto;
+    min-height: 40px;
+    margin: 0;
+    padding: 0;
+}
+
+.course-feed-page .post-content {
+    height: auto;
+    min-height: 0;
+    margin: -13px 0 6px 47px;
+    padding: 0;
+}
+
+.course-feed-page .post-image,
+.course-feed-page .post-video,
+.course-feed-page .post-poll {
+    width: min(100%, 560px);
+    margin: 8px 0 8px 47px;
+}
+
+.course-feed-page .post-video {
+    aspect-ratio: 16 / 9;
+    position: relative;
+    overflow: hidden;
+}
+
+.course-feed-page .post-video iframe {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+}
+
+.course-feed-page .post-actions {
+    height: 28px;
+    min-height: 28px;
+    margin: 0 0 0 47px;
+    padding: 0;
+}
+
+@media (max-width: 720px) {
+    .course-feed-page .post-content,
+    .course-feed-page .post-actions,
+    .course-feed-page .post-image,
+    .course-feed-page .post-video,
+    .course-feed-page .post-poll {
+        margin-left: 0;
+    }
+
+    .course-feed-page .post-image,
+    .course-feed-page .post-video,
+    .course-feed-page .post-poll {
+        width: 100%;
+    }
+}
