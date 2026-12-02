@@ -1,0 +1,138 @@
+URS authentication investigation - 2 December 2026 (Asia/Manila)
+
+STATUS: LIVE PROVIDER AUTHENTICATION AND PASSWORD RECOVERY RESTORED AND VERIFIED.
+Local frontend improvements are verified but have not been pushed or deployed.
+
+Verified root causes
+  The original recovery attempts failed because Brevo rejected Supabase's SMTP
+  credentials with 535 Authentication failed. The user replaced the SMTP key.
+  Later hosted requests sent the email but failed while committing the recovery
+  token: auth.one_time_tokens lacked expires_at (SQLSTATE 42703), and also lacked
+  link_token_hash. Auth v2.199.0 was running against an older managed Auth schema
+  whose migration history ended at 20260625000000.
+  Supabase sends the email before creating the token, inside a transaction.
+  Thus email receipt did not mean a usable token had been committed; the
+  frontend was correctly reporting the backend failure.
+  The cause of the rejected old key (revoked, copied incorrectly, or paired
+  with another login) was not established and is not assumed.
+
+Live repair completed
+  Project: fpgatsvmogyjiziilmhy (URS).
+  Website: https://urs-smoky.vercel.app
+  The user explicitly approved the infrastructure upgrade and its downtime.
+  Supabase tracking ID: 7ff3570b-f761-410d-b41c-590725b386c4.
+  Infrastructure upgraded from supabase-postgres-17.6.1.063 to
+  supabase-postgres-17.12.0.002, staying on Postgres major 17.
+  This platform operation applied the missing managed Auth migrations.
+  Auth migrations now extend through 20261116120000.
+  expires_at and link_token_hash now exist in auth.one_time_tokens.
+  Auth remains v2.199.0; Auth, DB, REST, and Storage report ACTIVE_HEALTHY.
+  Upgrade eligibility now reports the installed version as current, with no
+  remaining upgrade warnings. The upgrade status record was cleared by the
+  platform after phase 9; the current version and schema were verified directly.
+
+Post-upgrade collation maintenance
+  The preflight warned about a collation version change. The upgraded server
+  used 153.121 while the database recorded 153.120.
+  Successfully ran REINDEX DATABASE CONCURRENTLY postgres, followed by
+  ALTER DATABASE postgres REFRESH COLLATION VERSION.
+  Recorded and actual collation versions now both equal 153.121.
+  No invalid indexes or unfinished index builds remain.
+  These operations used existing authorized maintenance permissions. No owner
+  changes, new security grants, or security bypasses were used for the repair.
+
+Real production authentication verification
+  All 13 recorded checks passed using an isolated temporary test account:
+    1. Registration returned HTTP 200 and still required email confirmation.
+    2. Password login before confirmation was rejected (email_not_confirmed).
+    3. Confirmation email arrived in the controlled connected Gmail mailbox;
+       its Supabase verification link confirmed the test account.
+    4. Confirmed-account password login returned HTTP 200.
+    5. Password recovery returned HTTP 200. A committed recovery-token row
+       was verified in the database; this was not only an email-delivery check.
+    6. Recovery email arrived; the link established a valid recovery session.
+    7. Password update returned HTTP 200.
+    8. The old password was rejected (invalid_credentials).
+    9. The new password successfully logged in.
+   10. The consumed recovery link was rejected (otp_expired).
+   11. Local logout returned HTTP 204.
+   12. Refresh after logout was rejected (refresh_token_not_found).
+   13. The temporary account was removed successfully.
+  Remaining test accounts with the test marker: zero.
+  Machine-readable evidence: ops/live-auth-verification.json.
+  Recovery and confirmation used real provider-generated emails and links.
+  No existing user's password was changed. Time-based expiry beyond the
+  consumed-link check was not separately simulated or shortened for testing.
+
+Preservation verification
+  All 16 original Auth user rows exactly match their pre-upgrade fingerprints,
+  including existing passwords, roles, and user/app metadata.
+  Existing role attributes, application role memberships, all 85 RLS policies,
+  existing table owners/RLS/grants, and Auth configuration are unchanged.
+  Some ACL entries were reordered by platform migrations; their grants are
+  semantically identical. The CLI created a temporary login-role membership
+  for the database backup; application memberships were unchanged.
+  All other application tables match their saved fingerprints except one
+  existing profile's avatar_url/updated_at. Its update timestamp and a related
+  Storage upload are 2026-12-02 00:41:18 Asia/Manila, BEFORE the upgrade started
+  at 00:47:46. They were concurrent pre-upgrade application activity and were
+  preserved, not rolled back. No existing table rows were deleted by the repair.
+  Managed Auth migration/token rows changed as expected. Storage migrations
+  normalized is_delete_marker/is_versioned from null to false. All previously
+  backed-up Storage object entries remain; the extra object predates upgrade.
+
+Backup
+  A full custom-format pg_dump backup was created before upgrade and checked
+  for readability with pg_restore --list, including auth.users data.
+  A test restore was not performed. Storage object file contents are separate
+  from the database archive and were not exported or modified by the repair.
+  Private backup (outside the repository):
+    C:/Users/carlo/URS-private-backups/20261202-auth-repair/urs-full-before-upgrade.dump
+  Size: 4,038,449 bytes.
+  SHA-256: eb3ab5a758748febe6279e7f82f0711034b30af6cc80dcf34bd4eaf990726ec1
+  The directory is restricted to the current Windows user and SYSTEM.
+  Private configuration snapshots and detailed integrity comparisons are kept
+  alongside it. No credentials or password-reset tokens appear in this report.
+
+Local frontend improvements (not deployed)
+  JS/index.js: verify the Supabase session instead of trusting a cached email;
+    stop global sign-out on login-page load; retain deployment subfolders in
+    reset URLs; validate email and prevent duplicate recovery requests.
+  JS/register.js: explicit same-deployment confirmation callback.
+  JS/script.js: allow existing passwords accepted by the provider to reach
+    login; enforce the existing terms checkbox and prevent duplicate submits.
+  index.html: generic recovery acknowledgment without account enumeration.
+  reset-password.html: fix stylesheet path; wait for verified auth; handle
+    invalid links; validate/reset passwords; sign out locally without clearing
+    unrelated saved learning data.
+  Styles/styles.css: hide recovery/reset forms when marked hidden.
+  Fourteen isolated Chromium regression checks passed with mocked Auth.
+  JavaScript syntax checks passed, including the reset page's inline script.
+  These local browser checks do not replace the real provider tests above.
+
+Remaining actions and limits
+  Request a FRESH recovery email. Links from failed pre-repair requests may be
+  unusable because those recovery transactions rolled back.
+  No further SMTP changes or Supabase support intervention is currently needed
+  for the verified database error.
+  Local frontend changes have not been published to GitHub/Vercel. Their UI
+  improvements and confirmation-session fix require deployment before those
+  code changes affect the live website. The completed live tests exercised
+  the deployed provider endpoints and real email callbacks, not every website
+  screen or every existing user's login.
+
+Historical repair attempts
+  Exact upstream additive SQL was first attempted through the API and installed
+  CLI, but both correctly returned 42501: must be owner of one_time_tokens.
+  Both transactions rolled back. We did not change ownership or escalate roles.
+  The statement that support was the only route was too categorical; the
+  supported infrastructure upgrade supplied the successful self-service repair.
+  ops/repair-auth-token-schema.sql is retained as historical evidence only;
+  the missing migrations are now applied and this file should not be rerun.
+
+Sources
+  https://supabase.com/docs/guides/platform/upgrading
+  https://github.com/supabase/auth/blob/v2.199.0/internal/api/mail.go#L398-L436
+  https://github.com/supabase/auth/blob/v2.199.0/migrations/20260831180000_add_expires_at_to_one_time_tokens.up.sql
+  https://github.com/supabase/auth/blob/v2.199.0/migrations/20260911120000_add_link_token_hash_to_one_time_tokens.up.sql
+  https://www.postgresql.org/docs/17/sql-reindex.html

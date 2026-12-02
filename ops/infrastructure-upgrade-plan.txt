@@ -1,0 +1,78 @@
+URS managed infrastructure repair candidate - 2 December 2026
+
+Status: COMPLETED with the user's explicit approval of production downtime.
+Supabase tracking ID: 7ff3570b-f761-410d-b41c-590725b386c4
+Verified version: supabase-postgres-17.12.0.002 (GA).
+Missing Auth migrations applied; 13 real authentication checks passed.
+The temporary test account was removed; all 16 original accounts are preserved.
+Collation/index maintenance is complete. See authentication-investigation.txt
+and live-auth-verification.json for the final results and verification limits.
+
+Problem
+  Auth v2.199.0 expects columns missing from the older managed Auth schema.
+  Direct DDL is correctly blocked by managed-schema ownership restrictions.
+
+Supported alternative
+  Supabase offers a managed infrastructure upgrade for this project.
+  Its upgrade process refreshes the other managed services alongside Postgres.
+  This may reconcile the Auth service/schema mismatch, but success must be
+  verified after the operation. It is not a guaranteed fix.
+
+Exact proposed operation
+  Project: fpgatsvmogyjiziilmhy (URS), production, ap-southeast-2.
+  From: supabase-postgres-17.6.1.063 (GA).
+  To:   supabase-postgres-17.12.0.002 (GA), remaining on Postgres major 17.
+  POST https://api.supabase.com/v1/projects/fpgatsvmogyjiziilmhy/upgrade
+  Body: {"target_version":"17","release_channel":"ga"}
+  Estimated downtime from Supabase: approximately one hour, not a maximum.
+  No project reset, user deletion, role escalation, or security bypass.
+
+Completed preflight
+  Upgrade eligible: true.
+  No blocking validation errors, unsupported extensions, legacy custom Auth
+  roles, or user-defined internal-schema objects were reported.
+  No objects are listed for removal.
+  Database approximately 20.5 MB. Sixteen existing Auth users.
+  No other active database queries at the preflight check.
+  Platform warning: collation_reindex_required. Check collation versions and
+  index validity after upgrade, and follow provider guidance for affected indexes.
+  No currently invalid indexes or ltree columns were found.
+
+Backup and preservation checks
+  A full custom-format pg_dump archive was created using PostgreSQL 17.12
+  client tools obtained from EDB's official Windows binary archive, linked by
+  postgresql.org. The backup used the CLI's temporary database login over TLS.
+  pg_restore --list successfully read the archive and confirmed auth.users data.
+  Archive size: 4,038,449 bytes.
+  SHA-256: eb3ab5a758748febe6279e7f82f0711034b30af6cc80dcf34bd4eaf990726ec1
+  No test restore has been performed. This is a database backup, not a backup
+  of the Storage object file contents; the upgrade is intended to preserve them.
+  Stored privately outside the source repository:
+    C:\Users\carlo\URS-private-backups\20261202-auth-repair\urs-full-before-upgrade.dump
+  The backup directory allows access to the current user and SYSTEM only.
+  Private configuration snapshots and a baseline for 61 tables, 85 policies,
+  table owners/RLS/ACLs, roles and memberships were also saved there.
+  Supabase currently lists no existing daily backups for this project.
+
+Post-upgrade verification
+  1. Wait for the platform upgrade to complete and services to become healthy.
+  2. Check auth.one_time_tokens for expires_at and link_token_hash, and check
+     auth.schema_migrations for the expected migration versions.
+  3. Compare all existing accounts and application data against the saved
+     integrity baseline, accounting for normal service-generated session data.
+  4. Compare Auth configuration, user roles, public policies, grants and RLS.
+     Verify collation versions/index health and investigate any differences.
+  5. Request a new recovery email for an account controlled by the user and
+     check for HTTP 200 and committed recovery-token state, not just email receipt.
+  6. Verify the user can complete password reset and sign in. Check registration,
+     confirmation, and rejection of invalid/expired links with a test account.
+  7. If the managed schema is still incompatible, preserve the evidence for
+     Supabase support. Do not repeat upgrades, reset data, or bypass protections.
+
+The local frontend fixes remain separate and have not been deployed.
+
+Primary sources
+  https://supabase.com/docs/guides/platform/upgrading
+  https://api.supabase.com/api/v1-json
+  https://supabase.com/docs/guides/platform/backups
+  https://www.postgresql.org/download/windows/

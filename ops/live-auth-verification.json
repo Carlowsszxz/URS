@@ -1,0 +1,81 @@
+{
+  "project_ref": "fpgatsvmogyjiziilmhy",
+  "verified_date": "2026-12-02",
+  "timezone": "Asia/Manila",
+  "environment": "production",
+  "test_account": "isolated temporary account, removed after verification",
+  "all_13_checks_passed": true,
+  "checks": [
+    {
+      "stage": "registration",
+      "passed": true,
+      "status": 200,
+      "confirmation_required": true
+    },
+    {
+      "stage": "unconfirmed_login_rejected",
+      "passed": true,
+      "status": 400,
+      "error_code": "email_not_confirmed"
+    },
+    {
+      "stage": "email_confirmation",
+      "passed": true,
+      "status": 200
+    },
+    {
+      "stage": "confirmed_password_login",
+      "passed": true,
+      "status": 200
+    },
+    {
+      "stage": "recovery_request",
+      "passed": true,
+      "status": 200,
+      "error_code": null
+    },
+    {
+      "stage": "recovery_link_session",
+      "passed": true,
+      "status": 303
+    },
+    {
+      "stage": "password_update",
+      "passed": true,
+      "status": 200
+    },
+    {
+      "stage": "old_password_rejected",
+      "passed": true,
+      "status": 400,
+      "error_code": "invalid_credentials"
+    },
+    {
+      "stage": "new_password_login",
+      "passed": true,
+      "status": 200
+    },
+    {
+      "stage": "used_recovery_link_rejected",
+      "passed": true,
+      "status": 303,
+      "error_code": "otp_expired"
+    },
+    {
+      "stage": "logout",
+      "passed": true,
+      "status": 204
+    },
+    {
+      "stage": "signed_out_refresh_rejected",
+      "passed": true,
+      "status": 400,
+      "error_code": "refresh_token_not_found"
+    },
+    {
+      "stage": "temporary_account_removed",
+      "passed": true,
+      "status": 200
+    }
+  ]
+}

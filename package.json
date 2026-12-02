@@ -1,0 +1,9 @@
+{
+  "private": true,
+  "scripts": {
+    "supabase": "supabase"
+  },
+  "devDependencies": {
+    "supabase": "3.4.0"
+  }
+}
