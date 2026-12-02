@@ -1198,19 +1198,6 @@ button[type="submit"]:active:not(.search-btn) {
     line-height: 1.25;
 }
 
-.course-feed-page .feed-sort select {
-    width: 64px;
-    height: 27px;
-    margin-top: 1px;
-    padding: 0 22px 0 9px;
-    border: 1px solid var(--feed-border);
-    border-radius: 5px;
-    background: #fbf8f3;
-    color: var(--feed-brown);
-    font-size: 10px;
-    cursor: pointer;
-}
-
 .course-feed-page .discussion-section {
     width: 100%;
     max-width: none;
@@ -5964,12 +5951,6 @@ body.user-is-keyboard-navigating .special-design-badge:focus {
 
 .course-feed-page .main-content::-webkit-scrollbar {
     display: none;
-}
-
-/* Final feed sizing guard. These rules intentionally follow the legacy theme
-   blocks so posts remain compact when the centre column grows on wide screens. */
-.course-feed-page .feed-sort select {
-    width: 80px;
 }
 
 .course-feed-page .post-card {
