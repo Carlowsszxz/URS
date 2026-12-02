@@ -804,14 +804,15 @@ class CourseInterface {
 
     renderImagePreviews() {
         const container = document.getElementById('imagePreviewContainer');
+        if (!container) return;
         container.innerHTML = '';
 
         this.selectedImages.forEach((imageObj, index) => {
             const previewDiv = document.createElement('div');
             previewDiv.className = 'image-preview';
             previewDiv.innerHTML = `
-                <img src="${imageObj.preview}" alt="Preview ${index}" />
-                <button class="remove-image" data-index="${index}">×</button>
+                <img src="${imageObj.preview}" alt="Selected image preview ${index + 1}" />
+                <button class="attachment-remove remove-image" type="button" data-index="${index}" aria-label="Remove image" title="Remove image">&times;</button>
             `;
 
             const removeBtn = previewDiv.querySelector('.remove-image');
@@ -822,6 +823,8 @@ class CourseInterface {
 
             container.appendChild(previewDiv);
         });
+
+        this.updateAttachmentPreviewState();
     }
 
     handleVideoUrlPrompt() {
@@ -877,19 +880,26 @@ class CourseInterface {
         container.innerHTML = '';
 
         if (this.selectedVideoUrl) {
+            const videoId = this.selectedVideoUrl;
             const previewDiv = document.createElement('div');
             previewDiv.className = 'video-preview';
             previewDiv.innerHTML = `
                 <div class="video-preview-item">
-                    <img src="https://img.youtube.com/vi/${this.selectedVideoUrl}/maxresdefault.jpg" alt="Video preview" class="video-thumbnail" />
-                    <button class="remove-video" title="Remove video">×</button>
+                    <img src="https://img.youtube.com/vi/${videoId}/maxresdefault.jpg" alt="Video preview" class="video-thumbnail" />
+                    <button class="attachment-remove remove-video" type="button" aria-label="Remove video" title="Remove video">&times;</button>
                     <div class="video-preview-overlay">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="white">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                             <polygon points="5 3 19 12 5 21 5 3"></polygon>
                         </svg>
                     </div>
                 </div>
             `;
+
+            const thumbnail = previewDiv.querySelector('.video-thumbnail');
+            thumbnail.addEventListener('error', () => {
+                const fallbackUrl = `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`;
+                if (thumbnail.src !== fallbackUrl) thumbnail.src = fallbackUrl;
+            });
 
             const removeBtn = previewDiv.querySelector('.remove-video');
             removeBtn.addEventListener('click', () => {
@@ -900,6 +910,8 @@ class CourseInterface {
 
             container.appendChild(previewDiv);
         }
+
+        this.updateAttachmentPreviewState();
     }
 
     handlePollCreation() {
@@ -1014,13 +1026,16 @@ class CourseInterface {
             previewDiv.className = 'poll-preview';
             previewDiv.innerHTML = `
                 <div class="poll-preview-item">
-                    <div class="poll-preview-header">📊 Poll</div>
+                    <div class="poll-preview-header">
+                        <i data-lucide="bar-chart-3" aria-hidden="true"></i>
+                        <span>Poll</span>
+                    </div>
                     <div class="poll-options-preview">
                         ${this.selectedPoll.options.map((opt, idx) => `
                             <div class="poll-option-preview">${idx + 1}. ${this.escapeHtml(opt)}</div>
                         `).join('')}
                     </div>
-                    <button class="remove-poll" title="Remove poll">×</button>
+                    <button class="attachment-remove remove-poll" type="button" aria-label="Remove poll" title="Remove poll">&times;</button>
                 </div>
             `;
 
@@ -1032,7 +1047,21 @@ class CourseInterface {
             });
 
             container.appendChild(previewDiv);
+            this.reinitializeLucideIcons();
         }
+
+        this.updateAttachmentPreviewState();
+    }
+
+    updateAttachmentPreviewState() {
+        const attachments = document.getElementById('createPostAttachments');
+        if (!attachments) return;
+
+        const hasPreview = ['imagePreviewContainer', 'videoPreviewContainer', 'pollPreviewContainer']
+            .some(id => document.getElementById(id)?.childElementCount > 0);
+
+        attachments.hidden = !hasPreview;
+        attachments.closest('.create-post')?.classList.toggle('has-attachment', hasPreview);
     }
 
     extractYouTubeId(url) {

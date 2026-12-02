@@ -6,7 +6,7 @@
     <title>Readings in Philippine History</title>
     <link rel="icon" href="Images/favicon.png" type="image/png">
     <link rel="stylesheet" href="Styles/course.css?v=3">
-    <link rel="stylesheet" href="Styles/course-feed.css?v=33">
+    <link rel="stylesheet" href="Styles/course-feed.css?v=34">
     <link rel="stylesheet" href="Styles/shared-app.css?v=2">
     <!-- Lucide Icons - Modern Icon Library -->
     <script src="https://unpkg.com/lucide@latest"></script>
@@ -142,6 +142,11 @@
                             <span>Post</span>
                         </button>
                     </div>
+                    <div class="create-post-attachments" id="createPostAttachments" aria-live="polite" hidden>
+                        <div id="imagePreviewContainer" class="attachment-preview-container image-preview-container"></div>
+                        <div id="videoPreviewContainer" class="attachment-preview-container video-preview-container"></div>
+                        <div id="pollPreviewContainer" class="attachment-preview-container poll-preview-container"></div>
+                    </div>
                     <div class="create-post-footer">
                         <label class="image-upload-btn" title="Add image">
                             <i data-lucide="image" aria-hidden="true"></i>
@@ -158,10 +163,6 @@
                         <button class="poll-btn" title="Create poll" id="pollBtn">
                             <i data-lucide="bar-chart-3" aria-hidden="true"></i>
                         </button>
-
-                        <div id="imagePreviewContainer" class="image-preview-container"></div>
-                        <div id="videoPreviewContainer" class="video-preview-container"></div>
-                        <div id="pollPreviewContainer" class="poll-preview-container"></div>
                     </div>
                 </div>
             </section>
@@ -333,7 +334,7 @@
     </div>
 
     <script src="JS/shared-app-shell.js?v=7"></script>
-    <script src="JS/course.js?v=13"></script>
+    <script src="JS/course.js?v=14"></script>
 </body>
 </html>
 
