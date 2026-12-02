@@ -5942,3 +5942,26 @@ body.user-is-keyboard-navigating .special-design-badge:focus {
         text-rendering: optimizeSpeed;
     }
 }
+
+/* Wide-screen column correction. This must remain after the legacy feed
+   rules so the right utility rail cannot absorb the spare viewport width. */
+@media (min-width: 1200px) {
+    .course-feed-page .main-layout {
+        grid-template-columns: 230px minmax(0, 1fr) 300px;
+        max-width: 1440px;
+    }
+
+    .course-feed-page .widget,
+    .course-feed-page .learning-tip-note {
+        width: 100%;
+        max-width: 280px;
+    }
+}
+
+.course-feed-page .main-content {
+    scrollbar-width: none;
+}
+
+.course-feed-page .main-content::-webkit-scrollbar {
+    display: none;
+}
