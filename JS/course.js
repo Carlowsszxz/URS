@@ -444,7 +444,7 @@ class CourseInterface {
 
         // Edit profile button
         const editProfileBtn = document.getElementById('editProfileBtn');
-        if (editProfileBtn) {
+        if (!window.sharedProfileEditorReady && editProfileBtn) {
             editProfileBtn.addEventListener('click', async () => await this.openEditProfileModal());
         }
 
@@ -464,7 +464,7 @@ class CourseInterface {
                 headerProfileToggle.setAttribute('aria-expanded', 'false');
             });
         }
-        if (headerEditProfileBtn && editProfileBtn) {
+        if (!window.sharedProfileEditorReady && headerEditProfileBtn && editProfileBtn) {
             headerEditProfileBtn.addEventListener('click', () => {
                 headerProfileDropdown.hidden = true;
                 headerProfileToggle.setAttribute('aria-expanded', 'false');
@@ -474,23 +474,23 @@ class CourseInterface {
 
         // Edit profile modal controls
         const closeEditModal = document.getElementById('closeEditModal');
-        if (closeEditModal) {
+        if (!window.sharedProfileEditorReady && closeEditModal) {
             closeEditModal.addEventListener('click', () => this.closeEditProfileModal());
         }
 
         const cancelEditBtn = document.getElementById('cancelEditBtn');
-        if (cancelEditBtn) {
+        if (!window.sharedProfileEditorReady && cancelEditBtn) {
             cancelEditBtn.addEventListener('click', () => this.closeEditProfileModal());
         }
 
         const saveProfileBtn = document.getElementById('saveProfileBtn');
-        if (saveProfileBtn) {
+        if (!window.sharedProfileEditorReady && saveProfileBtn) {
             saveProfileBtn.addEventListener('click', () => this.saveProfileChanges());
         }
 
         // Close modal when clicking outside
         const modal = document.getElementById('editProfileModal');
-        if (modal) {
+        if (!window.sharedProfileEditorReady && modal) {
             modal.addEventListener('click', (e) => {
                 if (e.target === modal) this.closeEditProfileModal();
             });
@@ -500,7 +500,7 @@ class CourseInterface {
         const avatarPreview = document.getElementById('avatarPreview');
         const editAvatar = document.getElementById('editAvatar');
 
-        if (avatarPreview && editAvatar) {
+        if (!window.sharedProfileEditorReady && avatarPreview && editAvatar) {
             // Click on avatar preview to trigger file input
             avatarPreview.addEventListener('click', () => {
                 editAvatar.click();
@@ -3080,203 +3080,6 @@ function initializeHeroWelcomeBanner() {
                 window.location.href = 'index.html';
             }
         }
-
-        // Profile editing functionality
-        const editProfileBtn = document.getElementById('editProfileBtn');
-        const editProfileModal = document.getElementById('editProfileModal');
-        const closeEditModal = document.getElementById('closeEditModal');
-        const cancelEditBtn = document.getElementById('cancelEditBtn');
-        const saveProfileBtn = document.getElementById('saveProfileBtn');
-        const editAvatarInput = document.getElementById('editAvatar');
-        const avatarPreview = document.getElementById('avatarPreview');
-        const editNameInput = document.getElementById('editName');
-        const editBioInput = document.getElementById('editBio');
-        const profileNameDisplay = document.getElementById('profileName');
-        const profileEmailDisplay = document.getElementById('profileEmail');
-        const profileAvatar = document.getElementById('profileAvatar');
-        const headerProfileAvatar = document.getElementById('headerProfileAvatar');
-        const createPostAvatar = document.getElementById('createPostAvatar');
-        const createPostName = document.getElementById('createPostName');
-
-        let selectedAvatarImage = null;
-
-        // Handle avatar image selection
-        if (editAvatarInput) {
-            editAvatarInput.addEventListener('change', (e) => {
-                const file = e.target.files[0];
-                if (file) {
-                    const reader = new FileReader();
-                    reader.onload = (event) => {
-                        selectedAvatarImage = event.target.result;
-                        if (avatarPreview) avatarPreview.src = selectedAvatarImage;
-                    };
-                    reader.readAsDataURL(file);
-                }
-            });
-        }
-
-        // Open edit profile modal
-        if (editProfileBtn) {
-            editProfileBtn.addEventListener('click', async () => {
-                try {
-                    // Get current session
-                    const session = await getCurrentSession();
-                    if (!session) {
-                        // If no session, use default values
-                        if (editNameInput) editNameInput.value = (profileNameDisplay ? profileNameDisplay.textContent : '') || '';
-                        if (editBioInput) editBioInput.value = (profileEmailDisplay ? profileEmailDisplay.textContent : '') || '';
-                    } else {
-                        // Fetch from database
-                        const supabaseClient = await getSupabaseClient();
-                        const { data: profileData, error } = await supabaseClient
-                            .from('user_profiles')
-                            .select('full_name, bio, avatar_url')
-                            .eq('id', session.user.id)
-                            .single();
-                        
-                        if (!error && profileData) {
-                            if (editNameInput) editNameInput.value = profileData.full_name || '';
-                            if (editBioInput) editBioInput.value = profileData.bio || '';
-                            // Update avatar preview with database avatar
-                            if (profileData.avatar_url && avatarPreview) {
-                                avatarPreview.src = profileData.avatar_url;
-                            }
-                        } else {
-                            // Fallback to display values
-                            if (editNameInput) editNameInput.value = (profileNameDisplay ? profileNameDisplay.textContent : '') || '';
-                            if (editBioInput) editBioInput.value = (profileEmailDisplay ? profileEmailDisplay.textContent : '') || '';
-                        }
-                    }
-                } catch (err) {
-                    console.error('Error loading profile:', err);
-                    // Fallback to display values
-                    if (editNameInput) editNameInput.value = (profileNameDisplay ? profileNameDisplay.textContent : '') || '';
-                    if (editBioInput) editBioInput.value = (profileEmailDisplay ? profileEmailDisplay.textContent : '') || '';
-                }
-
-                if (avatarPreview && profileAvatar) avatarPreview.src = profileAvatar.src;
-                selectedAvatarImage = null;
-                if (editAvatarInput) editAvatarInput.value = '';
-                if (editProfileModal) editProfileModal.classList.add('active');
-            });
-        }
-
-        // Close modal
-        const closeModal = () => {
-            if (editProfileModal) editProfileModal.classList.remove('active');
-        };
-
-        if (closeEditModal) closeEditModal.addEventListener('click', closeModal);
-        if (cancelEditBtn) cancelEditBtn.addEventListener('click', closeModal);
-
-        // Save profile changes
-        if (saveProfileBtn) {
-            saveProfileBtn.addEventListener('click', async () => {
-                const newName = editNameInput ? editNameInput.value.trim() : '';
-                const newBio = editBioInput ? editBioInput.value.trim() : '';
-
-                if (newName) {
-                    try {
-                        saveProfileBtn.disabled = true;
-
-                        // Check authentication
-                        const session = await getCurrentSession();
-                        if (!session) {
-                            alert('You must be logged in to save your profile. Please refresh the page and log in again.');
-                            saveProfileBtn.disabled = false;
-                            return;
-                        }
-
-                        // Update UI immediately
-                        if (profileNameDisplay) profileNameDisplay.textContent = newName;
-                        if (profileEmailDisplay) profileEmailDisplay.textContent = newBio;
-                        if (createPostName) createPostName.textContent = newName;
-
-                        let avatarUrl = null;
-
-                        // Handle avatar upload if changed
-                        if (selectedAvatarImage) {
-                            try {
-                                // Convert base64 to blob
-                                const response = await fetch(selectedAvatarImage);
-                                const blob = await response.blob();
-                                
-                                // Get Supabase client
-                                const supabaseClient = await getSupabaseClient();
-                                
-                                // Upload to Supabase storage
-                                const fileName = `avatars/${session.user.id}-${Date.now()}.jpg`;
-                                const { data, error } = await supabaseClient.storage
-                                    .from('user-avatars')
-                                    .upload(fileName, blob, { upsert: true });
-                                
-                                if (error) {
-                                    console.error('Upload error:', error);
-                                    alert('Error uploading avatar: ' + error.message);
-                                } else {
-                                    // Get public URL
-                                    const { data: publicData } = supabaseClient.storage
-                                        .from('user-avatars')
-                                        .getPublicUrl(fileName);
-                                    
-                                    avatarUrl = publicData.publicUrl;
-                                    
-                                    // Update UI
-                                    if (profileAvatar) profileAvatar.src = avatarUrl;
-                                    if (headerProfileAvatar) headerProfileAvatar.src = avatarUrl;
-                                    if (createPostAvatar) createPostAvatar.src = avatarUrl;
-                                }
-                            } catch (err) {
-                                console.error('Error uploading avatar:', err);
-                                alert('Error uploading avatar: ' + (err.message || err));
-                            }
-                        }
-
-                        // Save to database
-                        try {
-                            const supabaseClient = await getSupabaseClient();
-                            const updateData = {
-                                id: session.user.id,
-                                user_email: session.user.email,
-                                full_name: newName,
-                                bio: newBio
-                            };
-                            
-                            // Only include avatar_url if we have a new one
-                            if (avatarUrl) {
-                                updateData.avatar_url = avatarUrl;
-                            }
-                            
-                            const { data, error } = await supabaseClient
-                                .from('user_profiles')
-                                .upsert(updateData);
-                            
-                            if (error) {
-                                console.warn('Could not save to database:', error.message);
-                                alert('Profile updated but failed to sync to database.');
-                            } else {
-                                alert('Profile updated successfully!');
-                            }
-                        } catch (err) {
-                            console.warn('Database sync failed:', err.message);
-                            alert('Profile updated but failed to sync to database.');
-                        }
-
-                        saveProfileBtn.disabled = false;
-                        closeModal();
-                    } catch (err) {
-                        console.error('Error saving profile:', err);
-                        alert('Error saving profile: ' + (err.message || err));
-                        saveProfileBtn.disabled = false;
-                    }
-                } else {
-                    alert('Please fill in your name');
-                }
-            });
-        }
-
-        // Load profile from Supabase database
-        // Profile will be loaded by the CourseInterface populateUserProfile method
 
         // ==================== SEARCH FUNCTIONALITY ====================
         const searchInput = document.getElementById('searchInput');

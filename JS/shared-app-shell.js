@@ -80,10 +80,65 @@
             <span>Readings in Philippine History</span>
         </div>`;
 
+    const profileEditorMarkup = `
+        <div class="modal profile-editor-modal" id="editProfileModal" role="dialog" aria-modal="true" aria-labelledby="editProfileTitle" aria-hidden="true">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div class="profile-modal-heading">
+                        <h2 id="editProfileTitle">Edit Profile</h2>
+                        <p>Update the details shown in the learning hub.</p>
+                    </div>
+                    <button class="modal-close" id="closeEditModal" type="button" aria-label="Close profile editor">
+                        <i data-lucide="x" aria-hidden="true"></i>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group profile-avatar-field">
+                        <span class="profile-field-label">Profile picture</span>
+                        <div class="profile-avatar-control">
+                            <button class="avatar-preview-button" id="avatarPreviewButton" type="button" aria-label="Choose a new profile picture">
+                                <img id="avatarPreview" src="Images/favicon.png" alt="Profile picture preview">
+                                <span class="avatar-edit-indicator" aria-hidden="true"><i data-lucide="camera"></i></span>
+                            </button>
+                            <div class="profile-avatar-copy">
+                                <strong>Choose a photo</strong>
+                                <p>JPG, PNG, WEBP, or GIF. Maximum file size: 5 MB.</p>
+                            </div>
+                        </div>
+                        <input type="file" id="editAvatar" accept="image/jpeg,image/png,image/webp,image/gif">
+                    </div>
+                    <div class="form-group">
+                        <label for="editName">Full name</label>
+                        <input type="text" id="editName" maxlength="100" autocomplete="name" placeholder="Enter your full name">
+                    </div>
+                    <div class="form-group">
+                        <label for="editBio">Bio</label>
+                        <textarea id="editBio" maxlength="240" placeholder="Tell us about yourself..." rows="4"></textarea>
+                        <p class="profile-field-help">A short description shown beneath your name.</p>
+                    </div>
+                    <p class="profile-save-status" id="profileSaveStatus" role="status" aria-live="polite"></p>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn-cancel" id="cancelEditBtn" type="button">Cancel</button>
+                    <button class="btn-save" id="saveProfileBtn" type="button">Save changes</button>
+                </div>
+            </div>
+        </div>`;
+
     const header = document.querySelector('.header');
     const sidebar = document.querySelector('.left-sidebar');
     if (header) header.innerHTML = headerMarkup;
     if (sidebar) sidebar.innerHTML = sidebarMarkup;
+
+    const profileEditorTemplate = document.createElement('template');
+    profileEditorTemplate.innerHTML = profileEditorMarkup.trim();
+    const sharedProfileEditor = profileEditorTemplate.content.firstElementChild;
+    const existingProfileEditor = document.getElementById('editProfileModal');
+    if (existingProfileEditor) {
+        existingProfileEditor.replaceWith(sharedProfileEditor);
+    } else {
+        document.body.appendChild(sharedProfileEditor);
+    }
 
     // The shared shell owns navigation markup, so it also owns its behavior.
     // This runs before page-specific controllers and prevents their legacy
@@ -214,7 +269,7 @@
             const profile = {
                 userId: user.id,
                 name: profileData?.full_name || user.user_metadata?.full_name || user.email?.split('@')[0] || 'User',
-                bio: profileData?.bio || user.user_metadata?.bio || user.email || '',
+                bio: profileData?.bio ?? user.user_metadata?.bio ?? user.email ?? '',
                 avatarUrl: profileData?.avatar_url || user.user_metadata?.avatar_url || 'Images/favicon.png'
             };
             applySharedProfile(profile);
@@ -222,6 +277,205 @@
             // A verified user-specific cache, when present, remains visible if the refresh fails.
         }
     }
+
+    const profileEditor = document.getElementById('editProfileModal');
+    const editProfileButton = document.getElementById('editProfileBtn');
+    const closeProfileButton = document.getElementById('closeEditModal');
+    const cancelProfileButton = document.getElementById('cancelEditBtn');
+    const saveProfileButton = document.getElementById('saveProfileBtn');
+    const avatarInput = document.getElementById('editAvatar');
+    const avatarPreview = document.getElementById('avatarPreview');
+    const avatarPreviewButton = document.getElementById('avatarPreviewButton');
+    const nameInput = document.getElementById('editName');
+    const bioInput = document.getElementById('editBio');
+    const profileSaveStatus = document.getElementById('profileSaveStatus');
+    let selectedAvatarFile = null;
+    let editorAvatarUrl = 'Images/favicon.png';
+
+    function setProfileStatus(message = '', state = '') {
+        if (!profileSaveStatus) return;
+        profileSaveStatus.textContent = message;
+        profileSaveStatus.dataset.state = state;
+    }
+
+    function showProfileEditor() {
+        if (!profileEditor) return;
+        profileEditor.classList.add('show');
+        profileEditor.setAttribute('aria-hidden', 'false');
+        document.body.classList.add('profile-editor-open');
+    }
+
+    function closeProfileEditor() {
+        if (!profileEditor) return;
+        profileEditor.classList.remove('show');
+        profileEditor.setAttribute('aria-hidden', 'true');
+        document.body.classList.remove('profile-editor-open');
+        setProfileStatus();
+        if (editProfileButton) editProfileButton.focus({ preventScroll: true });
+    }
+
+    async function openProfileEditor() {
+        try {
+            const client = window.supabaseClient;
+            if (!client) throw new Error('Profile service is still loading. Please try again.');
+
+            const { data: { session }, error: sessionError } = await client.auth.getSession();
+            if (sessionError) throw sessionError;
+            if (!session?.user) throw new Error('Please sign in to edit your profile.');
+
+            const user = session.user;
+            const fallbackProfile = authoritativeProfile || {
+                userId: user.id,
+                name: user.user_metadata?.full_name || user.email?.split('@')[0] || '',
+                bio: user.user_metadata?.bio || '',
+                avatarUrl: user.user_metadata?.avatar_url || profileAvatar?.src || 'Images/favicon.png'
+            };
+
+            if (nameInput) nameInput.value = fallbackProfile.name || '';
+            if (bioInput) bioInput.value = fallbackProfile.bio || '';
+            editorAvatarUrl = fallbackProfile.avatarUrl || 'Images/favicon.png';
+            if (avatarPreview) avatarPreview.src = editorAvatarUrl;
+            if (avatarInput) avatarInput.value = '';
+            selectedAvatarFile = null;
+            setProfileStatus();
+            showProfileEditor();
+            window.requestAnimationFrame(() => nameInput?.focus());
+
+            const { data: profileData, error: profileError } = await client
+                .from('user_profiles')
+                .select('full_name, bio, avatar_url')
+                .eq('id', user.id)
+                .maybeSingle();
+
+            if (profileError) throw profileError;
+            if (profileData) {
+                if (nameInput) nameInput.value = profileData.full_name || fallbackProfile.name || '';
+                if (bioInput) bioInput.value = profileData.bio || '';
+                editorAvatarUrl = profileData.avatar_url || fallbackProfile.avatarUrl || 'Images/favicon.png';
+                if (avatarPreview && !selectedAvatarFile) avatarPreview.src = editorAvatarUrl;
+            }
+
+        } catch (error) {
+            if (profileEditor?.classList.contains('show')) {
+                setProfileStatus(error.message || 'Unable to load your profile.', 'error');
+            } else {
+                window.alert(error.message || 'Unable to open the profile editor.');
+            }
+        }
+    }
+
+    function previewAvatar(file) {
+        if (!file.type.startsWith('image/')) {
+            selectedAvatarFile = null;
+            setProfileStatus('Choose a valid image file.', 'error');
+            return;
+        }
+        if (file.size > 5 * 1024 * 1024) {
+            selectedAvatarFile = null;
+            setProfileStatus('Profile pictures must be 5 MB or smaller.', 'error');
+            return;
+        }
+
+        selectedAvatarFile = file;
+        const reader = new FileReader();
+        reader.addEventListener('load', event => {
+            if (avatarPreview && event.target?.result) avatarPreview.src = event.target.result;
+        }, { once: true });
+        reader.readAsDataURL(file);
+        setProfileStatus('New picture selected. Save changes to apply it.', 'info');
+    }
+
+    async function saveProfile() {
+        const newName = nameInput?.value.trim() || '';
+        const newBio = bioInput?.value.trim() || '';
+        if (!newName) {
+            setProfileStatus('Enter your full name before saving.', 'error');
+            nameInput?.focus();
+            return;
+        }
+
+        const originalButtonText = saveProfileButton?.textContent || 'Save changes';
+        try {
+            if (saveProfileButton) {
+                saveProfileButton.disabled = true;
+                saveProfileButton.textContent = 'Saving...';
+            }
+            setProfileStatus('Saving your profile...', 'info');
+
+            const client = window.supabaseClient;
+            if (!client) throw new Error('Profile service is unavailable. Please try again.');
+            const { data: { session }, error: sessionError } = await client.auth.getSession();
+            if (sessionError) throw sessionError;
+            if (!session?.user) throw new Error('Your session has expired. Please sign in again.');
+
+            let avatarUrl = editorAvatarUrl || authoritativeProfile?.avatarUrl || 'Images/favicon.png';
+            if (selectedAvatarFile) {
+                const rawExtension = selectedAvatarFile.name.split('.').pop() || 'jpg';
+                const extension = rawExtension.toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
+                const filePath = `avatars/${session.user.id}-${Date.now()}.${extension}`;
+                const { error: uploadError } = await client.storage
+                    .from('user-avatars')
+                    .upload(filePath, selectedAvatarFile, { cacheControl: '3600', upsert: false });
+                if (uploadError) throw uploadError;
+                const { data: publicUrlData } = client.storage.from('user-avatars').getPublicUrl(filePath);
+                avatarUrl = publicUrlData.publicUrl;
+            }
+
+            const updateData = {
+                id: session.user.id,
+                user_email: session.user.email,
+                full_name: newName,
+                bio: newBio
+            };
+            if (selectedAvatarFile) updateData.avatar_url = avatarUrl;
+            const { error: updateError } = await client.from('user_profiles').upsert(updateData);
+            if (updateError) throw updateError;
+
+            const updatedProfile = {
+                userId: session.user.id,
+                name: newName,
+                bio: newBio,
+                avatarUrl
+            };
+            applySharedProfile(updatedProfile);
+            window.dispatchEvent(new CustomEvent('rph:profile-updated', { detail: updatedProfile }));
+            selectedAvatarFile = null;
+            editorAvatarUrl = avatarUrl;
+            setProfileStatus('Profile saved.', 'success');
+            window.setTimeout(closeProfileEditor, 350);
+        } catch (error) {
+            setProfileStatus(error.message || 'Unable to save your profile.', 'error');
+        } finally {
+            if (saveProfileButton) {
+                saveProfileButton.disabled = false;
+                saveProfileButton.textContent = originalButtonText;
+            }
+        }
+    }
+
+    editProfileButton?.addEventListener('click', event => {
+        event.preventDefault();
+        openProfileEditor();
+    });
+    document.getElementById('headerEditProfileBtn')?.addEventListener('click', event => {
+        event.preventDefault();
+        openProfileEditor();
+    });
+    closeProfileButton?.addEventListener('click', closeProfileEditor);
+    cancelProfileButton?.addEventListener('click', closeProfileEditor);
+    saveProfileButton?.addEventListener('click', saveProfile);
+    avatarPreviewButton?.addEventListener('click', () => avatarInput?.click());
+    avatarInput?.addEventListener('change', event => {
+        const file = event.target.files?.[0];
+        if (file) previewAvatar(file);
+    });
+    profileEditor?.addEventListener('click', event => {
+        if (event.target === profileEditor) closeProfileEditor();
+    });
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && profileEditor?.classList.contains('show')) closeProfileEditor();
+    });
+    window.sharedProfileEditorReady = true;
 
     const profileGuard = new MutationObserver(() => {
         if (!authoritativeProfile || isApplyingProfile) return;
@@ -247,18 +501,6 @@
     }
     window.refreshSharedProfile = loadSharedProfile;
     loadSharedProfile();
-
-    if (!isCurrent('course.html')) {
-        ['headerEditProfileBtn', 'editProfileBtn'].forEach(id => {
-            const button = document.getElementById(id);
-            if (!button) return;
-            button.addEventListener('click', event => {
-                event.preventDefault();
-                event.stopImmediatePropagation();
-                window.location.href = 'course.html';
-            });
-        });
-    }
 
     if (topicOpen) {
         const rightSidebar = document.querySelector('.right-sidebar');

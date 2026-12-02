@@ -1015,23 +1015,22 @@ button[type="submit"]:active:not(.search-btn) {
 .course-feed-page .user-profile {
     display: flex;
     align-items: center;
-    gap: 10px;
-    min-height: 61px;
-    margin: 0 8px 12px 8px;
-    padding: 0 0 14px;
-    border: 0;
-    border-bottom: 1px solid var(--feed-border-light);
-    border-radius: 0;
-    background: transparent !important;
+    gap: 11px;
+    min-height: 66px;
+    margin: 0 0 16px;
+    padding: 10px 11px;
+    border: 1px solid var(--feed-border-light);
+    border-radius: 6px;
+    background: var(--feed-card) !important;
     box-shadow: none !important;
     backdrop-filter: none !important;
 }
 
 .course-feed-page .profile-avatar {
-    width: 42px;
-    height: 42px;
-    flex: 0 0 42px;
-    border: 0;
+    width: 46px;
+    height: 46px;
+    flex: 0 0 46px;
+    border: 1px solid var(--feed-border-light);
     border-radius: 50%;
     object-fit: cover;
     box-shadow: none !important;
@@ -1043,25 +1042,62 @@ button[type="submit"]:active:not(.search-btn) {
 }
 
 .course-feed-page .profile-info {
+    flex: 1 1 auto;
     min-width: 0;
 }
 
 .course-feed-page .profile-name {
-    margin: 0 0 4px;
+    margin: 0 0 3px;
+    overflow: hidden;
     color: var(--feed-brown);
-    font-size: 12px;
-    font-weight: 700;
-    line-height: 1.2;
+    font-size: 16px !important;
+    font-weight: 700 !important;
+    line-height: 1.25;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .course-feed-page .profile-email {
+    display: -webkit-box;
+    overflow: hidden;
     color: var(--feed-muted);
-    font-size: 10px;
-    line-height: 1.2;
+    font-size: 13px !important;
+    line-height: 1.3;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
 }
 
 .course-feed-page .edit-profile-btn {
-    display: none !important;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    width: var(--feed-action-control-size);
+    height: var(--feed-action-control-size);
+    min-width: var(--feed-action-control-size);
+    min-height: var(--feed-action-control-size);
+    flex: 0 0 var(--feed-action-control-size);
+    padding: 0;
+    border: 1px solid var(--feed-border-light);
+    border-radius: var(--feed-action-radius);
+    background: var(--feed-ivory);
+    color: var(--feed-action-color);
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.course-feed-page .edit-profile-btn svg {
+    width: var(--feed-action-icon-size);
+    height: var(--feed-action-icon-size);
+    stroke-width: var(--feed-action-icon-stroke);
+}
+
+.course-feed-page .edit-profile-btn:hover,
+.course-feed-page .edit-profile-btn:focus-visible {
+    border-color: var(--feed-border);
+    background: var(--feed-soft);
+    color: var(--feed-burgundy);
+    outline: none;
+    transform: none;
 }
 
 .course-feed-page .sidebar-eyebrow {
@@ -5992,8 +6028,22 @@ body.user-is-keyboard-navigating .special-design-badge:focus {
 
 /* Profile editor follows the flat editorial styling used by the shared shell. */
 #editProfileModal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 3000;
+    align-items: center;
+    justify-content: center;
     padding: 20px;
     background: rgba(55, 37, 30, 0.42);
+}
+
+#editProfileModal.show {
+    display: flex;
+}
+
+body.profile-editor-open {
+    overflow: hidden;
 }
 
 #editProfileModal .modal-content {
@@ -6030,6 +6080,17 @@ body.user-is-keyboard-navigating .special-design-badge:focus {
     letter-spacing: -0.2px;
 }
 
+#editProfileModal .profile-modal-heading {
+    min-width: 0;
+}
+
+#editProfileModal .profile-modal-heading p {
+    margin: 3px 0 0;
+    color: var(--feed-muted);
+    font-size: 13px;
+    line-height: 1.35;
+}
+
 #editProfileModal .modal-close {
     display: flex;
     align-items: center;
@@ -6042,10 +6103,14 @@ body.user-is-keyboard-navigating .special-design-badge:focus {
     background: transparent;
     color: var(--feed-muted);
     font-family: var(--font-body);
-    font-size: 22px;
-    line-height: 1;
     cursor: pointer;
     transition: none;
+}
+
+#editProfileModal .modal-close svg {
+    width: 18px;
+    height: 18px;
+    stroke-width: 1.8;
 }
 
 #editProfileModal .modal-close:hover,
@@ -6092,12 +6157,16 @@ body.user-is-keyboard-navigating .special-design-badge:focus {
     gap: 14px;
 }
 
-#editProfileModal .avatar-preview-wrap {
+#editProfileModal .avatar-preview-button {
+    position: relative;
+    display: block;
     flex: 0 0 auto;
     padding: 3px;
     border: 1px solid var(--feed-border);
     border-radius: 50%;
     background: var(--feed-ivory);
+    color: var(--feed-burgundy);
+    cursor: pointer;
 }
 
 #editProfileModal #avatarPreview {
@@ -6108,12 +6177,47 @@ body.user-is-keyboard-navigating .special-design-badge:focus {
     border-radius: 50%;
     object-fit: cover;
     box-shadow: none;
-    cursor: pointer;
-    transition: none;
+    cursor: inherit;
 }
 
-#editProfileModal #avatarPreview:hover {
-    transform: none;
+#editProfileModal .avatar-preview-button:hover,
+#editProfileModal .avatar-preview-button:focus-visible {
+    border-color: var(--feed-burgundy);
+    outline: 2px solid rgba(125, 53, 55, 0.12);
+    outline-offset: 2px;
+}
+
+#editProfileModal .avatar-edit-indicator {
+    position: absolute;
+    right: -2px;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 25px;
+    height: 25px;
+    border: 2px solid var(--feed-card);
+    border-radius: 50%;
+    background: var(--feed-burgundy);
+    color: #fff;
+}
+
+#editProfileModal .avatar-edit-indicator svg {
+    width: 13px;
+    height: 13px;
+    stroke-width: 1.9;
+}
+
+#editProfileModal .profile-avatar-copy {
+    min-width: 0;
+}
+
+#editProfileModal .profile-avatar-copy strong {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--feed-brown);
+    font-size: 14px;
+    font-weight: 700;
 }
 
 #editProfileModal .profile-avatar-control p,
@@ -6161,6 +6265,26 @@ body.user-is-keyboard-navigating .special-design-badge:focus {
 
 #editProfileModal .profile-field-help {
     margin-top: 6px;
+}
+
+#editProfileModal .profile-save-status {
+    min-height: 18px;
+    margin: 2px 0 0;
+    color: var(--feed-muted);
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+#editProfileModal .profile-save-status:empty {
+    min-height: 0;
+}
+
+#editProfileModal .profile-save-status[data-state="error"] {
+    color: #9a2f35;
+}
+
+#editProfileModal .profile-save-status[data-state="success"] {
+    color: #3f6b49;
 }
 
 #editProfileModal .modal-footer {
