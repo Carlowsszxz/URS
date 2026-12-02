@@ -279,6 +279,7 @@ class CourseInterface {
                 
                 // Toggle current menu
                 menu.style.display = isVisible ? 'none' : 'flex';
+                toggle.setAttribute('aria-expanded', String(!isVisible));
             });
         });
         
@@ -291,17 +292,19 @@ class CourseInterface {
                     const dropdown = toggle.closest('.nav-item-dropdown');
                     const menu = dropdown.querySelector('.dropdown-menu');
                     menu.style.display = 'flex';
+                    toggle.setAttribute('aria-expanded', 'true');
                 }
             });
         }
         
-        // Auto-open Activities dropdown on activity pages
-        if (currentPage.includes('interactive-tasks') || currentPage.includes('games') || currentPage.includes('worksheets') || currentPage.includes('graphic-organizers') || currentPage.includes('reflections')) {
+        // Auto-open Learning Hub dropdown on activity pages
+        if (currentPage.includes('interactive-tasks') || currentPage.includes('games') || currentPage.includes('quizzes') || currentPage.includes('worksheets') || currentPage.includes('handouts')) {
             dropdownToggles.forEach(toggle => {
-                if (toggle.textContent.trim() === 'Activities') {
+                if (toggle.textContent.trim().includes('Learning Hub')) {
                     const dropdown = toggle.closest('.nav-item-dropdown');
                     const menu = dropdown.querySelector('.dropdown-menu');
                     menu.style.display = 'flex';
+                    toggle.setAttribute('aria-expanded', 'true');
                 }
             });
         }

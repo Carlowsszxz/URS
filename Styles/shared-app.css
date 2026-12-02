@@ -1,0 +1,210 @@
+:root {
+    --app-ivory: #f8f5ef;
+    --app-card: #fffdf9;
+    --app-soft: #f3ece4;
+    --app-border: #ded2c5;
+    --app-border-light: #e8dfd5;
+    --app-burgundy: #7d3537;
+    --app-burgundy-dark: #603033;
+    --app-brown: #3e2118;
+    --app-muted: #756860;
+}
+
+.unified-app-page {
+    background: var(--app-ivory);
+    color: var(--app-brown);
+}
+
+.unified-app-page .header,
+.unified-app-page .left-sidebar,
+.unified-app-page .main-content,
+.unified-app-page .right-sidebar {
+    box-shadow: none !important;
+}
+
+.unified-app-page .nav-dropdown-toggle {
+    width: 100%;
+    cursor: pointer;
+    background: transparent;
+    text-align: left;
+}
+
+.unified-app-page .nav-item-dropdown.open > .nav-dropdown-toggle,
+.unified-app-page .dropdown-item.active {
+    color: var(--app-burgundy);
+}
+
+.unified-app-page .dropdown-item.active {
+    font-weight: 700;
+}
+
+.unified-app-page .dropdown-item svg {
+    width: 14px;
+    height: 14px;
+    flex: 0 0 14px;
+}
+
+.unified-app-page .header-profile-dropdown[hidden] {
+    display: none !important;
+}
+
+.unified-app-page .main-content > h1,
+.unified-app-page .main-content > h2,
+.unified-app-page .page-title,
+.unified-app-page .topic-header h1,
+.unified-app-page .topic-header h2,
+.unified-app-page .section-header h2,
+.unified-app-page .section-header h3 {
+    color: var(--app-brown) !important;
+    font-family: Georgia, 'Times New Roman', serif !important;
+    text-shadow: none !important;
+}
+
+.unified-app-page .topic-header,
+.unified-app-page .page-title {
+    margin-bottom: 14px !important;
+}
+
+.unified-app-page .topic-subtitle,
+.unified-app-page .page-subtitle,
+.unified-app-page .section-header p {
+    color: var(--app-muted) !important;
+}
+
+.unified-app-page .content-section,
+.unified-app-page .fact-callout,
+.unified-app-page .conclusion-box,
+.unified-app-page .perspective-section,
+.unified-app-page .game-card,
+.unified-app-page .quiz-item,
+.unified-app-page .progress-item,
+.unified-app-page .task-card,
+.unified-app-page .stat-card,
+.unified-app-page .topic-section,
+.unified-app-page .activity-card,
+.unified-app-page .worksheet-item,
+.unified-app-page .handout-item,
+.unified-app-page .video-card,
+.unified-app-page .reference-card,
+.unified-app-page .reference-section,
+.unified-app-page .results-container {
+    border: 1px solid var(--app-border) !important;
+    border-radius: 6px !important;
+    background: var(--app-card) !important;
+    box-shadow: none !important;
+    color: var(--app-brown) !important;
+}
+
+.unified-app-page .content-section:hover,
+.unified-app-page .game-card:hover,
+.unified-app-page .quiz-item:hover,
+.unified-app-page .task-card:hover,
+.unified-app-page .activity-card:hover,
+.unified-app-page .handout-item:hover,
+.unified-app-page .video-card:hover,
+.unified-app-page .reference-card:hover {
+    border-color: #c8b7a7 !important;
+    box-shadow: none !important;
+    transform: none !important;
+}
+
+.unified-app-page input,
+.unified-app-page select,
+.unified-app-page textarea {
+    border: 1px solid var(--app-border) !important;
+    border-radius: 5px !important;
+    background: #fffdf9 !important;
+    color: var(--app-brown) !important;
+    box-shadow: none !important;
+}
+
+.unified-app-page input:focus,
+.unified-app-page select:focus,
+.unified-app-page textarea:focus {
+    border-color: var(--app-burgundy) !important;
+    outline: 2px solid rgba(125, 53, 55, 0.1) !important;
+}
+
+.unified-app-page button,
+.unified-app-page .btn,
+.unified-app-page [class*="btn-"] {
+    box-shadow: none !important;
+}
+
+.unified-app-page .start-quiz-btn,
+.unified-app-page .task-btn,
+.unified-app-page .download-btn,
+.unified-app-page .btn-download,
+.unified-app-page .btn-download-file,
+.unified-app-page .btn-download-activity,
+.unified-app-page .timeline-btn-primary,
+.unified-app-page .trivia-btn-primary {
+    border: 1px solid var(--app-burgundy) !important;
+    border-radius: 5px !important;
+    background: var(--app-burgundy) !important;
+    color: #fff !important;
+}
+
+.unified-app-page .filter-btn,
+.unified-app-page .btn-preview,
+.unified-app-page .btn-back,
+.unified-app-page .timeline-btn-secondary {
+    border: 1px solid var(--app-border) !important;
+    border-radius: 5px !important;
+    background: var(--app-card) !important;
+    color: var(--app-brown) !important;
+}
+
+.unified-app-page .filter-btn.active,
+.unified-app-page .category-chip.active,
+.unified-app-page .era-chip.active {
+    border-color: var(--app-burgundy) !important;
+    background: var(--app-burgundy) !important;
+    color: #fff !important;
+}
+
+.unified-app-page .key-term,
+.unified-app-page .highlight,
+.unified-app-page .emphasis {
+    color: var(--app-burgundy-dark) !important;
+}
+
+.unified-app-page .infographic-wrapper,
+.unified-app-page .slideshow-container,
+.unified-app-page .video-wrapper,
+.unified-app-page .video-thumbnail {
+    overflow: hidden;
+    border: 1px solid var(--app-border-light) !important;
+    border-radius: 6px !important;
+    box-shadow: none !important;
+}
+
+@media (min-width: 1200px) {
+    .unified-app-page .main-layout {
+        grid-template-columns: 230px minmax(0, 1fr) 300px !important;
+        max-width: 1440px !important;
+    }
+}
+
+@media (max-width: 900px) {
+    .unified-app-page .main-layout {
+        grid-template-columns: 216px minmax(0, 1fr) !important;
+    }
+}
+
+@media (max-width: 720px) {
+    .unified-app-page .main-content {
+        padding: 14px !important;
+    }
+
+    .unified-app-page .content-section,
+    .unified-app-page .game-card,
+    .unified-app-page .quiz-item,
+    .unified-app-page .task-card,
+    .unified-app-page .activity-card,
+    .unified-app-page .handout-item,
+    .unified-app-page .video-card,
+    .unified-app-page .reference-card {
+        border-radius: 5px !important;
+    }
+}
