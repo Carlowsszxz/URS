@@ -6291,6 +6291,35 @@ body.course-feed-page .main-content #posts-container > .post-card > .post-action
     padding: 0 !important;
 }
 
+.course-feed-page .header-logout-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+    min-height: 34px;
+    padding: 0;
+    border: 1px solid var(--feed-border);
+    border-radius: 7px;
+    background: var(--feed-card) !important;
+    box-shadow: none !important;
+    color: var(--feed-brown);
+}
+
+.course-feed-page .header-logout-btn:hover {
+    border-color: #c7b9aa;
+    background: var(--feed-soft) !important;
+    color: var(--feed-burgundy);
+    transform: none;
+}
+
+.course-feed-page .header-logout-btn svg {
+    width: 18px;
+    height: 18px;
+    stroke-width: 1.8;
+}
+
 @media (max-width: 720px) {
     body.course-feed-page .main-content #posts-container > .post-card > .post-content,
     body.course-feed-page .main-content #posts-container > .post-card > .post-actions {

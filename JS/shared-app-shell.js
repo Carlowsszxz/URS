@@ -21,28 +21,9 @@
                 <h1 class="header-title"><a href="home.html" class="header-title-link">RPH Interactive Learning Hub</a></h1>
             </div>
             <div class="header-actions">
-                <div class="header-search">
-                    <input type="search" id="searchInput" class="search-input" placeholder="Search users..." aria-label="Search users">
-                    <button class="search-btn" id="searchBtn" type="button" title="Search" aria-label="Search users">
-                        <i data-lucide="search" aria-hidden="true"></i>
-                    </button>
-                </div>
-                <div class="header-profile-menu">
-                    <button class="header-profile-toggle" id="headerProfileToggle" type="button" aria-label="Open profile menu" aria-expanded="false" aria-controls="headerProfileDropdown" data-profile-state="loading">
-                        <img src="Images/favicon.png" alt="Your profile" id="headerProfileAvatar">
-                        <i data-lucide="chevron-down" aria-hidden="true"></i>
-                    </button>
-                    <div class="header-profile-dropdown" id="headerProfileDropdown" hidden>
-                        <button type="button" id="headerEditProfileBtn">
-                            <i data-lucide="user-round" aria-hidden="true"></i>
-                            Edit profile
-                        </button>
-                        <button type="button" class="logout-btn" title="Sign out">
-                            <i data-lucide="log-out" aria-hidden="true"></i>
-                            Sign out
-                        </button>
-                    </div>
-                </div>
+                <button type="button" class="logout-btn header-logout-btn" title="Sign out" aria-label="Sign out">
+                    <i data-lucide="log-out" aria-hidden="true"></i>
+                </button>
             </div>
         </div>`;
 

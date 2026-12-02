@@ -6,7 +6,7 @@
     <title>Readings in Philippine History</title>
     <link rel="icon" href="Images/favicon.png" type="image/png">
     <link rel="stylesheet" href="Styles/course.css?v=3">
-    <link rel="stylesheet" href="Styles/course-feed.css?v=27">
+    <link rel="stylesheet" href="Styles/course-feed.css?v=28">
     <link rel="stylesheet" href="Styles/shared-app.css?v=2">
     <!-- Lucide Icons - Modern Icon Library -->
     <script src="https://unpkg.com/lucide@latest"></script>
@@ -30,32 +30,9 @@
             </div>
 
             <div class="header-actions">
-                <div class="header-search">
-                    <input type="text" id="searchInput" class="search-input" placeholder="Search users..." />
-                    <button class="search-btn" id="searchBtn" title="Search">
-                        <i data-lucide="search" style="width: 18px; height: 18px;"></i>
-                    </button>
-                </div>
-                
-                <button class="sidebar-toggle-right" id="sidebarToggleRight" title="Show more">
-                    <i data-lucide="layout-grid" style="width: 20px; height: 20px;"></i>
+                <button type="button" class="logout-btn header-logout-btn" title="Sign out" aria-label="Sign out">
+                    <i data-lucide="log-out" aria-hidden="true"></i>
                 </button>
-                <div class="header-profile-menu">
-                    <button class="header-profile-toggle" id="headerProfileToggle" type="button" aria-label="Open profile menu" aria-expanded="false" aria-controls="headerProfileDropdown">
-                        <img src="https://i.pravatar.cc/40?img=20" alt="Your profile" id="headerProfileAvatar" />
-                        <i data-lucide="chevron-down" aria-hidden="true"></i>
-                    </button>
-                    <div class="header-profile-dropdown" id="headerProfileDropdown" hidden>
-                        <button type="button" id="headerEditProfileBtn">
-                            <i data-lucide="user-round" aria-hidden="true"></i>
-                            Edit profile
-                        </button>
-                        <button type="button" class="logout-btn" title="Logout">
-                            <i data-lucide="log-out" aria-hidden="true"></i>
-                            Sign out
-                        </button>
-                    </div>
-                </div>
             </div>
         </div>
     </header>
@@ -355,7 +332,7 @@
         </div>
     </div>
 
-    <script src="JS/shared-app-shell.js?v=4"></script>
+    <script src="JS/shared-app-shell.js?v=5"></script>
     <script src="JS/course.js?v=11"></script>
 </body>
 </html>
