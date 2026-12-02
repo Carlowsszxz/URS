@@ -533,8 +533,10 @@ class CourseInterface {
 
         const videoUrlInput = document.getElementById('videoUrlInput');
         if (videoUrlInput) {
+            videoUrlInput.addEventListener('input', () => this.setVideoUrlError(''));
             videoUrlInput.addEventListener('keypress', (e) => {
                 if (e.key === 'Enter') {
+                    e.preventDefault();
                     this.submitVideoUrl();
                 }
             });
@@ -836,6 +838,7 @@ class CourseInterface {
         const input = document.getElementById('videoUrlInput');
         if (modal) {
             modal.classList.add('show');
+            this.setVideoUrlError('');
             if (input) {
                 input.value = '';
                 input.focus();
@@ -856,17 +859,22 @@ class CourseInterface {
 
         const url = input.value.trim();
         if (!url) {
-            this.showNotification('Please enter a YouTube URL', 'error');
+            const message = 'Please enter a YouTube URL.';
+            this.setVideoUrlError(message);
+            this.showNotification(message, 'error');
             return;
         }
 
         // Extract video ID from YouTube URL
         const videoId = this.extractYouTubeId(url);
         if (!videoId) {
-            this.showNotification('Invalid YouTube URL. Please try again.', 'error');
+            const message = 'Enter a valid YouTube watch, Shorts, Live, embed, or youtu.be link.';
+            this.setVideoUrlError(message);
+            this.showNotification(message, 'error');
             return;
         }
 
+        this.setVideoUrlError('');
         this.selectedVideoUrl = videoId;
         this.renderVideoPreview();
         this.closeVideoUrlModal();
@@ -884,22 +892,24 @@ class CourseInterface {
             const previewDiv = document.createElement('div');
             previewDiv.className = 'video-preview';
             previewDiv.innerHTML = `
+                <div class="video-preview-header">
+                    <span class="video-preview-status">
+                        <i data-lucide="circle-check" aria-hidden="true"></i>
+                        <span>YouTube video attached</span>
+                    </span>
+                    <span class="video-preview-hint">Use the video button to replace it</span>
+                </div>
+                <button class="attachment-remove remove-video" type="button" aria-label="Remove YouTube video" title="Remove YouTube video">&times;</button>
                 <div class="video-preview-item">
-                    <img src="https://img.youtube.com/vi/${videoId}/maxresdefault.jpg" alt="Video preview" class="video-thumbnail" />
-                    <button class="attachment-remove remove-video" type="button" aria-label="Remove video" title="Remove video">&times;</button>
-                    <div class="video-preview-overlay">
-                        <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                            <polygon points="5 3 19 12 5 21 5 3"></polygon>
-                        </svg>
-                    </div>
+                    <iframe
+                        src="https://www.youtube-nocookie.com/embed/${videoId}"
+                        title="Attached YouTube video preview"
+                        loading="eager"
+                        referrerpolicy="strict-origin-when-cross-origin"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                        allowfullscreen></iframe>
                 </div>
             `;
-
-            const thumbnail = previewDiv.querySelector('.video-thumbnail');
-            thumbnail.addEventListener('error', () => {
-                const fallbackUrl = `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`;
-                if (thumbnail.src !== fallbackUrl) thumbnail.src = fallbackUrl;
-            });
 
             const removeBtn = previewDiv.querySelector('.remove-video');
             removeBtn.addEventListener('click', () => {
@@ -909,9 +919,22 @@ class CourseInterface {
             });
 
             container.appendChild(previewDiv);
+            this.reinitializeLucideIcons();
         }
 
         this.updateAttachmentPreviewState();
+    }
+
+    setVideoUrlError(message) {
+        const input = document.getElementById('videoUrlInput');
+        const error = document.getElementById('videoUrlError');
+        const hasError = Boolean(message);
+
+        if (input) input.setAttribute('aria-invalid', String(hasError));
+        if (error) {
+            error.textContent = message || '';
+            error.hidden = !hasError;
+        }
     }
 
     handlePollCreation() {
@@ -1128,8 +1151,9 @@ class CourseInterface {
 
     async handlePostSubmit() {
         const input = document.querySelector('.post-input');
-        if (!input || (!input.value.trim() && this.selectedImages.length === 0)) {
-            this.showNotification('Please write something or add an image before posting', 'info');
+        const hasAttachment = this.selectedImages.length > 0 || Boolean(this.selectedVideoUrl) || Boolean(this.selectedPoll);
+        if (!input || (!input.value.trim() && !hasAttachment)) {
+            this.showNotification('Please write something or add an attachment before posting', 'info');
             return;
         }
 

@@ -6,7 +6,7 @@
     <title>Readings in Philippine History</title>
     <link rel="icon" href="Images/favicon.png" type="image/png">
     <link rel="stylesheet" href="Styles/course.css?v=3">
-    <link rel="stylesheet" href="Styles/course-feed.css?v=35">
+    <link rel="stylesheet" href="Styles/course-feed.css?v=36">
     <link rel="stylesheet" href="Styles/shared-app.css?v=2">
     <!-- Lucide Icons - Modern Icon Library -->
     <script src="https://unpkg.com/lucide@latest"></script>
@@ -283,17 +283,18 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h2>Add YouTube Video</h2>
-                <button class="modal-close" id="closeVideoModal">&times;</button>
+                <button class="modal-close" id="closeVideoModal" type="button">&times;</button>
             </div>
             <div class="modal-body">
                 <div class="form-group">
                     <label for="videoUrlInput">YouTube URL</label>
-                    <input type="text" id="videoUrlInput" placeholder="Paste YouTube video URL here" />
+                    <input type="url" id="videoUrlInput" placeholder="Paste YouTube video URL here" inputmode="url" autocomplete="url" aria-describedby="videoUrlError" />
+                    <p class="form-error video-url-error" id="videoUrlError" role="alert" hidden></p>
                 </div>
             </div>
             <div class="modal-footer">
-                <button class="btn-cancel" id="cancelVideoBtn">Cancel</button>
-                <button class="btn-save" id="confirmVideoBtn">Add Video</button>
+                <button class="btn-cancel" id="cancelVideoBtn" type="button">Cancel</button>
+                <button class="btn-save" id="confirmVideoBtn" type="button">Add Video</button>
             </div>
         </div>
     </div>
@@ -334,7 +335,7 @@
     </div>
 
     <script src="JS/shared-app-shell.js?v=7"></script>
-    <script src="JS/course.js?v=14"></script>
+    <script src="JS/course.js?v=15"></script>
 </body>
 </html>
 
