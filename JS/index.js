@@ -1,23 +1,19 @@
-// On index.html load, clear any Supabase session if no userEmail in localStorage
-async function clearOrphanedSession() {
-    if (!localStorage.getItem('userEmail') && window.supabaseClient) {
-        try {
-            // Sign out globally to clear any persisted Supabase session
-            await window.supabaseClient.auth.signOut({ scope: 'global' });
-        } catch (err) {
-            console.log('Clear session:', err.message);
+// Supabase must initialize/refresh its session, including confirmation callbacks.
+// The cached email is display data, not proof that a session is valid.
+async function redirectAuthenticatedUser() {
+    if (!window.supabaseClient) return;
+    try {
+        const { data: { user }, error } = await window.supabaseClient.auth.getUser();
+        if (!error && user) {
+            localStorage.setItem('userEmail', user.email);
+            window.location.href = 'home.html';
         }
+    } catch (error) {
+        // Keep login available if the provider cannot be reached.
     }
 }
 
-// Check if user is already logged in (use localStorage as source of truth)
-if (localStorage.getItem('userEmail')) {
-    // User has valid session in localStorage, redirect to home
-    window.location.href = 'home.html';
-} else {
-    // No valid session, clear any orphaned Supabase session
-    clearOrphanedSession();
-}
+redirectAuthenticatedUser();
 
 // ==================== FORGOT PASSWORD ====================
 const forgotPasswordLink = document.querySelector('.forgot-password');
@@ -32,6 +28,8 @@ if (forgotPasswordLink) {
     forgotPasswordLink.addEventListener('click', (e) => {
         e.preventDefault();
         forgotPasswordModal.classList.remove('hidden');
+        forgotPasswordForm.classList.remove('hidden');
+        resetSuccessMessage.classList.add('hidden');
     });
 }
 
@@ -61,40 +59,38 @@ if (forgotPasswordForm) {
         e.preventDefault();
         const email = document.getElementById('forgotEmail').value.trim();
         const emailError = document.getElementById('forgotEmailError');
+        const submitButton = forgotPasswordForm.querySelector('button[type="submit"]');
+        if (submitButton.disabled) return;
 
         // Validate email
         if (!email) {
             emailError.textContent = 'Email is required';
             return;
         }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            emailError.textContent = 'Please enter a valid email address';
+            return;
+        }
 
         emailError.textContent = '';
+        submitButton.disabled = true;
 
         try {
-            // Send password reset email via Supabase
-            if (window.supabaseClient) {
-                const { error } = await window.supabaseClient.auth.resetPasswordForEmail(email, {
-                    redirectTo: `${window.location.origin}/reset-password.html`
-                });
-
-                if (error) {
-                    emailError.textContent = error.message || 'Error sending reset email';
-                } else {
-                    // Show success message
-                    forgotPasswordForm.classList.add('hidden');
-                    resetSuccessMessage.classList.remove('hidden');
-
-                    // Auto-close modal after 3 seconds
-                    setTimeout(() => {
-                        forgotPasswordModal.classList.add('hidden');
-                        forgotPasswordForm.classList.remove('hidden');
-                        forgotPasswordForm.reset();
-                        resetSuccessMessage.classList.add('hidden');
-                    }, 3000);
-                }
+            if (!window.supabaseClient) {
+                throw new Error('Authentication is unavailable. Please reload the page and try again.');
             }
+            // Send password reset email via Supabase
+            const { error } = await window.supabaseClient.auth.resetPasswordForEmail(email, {
+                redirectTo: new URL('reset-password.html', window.location.href).href
+            });
+
+            if (error) throw error;
+            forgotPasswordForm.classList.add('hidden');
+            resetSuccessMessage.classList.remove('hidden');
         } catch (error) {
-            emailError.textContent = error.message || 'An error occurred';
+            emailError.textContent = error.message || 'Unable to request a reset email. Please try again.';
+        } finally {
+            submitButton.disabled = false;
         }
     });
 }

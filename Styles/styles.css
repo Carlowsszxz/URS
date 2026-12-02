@@ -343,6 +343,8 @@ body {
     animation: fadeIn 0.3s ease-in-out;
 }
 
+#forgotPasswordForm.hidden,
+#resetPasswordForm.hidden,
 .modal.hidden {
     display: none !important;
 }

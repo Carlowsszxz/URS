@@ -139,6 +139,7 @@
                     email: email,
                     password: password,
                     options: {
+                        emailRedirectTo: new URL('index.html', window.location.href).href,
                         data: {
                             full_name: fullName,
                             student_id: studentId

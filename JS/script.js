@@ -46,11 +46,8 @@ class LoginForm {
             return false;
         }
 
-        if (password.length < 8) {
-            this.showError('password', 'Password must be at least 8 characters');
-            return false;
-        }
-
+        // Existing passwords may meet Supabase's six-character minimum.
+        // Enforce password policy when creating/changing passwords, not at login.
         this.clearError('password');
         return true;
     }
@@ -92,6 +89,16 @@ class LoginForm {
 
     async handleSubmit(e) {
         e.preventDefault();
+
+        const termsAgreement = document.getElementById('termsAgreement');
+        if (termsAgreement && !termsAgreement.checked) {
+            const termsError = document.getElementById('termsError');
+            termsError.textContent = 'You must agree to the terms and rules to continue.';
+            termsError.style.display = 'block';
+            termsAgreement.focus();
+            return;
+        }
+        if (this.submitButton.disabled) return;
 
         const isEmailValid = this.validateEmail();
         const isPasswordValid = this.validatePassword();
