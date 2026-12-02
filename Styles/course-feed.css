@@ -737,6 +737,7 @@ button[type="submit"]:active:not(.search-btn) {
    compact, and uses the reference's ivory / burgundy visual system.
    =================================================================== */
 .course-feed-page {
+    --app-header-height: 72px;
     --feed-ivory: #f8f5ef;
     --feed-panel: #fbf9f5;
     --feed-card: #fffdfa;
@@ -773,12 +774,12 @@ button[type="submit"]:active:not(.search-btn) {
 }
 
 .course-feed-page .header {
-    height: 47px;
-    min-height: 47px;
-    background: rgba(250, 247, 241, 0.98) !important;
-    border-top: 3px solid #25221f;
-    border-bottom: 1px solid var(--feed-border-light);
-    box-shadow: none !important;
+    height: var(--app-header-height);
+    min-height: var(--app-header-height);
+    background: #fbfaf7 !important;
+    border-top: 0;
+    border-bottom: 1px solid rgba(92, 52, 34, 0.08);
+    box-shadow: 0 4px 14px rgba(66, 38, 31, 0.08) !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
 }
@@ -786,9 +787,9 @@ button[type="submit"]:active:not(.search-btn) {
 .course-feed-page .header-container {
     width: 100%;
     max-width: none;
-    height: 44px;
-    padding: 5px 22px 5px 30px;
-    gap: 20px;
+    height: 100%;
+    padding: 0 40px;
+    gap: 0;
 }
 
 .course-feed-page #toggleSidebar {
@@ -808,21 +809,25 @@ button[type="submit"]:active:not(.search-btn) {
 }
 
 .course-feed-page .header-logo {
-    gap: 13px;
+    min-width: 0;
+    gap: 12px;
 }
 
 .course-feed-page .header-logo-img {
-    width: 31px;
-    height: 31px;
-    border-radius: 3px;
-    box-shadow: none;
+    width: 40px;
+    height: 40px;
+    flex: 0 0 40px;
+    border-radius: 6px;
+    object-fit: contain;
+    box-shadow: 0 2px 7px rgba(66, 38, 31, 0.08);
 }
 
-.course-feed-page .header-title {
+.course-feed-page .header .header-title {
     font-family: var(--font-brand);
-    font-size: 20px;
-    font-weight: 700;
-    letter-spacing: -0.25px;
+    font-size: 24px !important;
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.55px;
 }
 
 .course-feed-page .header-title-link {
@@ -835,7 +840,7 @@ button[type="submit"]:active:not(.search-btn) {
 }
 
 .course-feed-page .header-actions {
-    gap: 16px;
+    gap: 0;
     margin-left: auto;
 }
 
@@ -980,8 +985,8 @@ button[type="submit"]:active:not(.search-btn) {
     grid-template-columns: 216px minmax(0, 550px) minmax(265px, 1fr);
     width: 100%;
     max-width: 1440px;
-    min-height: calc(100vh - 47px);
-    height: calc(100vh - 47px);
+    min-height: calc(100vh - var(--app-header-height));
+    height: calc(100vh - var(--app-header-height));
     margin: 0 auto;
     gap: 0;
     background: var(--feed-ivory);
@@ -1798,8 +1803,12 @@ button[type="submit"]:active:not(.search-btn) {
 }
 
 @media (max-width: 720px) {
+    .course-feed-page {
+        --app-header-height: 64px;
+    }
+
     .course-feed-page .header-container {
-        padding: 5px 12px;
+        padding: 0 16px;
         gap: 10px;
     }
 
@@ -1809,13 +1818,14 @@ button[type="submit"]:active:not(.search-btn) {
         justify-content: center;
     }
 
-    .course-feed-page .header-title {
-        font-size: 16px;
+    .course-feed-page .header .header-title {
+        font-size: 18px !important;
     }
 
     .course-feed-page .header-logo-img {
-        width: 29px;
-        height: 29px;
+        width: 34px;
+        height: 34px;
+        flex-basis: 34px;
     }
 
     .course-feed-page .header-search {
@@ -1841,12 +1851,12 @@ button[type="submit"]:active:not(.search-btn) {
 
     .course-feed-page .main-layout {
         display: block;
-        height: calc(100vh - 47px);
+        height: calc(100vh - var(--app-header-height));
     }
 
     .course-feed-page .left-sidebar {
         position: fixed;
-        top: 47px;
+        top: var(--app-header-height);
         bottom: 0;
         left: 0;
         z-index: 900;
@@ -1867,10 +1877,10 @@ button[type="submit"]:active:not(.search-btn) {
 }
 
 @media (max-width: 480px) {
-    .course-feed-page .header-title {
-        max-width: 165px;
+    .course-feed-page .header .header-title {
+        max-width: calc(100vw - 170px);
         overflow: hidden;
-        font-size: 14px;
+        font-size: 17px !important;
         text-overflow: ellipsis;
     }
 
@@ -6244,14 +6254,14 @@ body.user-is-keyboard-navigating .special-design-badge:focus {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 34px;
-    height: 34px;
-    min-width: 34px;
-    min-height: 34px;
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    min-height: 40px;
     padding: 0;
     border: 1px solid var(--feed-border);
-    border-radius: 7px;
-    background: var(--feed-card) !important;
+    border-radius: 8px;
+    background: #faf7f1 !important;
     box-shadow: none !important;
     color: var(--feed-brown);
 }
@@ -6264,8 +6274,22 @@ body.user-is-keyboard-navigating .special-design-badge:focus {
 }
 
 .course-feed-page .header-logout-btn svg {
-    width: 18px;
-    height: 18px;
+    width: 20px;
+    height: 20px;
     stroke-width: 1.8;
+}
+
+@media (max-width: 720px) {
+    .course-feed-page .header-logout-btn {
+        width: 36px;
+        height: 36px;
+        min-width: 36px;
+        min-height: 36px;
+    }
+
+    .course-feed-page .header-logout-btn svg {
+        width: 19px;
+        height: 19px;
+    }
 }
 
