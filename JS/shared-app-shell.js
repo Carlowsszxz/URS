@@ -104,6 +104,68 @@
     if (header) header.innerHTML = headerMarkup;
     if (sidebar) sidebar.innerHTML = sidebarMarkup;
 
+    // The shared shell owns navigation markup, so it also owns its behavior.
+    // This runs before page-specific controllers and prevents their legacy
+    // dropdown handlers from toggling the same menu a second time.
+    function setDropdownState(dropdown, isOpen) {
+        const toggle = dropdown.querySelector('.nav-dropdown-toggle');
+        const menu = dropdown.querySelector('.dropdown-menu');
+        if (!toggle || !menu) return;
+
+        dropdown.classList.toggle('open', isOpen);
+        toggle.setAttribute('aria-expanded', String(isOpen));
+        menu.style.display = isOpen ? 'flex' : 'none';
+    }
+
+    const navDropdowns = Array.from(document.querySelectorAll('.sidebar-nav .nav-item-dropdown'));
+    navDropdowns.forEach(dropdown => {
+        const toggle = dropdown.querySelector('.nav-dropdown-toggle');
+        if (!toggle) return;
+
+        toggle.addEventListener('click', event => {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+
+            const shouldOpen = toggle.getAttribute('aria-expanded') !== 'true';
+            navDropdowns.forEach(item => setDropdownState(item, item === dropdown && shouldOpen));
+        });
+    });
+
+    const mobileNavToggle = document.getElementById('toggleSidebar');
+    if (mobileNavToggle && sidebar) {
+        mobileNavToggle.addEventListener('click', event => {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+
+            const isOpen = sidebar.classList.toggle('mobile-open');
+            mobileNavToggle.setAttribute('aria-expanded', String(isOpen));
+        });
+    }
+
+    document.addEventListener('click', event => {
+        if (!event.target.closest('.sidebar-nav .nav-item-dropdown')) {
+            navDropdowns.forEach(dropdown => setDropdownState(dropdown, false));
+        }
+
+        if (sidebar && mobileNavToggle && window.innerWidth <= 720 &&
+            event.target.closest('.sidebar-nav a')) {
+            sidebar.classList.remove('mobile-open');
+            mobileNavToggle.setAttribute('aria-expanded', 'false');
+        }
+    });
+
+    document.addEventListener('keydown', event => {
+        if (event.key !== 'Escape') return;
+
+        navDropdowns.forEach(dropdown => setDropdownState(dropdown, false));
+        if (sidebar && mobileNavToggle) {
+            sidebar.classList.remove('mobile-open');
+            mobileNavToggle.setAttribute('aria-expanded', 'false');
+        }
+    });
+
+    window.sharedAppShellNavigationReady = true;
+
     const profileContainer = document.querySelector('.user-profile');
     const headerProfile = document.getElementById('headerProfileToggle');
     const profileName = document.getElementById('profileName');
