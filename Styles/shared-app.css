@@ -68,7 +68,7 @@
 .unified-app-page .section-header h2,
 .unified-app-page .section-header h3 {
     color: var(--app-brown) !important;
-    font-family: Georgia, 'Times New Roman', serif !important;
+    font-family: var(--font-body) !important;
     text-shadow: none !important;
 }
 

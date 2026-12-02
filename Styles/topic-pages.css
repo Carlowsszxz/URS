@@ -31,7 +31,7 @@
     max-width: 760px;
     margin: 0 0 4px;
     color: var(--app-brown);
-    font-family: Georgia, 'Times New Roman', serif;
+    font-family: var(--font-body);
     font-size: clamp(32px, 2.65vw, 42px);
     font-weight: 700;
     letter-spacing: -0.65px;
@@ -41,7 +41,7 @@
 .topic-page .topic-header .topic-subtitle {
     margin: 0;
     color: var(--app-burgundy) !important;
-    font-family: Georgia, 'Times New Roman', serif;
+    font-family: var(--font-body);
     font-size: 15px;
     font-weight: 600;
 }
@@ -156,7 +156,7 @@
 .topic-page .infographic-caption h4 {
     margin: 0;
     color: var(--app-brown);
-    font-family: Georgia, 'Times New Roman', serif;
+    font-family: var(--font-body);
     font-size: 15px;
     line-height: 1.25;
 }
@@ -188,7 +188,7 @@
     padding: 0;
     border: 0 !important;
     color: var(--app-brown);
-    font-family: Georgia, 'Times New Roman', serif;
+    font-family: var(--font-body);
     font-size: 28px;
     font-weight: 700;
     letter-spacing: -0.25px;
@@ -208,7 +208,7 @@
 .topic-page .content-section h4 {
     margin: 0 0 4px;
     color: var(--app-brown) !important;
-    font-family: Georgia, 'Times New Roman', serif;
+    font-family: var(--font-body);
     font-size: 20px;
     font-weight: 700;
     line-height: 1.18;
@@ -274,7 +274,7 @@
     border-left: 2px solid #b99a86 !important;
     background: #f3ece4 !important;
     color: #55473f !important;
-    font-family: Georgia, 'Times New Roman', serif;
+    font-family: var(--font-body);
     font-size: 14px;
     font-style: italic;
     line-height: 1.5;
@@ -283,7 +283,7 @@
 .topic-page blockquote footer {
     margin-top: 4px;
     color: #796b62;
-    font-family: Arial, Helvetica, sans-serif;
+    font-family: var(--font-body);
     font-size: 11px;
     font-style: normal;
 }
@@ -349,7 +349,7 @@
 .topic-page .lesson-outline h3 {
     margin: 0 0 8px;
     color: var(--app-brown);
-    font-family: Georgia, 'Times New Roman', serif;
+    font-family: var(--font-body);
     font-size: 17px;
 }
 

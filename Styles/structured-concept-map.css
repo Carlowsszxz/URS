@@ -5,9 +5,7 @@
 }
 
 body {
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-        'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-        sans-serif;
+    font-family: var(--font-body);
     background: linear-gradient(135deg, #E2D5C2 0%, #D4C4B0 100%);
     min-height: 100vh;
     display: flex;

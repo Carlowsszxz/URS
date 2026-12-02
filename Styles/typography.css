@@ -1,0 +1,337 @@
+@import url('https://fonts.googleapis.com/css2?family=Lato:wght@400;500;600;700&family=Poppins:wght@800;900&display=swap');
+
+:root {
+    --font-brand: 'Poppins', Arial, sans-serif;
+    --font-body: 'Lato', Arial, sans-serif;
+    --font-weight-regular: 400;
+    --font-weight-medium: 500;
+    --font-weight-semibold: 600;
+    --font-weight-bold: 700;
+    --font-weight-brand: 800;
+    --font-size-body: 16px;
+    --font-size-content: 15px;
+    --font-size-control: 14px;
+    --font-size-meta: 12px;
+    --line-height-body: 1.6;
+    --line-height-heading: 1.25;
+}
+
+html {
+    font-size: var(--font-size-body);
+}
+
+body {
+    font-family: var(--font-body) !important;
+    font-size: var(--font-size-body);
+    font-weight: var(--font-weight-regular);
+    line-height: var(--line-height-body);
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+}
+
+.course-feed-page,
+.unified-app-page {
+    font-size: var(--font-size-body) !important;
+}
+
+button,
+input,
+textarea,
+select,
+option {
+    font-family: var(--font-body) !important;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+.page-title,
+.section-title,
+.topic-title,
+.modal-header h2,
+.widget-header h3 {
+    font-family: var(--font-body) !important;
+    font-weight: var(--font-weight-bold) !important;
+    line-height: var(--line-height-heading);
+}
+
+h1 { font-size: clamp(2rem, 3vw, 2.75rem); }
+h2 { font-size: clamp(1.625rem, 2.25vw, 2.125rem); }
+h3 { font-size: clamp(1.25rem, 1.75vw, 1.625rem); }
+h4 { font-size: 1.125rem; }
+h5 { font-size: 1rem; }
+h6 { font-size: 0.9375rem; }
+
+.header-title,
+.header-title a,
+.header-logo,
+.brand,
+.brand-name,
+.brand-title,
+.logo-text,
+.site-title,
+.website-title,
+.auth-brand,
+.auth-brand-name {
+    font-family: var(--font-brand) !important;
+    font-weight: var(--font-weight-brand) !important;
+    line-height: 1.2;
+}
+
+main p,
+main li,
+.modal-body p,
+.modal-body li,
+.card p,
+[class*="card"] p {
+    font-family: var(--font-body) !important;
+    font-size: var(--font-size-content) !important;
+    font-weight: var(--font-weight-regular);
+    line-height: 1.6;
+}
+
+.header-title {
+    font-size: clamp(1.125rem, 2vw, 1.625rem) !important;
+    letter-spacing: -0.03em;
+}
+
+nav,
+nav a,
+nav button,
+.nav-item,
+.dropdown-item,
+.sidebar-nav,
+.sidebar-nav a,
+.sidebar-nav button,
+button,
+.btn,
+[class*="btn-"],
+label,
+.label,
+.tab,
+.filter,
+.chip,
+.badge {
+    font-family: var(--font-body) !important;
+    font-weight: var(--font-weight-semibold);
+}
+
+.nav-item,
+.dropdown-item,
+.sidebar-nav a,
+.sidebar-nav button {
+    font-size: var(--font-size-control) !important;
+    line-height: 1.4;
+}
+
+button,
+.btn,
+[class*="btn-"] {
+    font-size: var(--font-size-control);
+    line-height: 1.35;
+}
+
+label,
+.label {
+    font-size: var(--font-size-control);
+    line-height: 1.4;
+}
+
+input,
+textarea,
+select,
+option {
+    font-size: var(--font-size-content) !important;
+    font-weight: var(--font-weight-regular);
+    line-height: 1.5;
+}
+
+.profile-name,
+.post-author,
+.post-author-name,
+.user-name,
+.username,
+.comment-author,
+.author-name,
+.result-name,
+[class*="user-name"],
+[class*="username"] {
+    font-family: var(--font-body) !important;
+    font-size: var(--font-size-content) !important;
+    font-weight: var(--font-weight-bold) !important;
+    line-height: 1.35;
+}
+
+.post-content,
+.post-content p,
+.comment-content,
+.comment-text,
+.content-section p,
+.content-section li,
+.educational-content p,
+.educational-content li,
+.card-description,
+.activity-description,
+.lesson-content,
+.reference-content {
+    font-family: var(--font-body) !important;
+    font-size: var(--font-size-content) !important;
+    font-weight: var(--font-weight-regular);
+    line-height: 1.65;
+}
+
+.description,
+.subtitle,
+.page-subtitle,
+.topic-subtitle,
+.section-description,
+.feed-heading-row p,
+.idea-info p,
+.profile-email,
+.profile-field-help,
+.helper-text,
+.form-help,
+.empty-state p {
+    font-family: var(--font-body) !important;
+    font-size: 14px !important;
+    font-weight: var(--font-weight-regular);
+    line-height: 1.5;
+}
+
+time,
+.timestamp,
+.post-time,
+.post-date,
+.comment-time,
+.date,
+.meta,
+.metadata,
+[class*="timestamp"],
+[class*="-time"],
+[class*="-date"] {
+    font-family: var(--font-body) !important;
+    font-size: var(--font-size-meta) !important;
+    font-weight: var(--font-weight-regular);
+    line-height: 1.4;
+}
+
+.course-feed-page .feed-heading-row h2 {
+    font-size: 28px !important;
+}
+
+.course-feed-page .post-content,
+.course-feed-page .post-content p {
+    font-size: 15px !important;
+}
+
+.course-feed-page .search-input,
+.course-feed-page .post-input {
+    font-size: 15px !important;
+}
+
+.course-feed-page .header-profile-dropdown button,
+.course-feed-page .send-btn,
+.course-feed-page .load-more-btn,
+.course-feed-page #editProfileModal .btn-cancel,
+.course-feed-page #editProfileModal .btn-save {
+    font-size: 14px !important;
+}
+
+.course-feed-page .post-input-wrapper #createPostName,
+.course-feed-page .post-meta strong,
+.course-feed-page .idea-info strong {
+    font-family: var(--font-body) !important;
+    font-size: 15px !important;
+    font-weight: var(--font-weight-bold) !important;
+}
+
+.course-feed-page .post-actions,
+.course-feed-page .post-actions button,
+.course-feed-page .action-count {
+    font-size: 13px !important;
+}
+
+.course-feed-page .sidebar-eyebrow,
+.course-feed-page .sidebar-tagline span,
+.topic-page .topic-eyebrow,
+.perspective-label {
+    font-family: var(--font-body) !important;
+    font-size: 11px !important;
+    font-weight: var(--font-weight-bold) !important;
+}
+
+.course-feed-page .learning-tip-note,
+.course-feed-page .idea-info p,
+.course-feed-page .widget-header p,
+.topic-page .right-sidebar p,
+.topic-page .lesson-outline a {
+    font-size: 13px !important;
+}
+
+.course-feed-page .load-more-btn > div,
+.search-result-user-email,
+.search-result-post-count,
+.search-result-post-date,
+.search-result-more-posts,
+.special-design-badge,
+.milestone-label,
+.perf-stat-label,
+.you-badge,
+.time-badge,
+.powerup-label,
+.badge,
+.status,
+.topic-count,
+.weekday-label,
+.event-date,
+.field-hint,
+.topic-meta span {
+    font-family: var(--font-body) !important;
+    font-size: 13px !important;
+    line-height: 1.4;
+}
+
+.topic-page .topic-header h1 {
+    font-family: var(--font-body) !important;
+    font-size: clamp(2rem, 2.65vw, 2.625rem) !important;
+}
+
+.topic-page .educational-content > h3 {
+    font-family: var(--font-body) !important;
+    font-size: 28px !important;
+}
+
+.topic-page .content-section h4 {
+    font-family: var(--font-body) !important;
+    font-size: 20px !important;
+}
+
+.topic-page blockquote,
+.topic-page .fact-callout,
+.topic-page .conclusion-box {
+    font-family: var(--font-body) !important;
+    font-size: 14px !important;
+}
+
+#editProfileModal .modal-header h2 {
+    font-family: var(--font-body) !important;
+}
+
+@media (max-width: 720px) {
+    :root {
+        --font-size-body: 16px;
+        --font-size-content: 15px;
+        --font-size-control: 14px;
+    }
+
+    .header-title {
+        font-size: 1.125rem !important;
+    }
+
+    .topic-page .topic-header h1 {
+        font-size: 2rem !important;
+    }
+}

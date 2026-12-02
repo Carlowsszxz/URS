@@ -18,6 +18,7 @@
     <!-- Load main stylesheet with preload for better performance -->
     <link rel="preload" href="Styles/styles.css?v=3" as="style" onload="this.onload=null;this.rel='stylesheet'">
     <noscript><link rel="stylesheet" href="Styles/styles.css?v=3"></noscript>
+    <link rel="stylesheet" href="Styles/typography.css?v=1">
 </head>
 <body>
     <div class="login-container">
@@ -25,7 +26,7 @@
         <div class="login-card">
             <div class="login-header">
                 <img src="Images/favicon.png" alt="RPH Interactive Learning Hub Logo" class="login-logo" loading="eager">
-                <h1>RPH Interactive<br> Learning Hub</h1>
+                <h1 class="brand-title">RPH Interactive<br> Learning Hub</h1>
                 <p>Sign in to your account to continue</p>
             </div>
 
@@ -124,7 +125,7 @@
                 </form>
             </div>
             <div id="resetSuccessMessage" class="success-message hidden">
-                <p>✓ Email sent! Check your email for password reset instructions.</p>
+                <p>If an account exists for this email, you will receive password reset instructions.</p>
             </div>
         </div>
     </div>
