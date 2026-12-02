@@ -4694,11 +4694,10 @@ body:not(.user-is-tabbing) .special-design-badge:focus {
     left: 8px;
 }
 
-/* ARIA Live Region Styling */
-[aria-live="polite"],
-[aria-live="assertive"] {
+/* Only explicitly screen-reader-only live regions should be visually hidden. */
+.sr-only[aria-live="polite"],
+.sr-only[aria-live="assertive"] {
     position: absolute;
-    left: -10000px;
     width: 1px;
     height: 1px;
     overflow: hidden;

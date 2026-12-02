@@ -878,7 +878,8 @@ class CourseInterface {
         this.selectedVideoUrl = videoId;
         this.renderVideoPreview();
         this.closeVideoUrlModal();
-        this.showNotification('Video added! ✓', 'success');
+        this.setAttachmentStatus('YouTube video attached. The preview is ready to review before publishing.');
+        this.showNotification('YouTube video attached', 'success');
     }
 
     renderVideoPreview() {
@@ -915,7 +916,8 @@ class CourseInterface {
             removeBtn.addEventListener('click', () => {
                 this.selectedVideoUrl = null;
                 this.renderVideoPreview();
-                this.showNotification('Video removed', 'info');
+                this.setAttachmentStatus('YouTube video removed.');
+                this.showNotification('YouTube video removed', 'info');
             });
 
             container.appendChild(previewDiv);
@@ -923,6 +925,16 @@ class CourseInterface {
         }
 
         this.updateAttachmentPreviewState();
+    }
+
+    setAttachmentStatus(message) {
+        const status = document.getElementById('attachmentStatus');
+        if (!status) return;
+
+        status.textContent = '';
+        window.requestAnimationFrame(() => {
+            status.textContent = message;
+        });
     }
 
     setVideoUrlError(message) {
