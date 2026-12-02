@@ -1,17 +1,15 @@
-@import url('https://fonts.googleapis.com/css2?family=Lato:wght@400;500;600;700&family=Poppins:wght@800;900&display=swap');
-
 :root {
-    --font-brand: 'Poppins', Arial, sans-serif;
-    --font-body: 'Lato', Arial, sans-serif;
+    --font-brand: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Helvetica Neue', Arial, sans-serif;
+    --font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Helvetica Neue', Arial, sans-serif;
     --font-weight-regular: 400;
     --font-weight-medium: 500;
     --font-weight-semibold: 600;
     --font-weight-bold: 700;
     --font-weight-brand: 800;
-    --font-size-body: 16px;
-    --font-size-content: 15px;
-    --font-size-control: 14px;
-    --font-size-meta: 12px;
+    --font-size-body: 17px;
+    --font-size-content: 17px;
+    --font-size-control: 17px;
+    --font-size-meta: 14px;
     --line-height-body: 1.6;
     --line-height-heading: 1.25;
 }
@@ -94,7 +92,7 @@ main li,
 }
 
 .header-title {
-    font-size: clamp(1.125rem, 2vw, 1.625rem) !important;
+    font-size: clamp(1.25rem, 2vw, 1.75rem) !important;
     letter-spacing: -0.03em;
 }
 
@@ -196,7 +194,7 @@ option {
 .form-help,
 .empty-state p {
     font-family: var(--font-body) !important;
-    font-size: 14px !important;
+    font-size: 16px !important;
     font-weight: var(--font-weight-regular);
     line-height: 1.5;
 }
@@ -219,17 +217,17 @@ time,
 }
 
 .course-feed-page .feed-heading-row h2 {
-    font-size: 28px !important;
+    font-size: 30px !important;
 }
 
 .course-feed-page .post-content,
 .course-feed-page .post-content p {
-    font-size: 15px !important;
+    font-size: 17px !important;
 }
 
 .course-feed-page .search-input,
 .course-feed-page .post-input {
-    font-size: 15px !important;
+    font-size: 17px !important;
 }
 
 .course-feed-page .header-profile-dropdown button,
@@ -237,21 +235,21 @@ time,
 .course-feed-page .load-more-btn,
 .course-feed-page #editProfileModal .btn-cancel,
 .course-feed-page #editProfileModal .btn-save {
-    font-size: 14px !important;
+    font-size: 16px !important;
 }
 
 .course-feed-page .post-input-wrapper #createPostName,
 .course-feed-page .post-meta strong,
 .course-feed-page .idea-info strong {
     font-family: var(--font-body) !important;
-    font-size: 15px !important;
+    font-size: 17px !important;
     font-weight: var(--font-weight-bold) !important;
 }
 
 .course-feed-page .post-actions,
 .course-feed-page .post-actions button,
 .course-feed-page .action-count {
-    font-size: 13px !important;
+    font-size: 15px !important;
 }
 
 .course-feed-page .sidebar-eyebrow,
@@ -259,7 +257,7 @@ time,
 .topic-page .topic-eyebrow,
 .perspective-label {
     font-family: var(--font-body) !important;
-    font-size: 11px !important;
+    font-size: 12px !important;
     font-weight: var(--font-weight-bold) !important;
 }
 
@@ -268,7 +266,7 @@ time,
 .course-feed-page .widget-header p,
 .topic-page .right-sidebar p,
 .topic-page .lesson-outline a {
-    font-size: 13px !important;
+    font-size: 15px !important;
 }
 
 .course-feed-page .load-more-btn > div,
@@ -309,11 +307,18 @@ time,
     font-size: 20px !important;
 }
 
+.topic-page .content-section p,
+.topic-page .content-section li,
+.topic-page .educational-content p,
+.topic-page .educational-content li {
+    font-size: 17px !important;
+}
+
 .topic-page blockquote,
 .topic-page .fact-callout,
 .topic-page .conclusion-box {
     font-family: var(--font-body) !important;
-    font-size: 14px !important;
+    font-size: 15px !important;
 }
 
 #editProfileModal .modal-header h2 {
@@ -323,8 +328,8 @@ time,
 @media (max-width: 720px) {
     :root {
         --font-size-body: 16px;
-        --font-size-content: 15px;
-        --font-size-control: 14px;
+        --font-size-content: 16px;
+        --font-size-control: 15px;
     }
 
     .header-title {

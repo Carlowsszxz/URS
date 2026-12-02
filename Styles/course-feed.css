@@ -6204,7 +6204,7 @@ body.user-is-keyboard-navigating .special-design-badge:focus {
 
 .course-feed-page .post-header {
     height: auto;
-    min-height: 40px;
+    min-height: 0;
     margin: 0;
     padding: 0;
 }
@@ -6212,8 +6212,9 @@ body.user-is-keyboard-navigating .special-design-badge:focus {
 .course-feed-page .post-content {
     height: auto;
     min-height: 0;
-    margin: -13px 0 6px 47px;
+    margin: 4px 0 8px 47px;
     padding: 0;
+    line-height: 1.45;
 }
 
 .course-feed-page .post-image,
