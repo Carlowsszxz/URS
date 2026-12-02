@@ -48,6 +48,18 @@
     display: none !important;
 }
 
+.unified-app-page .user-profile[data-profile-state="loading"] .profile-avatar,
+.unified-app-page .user-profile[data-profile-state="loading"] .profile-info,
+.unified-app-page .header-profile-toggle[data-profile-state="loading"] img {
+    opacity: 0;
+}
+
+.unified-app-page .user-profile .profile-avatar,
+.unified-app-page .user-profile .profile-info,
+.unified-app-page .header-profile-toggle img {
+    transition: opacity 0.12s ease;
+}
+
 .unified-app-page .main-content > h1,
 .unified-app-page .main-content > h2,
 .unified-app-page .page-title,

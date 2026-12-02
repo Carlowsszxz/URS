@@ -179,6 +179,13 @@ class CourseInterface {
                             // Update create post section
                             if (createPostNameEl) createPostNameEl.textContent = name;
                             if (createPostAvatarEl) createPostAvatarEl.src = smallAvatarUrl;
+
+                            localStorage.setItem('profileName', name);
+                            localStorage.setItem('profileBio', email);
+                            localStorage.setItem('profileAvatar', avatarUrl);
+                            localStorage.setItem(`profileName_${userId}`, name);
+                            localStorage.setItem(`profileBio_${userId}`, email);
+                            localStorage.setItem(`profileAvatar_${userId}`, avatarUrl);
                             
                             return;
                         }

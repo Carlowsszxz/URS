@@ -28,8 +28,8 @@
                     </button>
                 </div>
                 <div class="header-profile-menu">
-                    <button class="header-profile-toggle" id="headerProfileToggle" type="button" aria-label="Open profile menu" aria-expanded="false" aria-controls="headerProfileDropdown">
-                        <img src="https://i.pravatar.cc/40?img=20" alt="Your profile" id="headerProfileAvatar">
+                    <button class="header-profile-toggle" id="headerProfileToggle" type="button" aria-label="Open profile menu" aria-expanded="false" aria-controls="headerProfileDropdown" data-profile-state="loading">
+                        <img src="Images/favicon.png" alt="Your profile" id="headerProfileAvatar">
                         <i data-lucide="chevron-down" aria-hidden="true"></i>
                     </button>
                     <div class="header-profile-dropdown" id="headerProfileDropdown" hidden>
@@ -47,8 +47,8 @@
         </div>`;
 
     const sidebarMarkup = `
-        <div class="user-profile">
-            <img src="https://i.pravatar.cc/80?img=20" alt="User avatar" class="profile-avatar" id="profileAvatar">
+        <div class="user-profile" data-profile-state="loading">
+            <img src="Images/favicon.png" alt="User avatar" class="profile-avatar" id="profileAvatar">
             <div class="profile-info">
                 <h4 class="profile-name" id="profileName">Loading...</h4>
                 <p class="profile-email" id="profileEmail">Loading...</p>
@@ -103,6 +103,107 @@
     const sidebar = document.querySelector('.left-sidebar');
     if (header) header.innerHTML = headerMarkup;
     if (sidebar) sidebar.innerHTML = sidebarMarkup;
+
+    const profileContainer = document.querySelector('.user-profile');
+    const headerProfile = document.getElementById('headerProfileToggle');
+    const profileName = document.getElementById('profileName');
+    const profileBio = document.getElementById('profileEmail');
+    const profileAvatar = document.getElementById('profileAvatar');
+    const headerAvatar = document.getElementById('headerProfileAvatar');
+    let authoritativeProfile = null;
+    let isApplyingProfile = false;
+
+    function applySharedProfile(profile) {
+        if (!profile) return;
+        authoritativeProfile = profile;
+        isApplyingProfile = true;
+
+        if (profileName) profileName.textContent = profile.name;
+        if (profileBio) profileBio.textContent = profile.bio;
+        if (profileAvatar) profileAvatar.src = profile.avatarUrl;
+        if (headerAvatar) headerAvatar.src = profile.avatarUrl;
+
+        const createPostName = document.getElementById('createPostName');
+        const createPostAvatar = document.getElementById('createPostAvatar');
+        if (createPostName) createPostName.textContent = profile.name;
+        if (createPostAvatar) createPostAvatar.src = profile.avatarUrl;
+
+        localStorage.setItem('profileName', profile.name);
+        localStorage.setItem('profileBio', profile.bio);
+        localStorage.setItem('profileAvatar', profile.avatarUrl);
+        localStorage.setItem(`profileName_${profile.userId}`, profile.name);
+        localStorage.setItem(`profileBio_${profile.userId}`, profile.bio);
+        localStorage.setItem(`profileAvatar_${profile.userId}`, profile.avatarUrl);
+        localStorage.setItem(`sharedProfile_${profile.userId}`, JSON.stringify(profile));
+
+        if (profileContainer) profileContainer.dataset.profileState = 'ready';
+        if (headerProfile) headerProfile.dataset.profileState = 'ready';
+        isApplyingProfile = false;
+    }
+
+    async function loadSharedProfile() {
+        try {
+            const client = window.supabaseClient;
+            if (!client) return;
+
+            const { data: { session } } = await client.auth.getSession();
+            const user = session?.user;
+            if (!user) return;
+
+            const cachedValue = localStorage.getItem(`sharedProfile_${user.id}`);
+            if (cachedValue) {
+                try {
+                    const cachedProfile = JSON.parse(cachedValue);
+                    if (cachedProfile.userId === user.id) applySharedProfile(cachedProfile);
+                } catch (error) {
+                    localStorage.removeItem(`sharedProfile_${user.id}`);
+                }
+            }
+
+            const { data: profileData, error } = await client
+                .from('user_profiles')
+                .select('full_name, bio, avatar_url')
+                .eq('id', user.id)
+                .maybeSingle();
+
+            if (error) throw error;
+
+            const profile = {
+                userId: user.id,
+                name: profileData?.full_name || user.user_metadata?.full_name || user.email?.split('@')[0] || 'User',
+                bio: profileData?.bio || user.user_metadata?.bio || user.email || '',
+                avatarUrl: profileData?.avatar_url || user.user_metadata?.avatar_url || 'Images/favicon.png'
+            };
+            applySharedProfile(profile);
+        } catch (error) {
+            // A verified user-specific cache, when present, remains visible if the refresh fails.
+        }
+    }
+
+    const profileGuard = new MutationObserver(() => {
+        if (!authoritativeProfile || isApplyingProfile) return;
+        const hasChanged = profileName?.textContent !== authoritativeProfile.name ||
+            profileBio?.textContent !== authoritativeProfile.bio ||
+            profileAvatar?.src !== new URL(authoritativeProfile.avatarUrl, document.baseURI).href ||
+            headerAvatar?.src !== new URL(authoritativeProfile.avatarUrl, document.baseURI).href;
+        if (hasChanged) applySharedProfile(authoritativeProfile);
+    });
+
+    if (!isCurrent('course.html')) {
+        if (profileContainer) {
+            profileGuard.observe(profileContainer, {
+                attributes: true,
+                attributeFilter: ['src'],
+                childList: true,
+                characterData: true,
+                subtree: true
+            });
+        }
+        if (headerAvatar) profileGuard.observe(headerAvatar, { attributes: true, attributeFilter: ['src'] });
+        window.setTimeout(() => profileGuard.disconnect(), 15000);
+    }
+    window.refreshSharedProfile = loadSharedProfile;
+    loadSharedProfile();
 
     if (!isCurrent('course.html')) {
         ['headerEditProfileBtn', 'editProfileBtn'].forEach(id => {
