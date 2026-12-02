@@ -81,10 +81,15 @@
     max-width: 560px;
 }
 
-.course-feed-page .video-preview-item {
-    position: relative;
-    width: 100%;
+.course-feed-page .video-preview {
     aspect-ratio: 16 / 9;
+}
+
+.course-feed-page .video-preview-item {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
     overflow: hidden;
     background: #1f1916;
 }
