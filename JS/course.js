@@ -143,6 +143,7 @@ class CourseInterface {
             const nameEl = document.getElementById('profileName');
             const emailEl = document.getElementById('profileEmail');
             const avatarEl = document.getElementById('profileAvatar');
+            const headerAvatarEl = document.getElementById('headerProfileAvatar');
             
             // Also update create post section
             const createPostNameEl = document.getElementById('createPostName');
@@ -173,6 +174,7 @@ class CourseInterface {
                             if (nameEl) nameEl.textContent = name;
                             if (emailEl) emailEl.textContent = email;
                             if (avatarEl) avatarEl.src = avatarUrl;
+                            if (headerAvatarEl) headerAvatarEl.src = avatarUrl;
                             
                             // Update create post section
                             if (createPostNameEl) createPostNameEl.textContent = name;
@@ -196,6 +198,7 @@ class CourseInterface {
                     if (nameEl) nameEl.textContent = name;
                     if (emailEl) emailEl.textContent = email;
                     if (avatarEl) avatarEl.src = avatarUrl;
+                    if (headerAvatarEl) headerAvatarEl.src = avatarUrl;
                     
                     // Update create post section
                     if (createPostNameEl) createPostNameEl.textContent = name;
@@ -433,6 +436,30 @@ class CourseInterface {
         const editProfileBtn = document.getElementById('editProfileBtn');
         if (editProfileBtn) {
             editProfileBtn.addEventListener('click', async () => await this.openEditProfileModal());
+        }
+
+        const headerProfileToggle = document.getElementById('headerProfileToggle');
+        const headerProfileDropdown = document.getElementById('headerProfileDropdown');
+        const headerEditProfileBtn = document.getElementById('headerEditProfileBtn');
+        if (headerProfileToggle && headerProfileDropdown) {
+            headerProfileToggle.addEventListener('click', (event) => {
+                event.stopPropagation();
+                const willOpen = headerProfileDropdown.hidden;
+                headerProfileDropdown.hidden = !willOpen;
+                headerProfileToggle.setAttribute('aria-expanded', String(willOpen));
+            });
+            headerProfileDropdown.addEventListener('click', event => event.stopPropagation());
+            document.addEventListener('click', () => {
+                headerProfileDropdown.hidden = true;
+                headerProfileToggle.setAttribute('aria-expanded', 'false');
+            });
+        }
+        if (headerEditProfileBtn && editProfileBtn) {
+            headerEditProfileBtn.addEventListener('click', () => {
+                headerProfileDropdown.hidden = true;
+                headerProfileToggle.setAttribute('aria-expanded', 'false');
+                editProfileBtn.click();
+            });
         }
 
         // Edit profile modal controls
@@ -1623,11 +1650,11 @@ class CourseInterface {
                     <img src="${authorAvatar}" alt="Author" class="avatar" />
                     <div class="post-meta">
                         <strong>${authorName}</strong>
-                        <span class="post-time">• ${postTime}</span>
+                        <span class="post-time">${postTime}</span>
                     </div>
-                    ${isAuthor ? `<button class="delete-post-btn" data-post-id="${postData.id}" title="Delete post">
-                        <i data-lucide="trash-2" style="width: 16px; height: 16px;"></i>
-                    </button>` : ''}
+                    ${isAuthor ? `<button class="delete-post-btn post-menu-btn" data-post-id="${postData.id}" title="Post options" aria-label="Post options">
+                        <i data-lucide="more-horizontal" aria-hidden="true"></i>
+                    </button>` : `<button class="post-menu-btn" type="button" title="Post options" aria-label="Post options"><i data-lucide="more-horizontal" aria-hidden="true"></i></button>`}
                 </div>
 
                 <div class="post-content">
@@ -1646,17 +1673,11 @@ class CourseInterface {
                         <span>${postData.comments_count || 0}</span>
                     </button>
                     <button class="action-btn share-btn" data-post-id="${postData.id}">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <circle cx="18" cy="5" r="3"></circle>
-                            <circle cx="6" cy="12" r="3"></circle>
-                            <circle cx="18" cy="19" r="3"></circle>
-                            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
-                            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
-                        </svg>
+                        <i data-lucide="bookmark" aria-hidden="true"></i>
                         <span>${postData.shares_count || 0}</span>
                     </button>
                     <button class="action-btn like-btn ${isLiked ? 'liked' : ''}" data-post-id="${postData.id}">
-                        <i data-lucide="lightbulb" style="width:16px; height:16px; color: ${isLiked ? '#f39c12' : 'currentColor'};"></i>
+                        <i data-lucide="arrow-up" aria-hidden="true"></i>
                         <span>${postData.likes_count || 0}</span>
                     </button>
                 </div>
@@ -1756,11 +1777,11 @@ class CourseInterface {
                 <div class="post-meta">
                     <strong>${this.escapeHtml(authorName)}</strong>
                     <span class="post-handle">@${authorHandle}</span>
-                    <span class="post-time">• ${postTime}</span>
+                    <span class="post-time">${postTime}</span>
                 </div>
-                ${isAuthor ? `<button class="delete-post-btn" data-post-id="${postData.id}" title="Delete post">
-                    <i data-lucide="trash-2" style="width: 16px; height: 16px;"></i>
-                </button>` : ''}
+                ${isAuthor ? `<button class="delete-post-btn post-menu-btn" data-post-id="${postData.id}" title="Post options" aria-label="Post options">
+                    <i data-lucide="more-horizontal" aria-hidden="true"></i>
+                </button>` : `<button class="post-menu-btn" type="button" title="Post options" aria-label="Post options"><i data-lucide="more-horizontal" aria-hidden="true"></i></button>`}
             </div>
 
             <div class="post-content">
@@ -1779,17 +1800,11 @@ class CourseInterface {
                     <span>${postData.comments_count || 0}</span>
                 </button>
                 <button class="action-btn share-btn" data-post-id="${postData.id}">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <circle cx="18" cy="5" r="3"></circle>
-                        <circle cx="6" cy="12" r="3"></circle>
-                        <circle cx="18" cy="19" r="3"></circle>
-                        <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
-                        <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
-                    </svg>
+                    <i data-lucide="bookmark" aria-hidden="true"></i>
                     <span>${postData.shares_count || 0}</span>
                 </button>
                 <button class="action-btn like-btn ${isLiked ? 'liked' : ''}" data-post-id="${postData.id}">
-                    <i data-lucide="lightbulb" style="width:16px; height:16px; color: ${isLiked ? '#f39c12' : 'currentColor'};"></i>
+                    <i data-lucide="arrow-up" aria-hidden="true"></i>
                     <span>${postData.likes_count || 0}</span>
                 </button>
             </div>
@@ -3042,6 +3057,7 @@ function initializeHeroWelcomeBanner() {
         const profileNameDisplay = document.getElementById('profileName');
         const profileEmailDisplay = document.getElementById('profileEmail');
         const profileAvatar = document.getElementById('profileAvatar');
+        const headerProfileAvatar = document.getElementById('headerProfileAvatar');
         const createPostAvatar = document.getElementById('createPostAvatar');
         const createPostName = document.getElementById('createPostName');
 
@@ -3170,6 +3186,7 @@ function initializeHeroWelcomeBanner() {
                                     
                                     // Update UI
                                     if (profileAvatar) profileAvatar.src = avatarUrl;
+                                    if (headerProfileAvatar) headerProfileAvatar.src = avatarUrl;
                                     if (createPostAvatar) createPostAvatar.src = avatarUrl;
                                 }
                             } catch (err) {

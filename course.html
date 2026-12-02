@@ -6,22 +6,20 @@
     <title>Readings in Philippine History</title>
     <link rel="icon" href="Images/favicon.png" type="image/png">
     <link rel="stylesheet" href="Styles/course.css?v=3">
-    <link rel="stylesheet" href="Styles/course-feed.css?v=21">
+    <link rel="stylesheet" href="Styles/course-feed.css?v=22">
     <!-- Lucide Icons - Modern Icon Library -->
     <script src="https://unpkg.com/lucide@latest"></script>
-    <!-- Lottie Animation -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js"></script>
     <!-- Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="JS/supabase-config.js"></script>
     <script src="JS/db-helpers.js"></script>
 </head>
-<body>
+<body class="course-feed-page">
     <!-- Header Navigation -->
     <header class="header">
         <div class="header-container">
-            <button id="toggleSidebar" style="background: none; border: none; color: #5C3422; cursor: pointer; font-size: 24px; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; z-index: 1001;">
-                ☰
+            <button id="toggleSidebar" aria-label="Toggle navigation">
+                <i data-lucide="menu" aria-hidden="true"></i>
             </button>
 
             <div class="header-logo">
@@ -40,9 +38,22 @@
                 <button class="sidebar-toggle-right" id="sidebarToggleRight" title="Show more">
                     <i data-lucide="layout-grid" style="width: 20px; height: 20px;"></i>
                 </button>
-                <button class="logout-btn" title="Logout">
-                    <i data-lucide="log-out" style="width: 20px; height: 20px;"></i>
-                </button>
+                <div class="header-profile-menu">
+                    <button class="header-profile-toggle" id="headerProfileToggle" type="button" aria-label="Open profile menu" aria-expanded="false" aria-controls="headerProfileDropdown">
+                        <img src="https://i.pravatar.cc/40?img=20" alt="Your profile" id="headerProfileAvatar" />
+                        <i data-lucide="chevron-down" aria-hidden="true"></i>
+                    </button>
+                    <div class="header-profile-dropdown" id="headerProfileDropdown" hidden>
+                        <button type="button" id="headerEditProfileBtn">
+                            <i data-lucide="user-round" aria-hidden="true"></i>
+                            Edit profile
+                        </button>
+                        <button type="button" class="logout-btn" title="Logout">
+                            <i data-lucide="log-out" aria-hidden="true"></i>
+                            Sign out
+                        </button>
+                    </div>
+                </div>
             </div>
         </div>
     </header>
@@ -62,14 +73,16 @@
                 </button>
             </div>
 
+            <p class="sidebar-eyebrow">Your Learning Space</p>
+
             <nav class="sidebar-nav">
                 <a href="course.html" class="nav-item active" data-section="feed">
-                    <i data-lucide="radio" class="nav-icon-svg"></i>
+                    <i data-lucide="house" class="nav-icon-svg"></i>
                     <span>Feed</span>
                 </a>
                 <div class="nav-item-dropdown">
                     <div class="nav-item" data-section="topic">
-                        <i data-lucide="book-open" class="nav-icon-svg"></i>
+                        <i data-lucide="file-text" class="nav-icon-svg"></i>
                         <span>Topic</span>
                         <i data-lucide="chevron-down" class="dropdown-arrow"></i>
                     </div>
@@ -83,7 +96,7 @@
                 </div>
                 <div class="nav-item-dropdown">
                     <div class="nav-item" data-section="activities">
-                        <i data-lucide="calendar" class="nav-icon-svg"></i>
+                        <i data-lucide="graduation-cap" class="nav-icon-svg"></i>
                         <span>Learning Hub</span>
                         <i data-lucide="chevron-down" class="dropdown-arrow"></i>
                     </div>
@@ -117,20 +130,38 @@
 
 
                 <a href="videos.html" class="nav-item" data-section="videos">
-                    <i data-lucide="play-circle" class="nav-icon-svg"></i>
+                    <i data-lucide="rectangle-horizontal" class="nav-icon-svg"></i>
                     <span>Videos</span>
                 </a>
 
                 <a href="reference.html" class="nav-item" data-section="reference">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="book-open" aria-hidden="true" class="lucide lucide-book-open nav-icon-svg"><path d="M12 7v14"></path><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"></path></svg>
+                    <i data-lucide="bookmark" class="nav-icon-svg"></i>
                     <span>Reference</span>
                 </a>
             </nav>
+
+            <div class="sidebar-tagline" aria-label="Site tagline">
+                <p>Understand the past.<br>Shape the future.</p>
+                <span>Readings in Philippine History</span>
+            </div>
 
         </aside>
 
         <!-- Main Content -->
         <main class="main-content">
+            <div class="feed-heading-row">
+                <div>
+                    <h2>Community Feed</h2>
+                    <p>Conversations that connect us to our past.</p>
+                </div>
+                <label class="feed-sort">
+                    <span class="sr-only">Sort posts</span>
+                    <select aria-label="Sort posts">
+                        <option value="latest">Latest</option>
+                    </select>
+                </label>
+            </div>
+
             <!-- Discussion/Post Section -->
             <section class="discussion-section">
                 <!-- Create Post -->
@@ -141,8 +172,8 @@
                             <strong id="createPostName">Loading...</strong>
                             <input type="text" placeholder="Share your thoughts..." class="post-input" />
                         </div>
-                        <button class="send-btn">
-                            <i data-lucide="send" style="width: 20px; height: 20px;"></i>
+                        <button class="send-btn" type="button">
+                            <span>Post</span>
                         </button>
                     </div>
                     <div class="create-post-footer">
@@ -152,25 +183,8 @@
                         </label>
 
                         <button class="video-upload-btn" id="videoUrlBtn" title="Add YouTube video">
-                            <div id="youtubeLottie" style="width: 32px; height: 32px;"></div>
+                            <i data-lucide="video" aria-hidden="true"></i>
                         </button>
-                        <script>
-                            const youtubeAnimation = lottie.loadAnimation({
-                                container: document.getElementById('youtubeLottie'),
-                                renderer: 'svg',
-                                loop: true,
-                                autoplay: false,
-                                path: 'JSON/Youtube.json'
-                            });
-                            
-                            document.getElementById('videoUrlBtn').addEventListener('mouseenter', () => {
-                                youtubeAnimation.play();
-                            });
-                            
-                            document.getElementById('videoUrlBtn').addEventListener('mouseleave', () => {
-                                youtubeAnimation.stop();
-                            });
-                        </script>
 
                         
 
@@ -192,15 +206,15 @@
             <!-- Learning Tips Section -->
             <div class="widget">
                 <div class="widget-header">
-                    <i data-lucide="lightbulb" style="width: 20px; height: 20px; color: #F4A460;"></i>
                     <h3>Learning Tips</h3>
+                    <p>Make every study session count.</p>
                 </div>
 
                 <div class="widget-content ideas-list">
                     <div class="idea-card">
-                        <div style="display: flex; align-items: flex-start; gap: 10px; min-width: 0;">
-                            <i data-lucide="book" style="width: 18px; height: 18px; color: #5C3422; flex-shrink: 0; margin-top: 2px;"></i>
-                            <div class="idea-info" style="min-width: 0; word-wrap: break-word; overflow-wrap: break-word;">
+                        <div class="idea-card-inner">
+                            <span class="idea-icon"><i data-lucide="book-open" aria-hidden="true"></i></span>
+                            <div class="idea-info">
                                 <strong>Read Actively</strong>
                                 <p>Take notes and ask questions while reading topics</p>
                             </div>
@@ -208,9 +222,9 @@
                     </div>
 
                     <div class="idea-card">
-                        <div style="display: flex; align-items: flex-start; gap: 10px; min-width: 0;">
-                            <i data-lucide="video" style="width: 18px; height: 18px; color: #5C3422; flex-shrink: 0; margin-top: 2px;"></i>
-                            <div class="idea-info" style="min-width: 0; word-wrap: break-word; overflow-wrap: break-word;">
+                        <div class="idea-card-inner">
+                            <span class="idea-icon"><i data-lucide="play-square" aria-hidden="true"></i></span>
+                            <div class="idea-info">
                                 <strong>Watch Videos</strong>
                                 <p>Watch educational videos to deepen understanding</p>
                             </div>
@@ -218,9 +232,9 @@
                     </div>
 
                     <div class="idea-card">
-                        <div style="display: flex; align-items: flex-start; gap: 10px; min-width: 0;">
-                            <i data-lucide="gamepad-2" style="width: 18px; height: 18px; color: #5C3422; flex-shrink: 0; margin-top: 2px;"></i>
-                            <div class="idea-info" style="min-width: 0; word-wrap: break-word; overflow-wrap: break-word;">
+                        <div class="idea-card-inner">
+                            <span class="idea-icon"><i data-lucide="gamepad-2" aria-hidden="true"></i></span>
+                            <div class="idea-info">
                                 <strong>Play Games</strong>
                                 <p>Test your knowledge with fun interactive games</p>
                             </div>
@@ -228,6 +242,7 @@
                     </div>
                 </div>
             </div>
+            <p class="learning-tip-note">A little curiosity goes a long way.</p>
         </aside>
     </div>
 
@@ -355,7 +370,7 @@
         </div>
     </div>
 
-    <script src="JS/course.js?v=8"></script>
+    <script src="JS/course.js?v=9"></script>
 </body>
 </html>
 
