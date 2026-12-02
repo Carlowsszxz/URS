@@ -228,7 +228,7 @@
         const hasChanged = profileName?.textContent !== authoritativeProfile.name ||
             profileBio?.textContent !== authoritativeProfile.bio ||
             profileAvatar?.src !== new URL(authoritativeProfile.avatarUrl, document.baseURI).href ||
-            headerAvatar?.src !== new URL(authoritativeProfile.avatarUrl, document.baseURI).href;
+            (headerAvatar && headerAvatar.src !== new URL(authoritativeProfile.avatarUrl, document.baseURI).href);
         if (hasChanged) applySharedProfile(authoritativeProfile);
     });
 
