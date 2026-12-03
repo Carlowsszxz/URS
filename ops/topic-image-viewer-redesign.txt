@@ -13,7 +13,7 @@ Implementation
 - Centered ivory/beige modal with a dim espresso overlay, thin warm borders,
   rounded corners and restrained shadow. At the reference's 1028 x 686 viewport,
   the frame is approximately 623 x 542, matching the reference's proportions.
-- Serif titles and footer copy, small burgundy topic/date labels, and outlined
+- Shared system-font titles and footer copy, small burgundy topic/date labels, and outlined
   zoom/close controls reproduce the reference's hierarchy and palette.
 - Shared header uses the existing topic subtitle and caption title, or the
   lesson question when the caption duplicates the subtitle. Counter uses
