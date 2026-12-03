@@ -48,86 +48,289 @@
     cursor: inherit !important;
 }
 
-.pswp {
-    --pswp-bg: #211510;
-    --pswp-placeholder-bg: #e8ded2;
-    --pswp-icon-color: #fffaf1;
-    --pswp-icon-color-secondary: #6f3631;
-    --pswp-error-text-color: #fffaf1;
-    font-family: var(--font-body, Arial, sans-serif);
+/* PhotoSwipe still owns the full viewport and all image gestures. Its image
+   layer is clipped to the measured stage; the reusable modal UI sits above it. */
+.pswp.pswp--topic-modal {
+    --pswp-bg: #30261f;
+    --pswp-placeholder-bg: #e9e0d3;
+    --pswp-error-text-color: #603033;
+    --viewer-ivory: #f8f4ed;
+    --viewer-beige: #ebe2d5;
+    --viewer-espresso: #3e2118;
+    --viewer-burgundy: #7d3537;
+    --viewer-border: #d6cabe;
+    color: var(--viewer-espresso);
+    font-family: Georgia, 'Times New Roman', serif;
+    touch-action: pan-y;
 }
 
-.pswp .pswp__bg {
+.pswp--topic-modal .pswp__bg {
     background: var(--pswp-bg);
 }
 
-.pswp .pswp__top-bar {
-    height: 64px;
-    background: rgba(33, 21, 16, 0.84);
-    border-bottom: 1px solid rgba(244, 228, 210, 0.16);
-}
-
-.pswp .pswp__button {
-    width: 48px;
-    height: 48px;
-    margin: 8px 6px;
-    border: 1px solid rgba(255, 250, 241, 0.18);
-    border-radius: 6px;
-    background-color: rgba(255, 250, 241, 0.08);
-    transition: background-color 160ms ease, border-color 160ms ease;
-}
-
-.pswp .pswp__button:hover,
-.pswp .pswp__button:focus-visible {
-    border-color: rgba(255, 250, 241, 0.5);
-    background-color: rgba(138, 55, 55, 0.72);
-}
-
-.pswp .pswp__button:focus-visible {
-    outline: 2px solid #fffaf1;
-    outline-offset: 2px;
-}
-
-.pswp .pswp__button--arrow {
-    width: 52px;
-    height: 58px;
-    margin: 0 12px;
-    background-color: rgba(33, 21, 16, 0.66);
-}
-
-.pswp .pswp__counter {
-    height: 64px;
-    margin-inline-start: 16px;
-    color: #fffaf1;
-    font-size: 14px;
-    font-weight: 600;
-    line-height: 64px;
-    opacity: 0.92;
-}
-
-.pswp .pswp__topic-caption {
+.pswp--topic-modal .pswp__topic-surface,
+.pswp--topic-modal .pswp__topic-panel {
     position: absolute;
-    right: 16px;
-    bottom: 16px;
-    left: 16px;
-    z-index: 10;
-    width: fit-content;
-    max-width: min(760px, calc(100% - 32px));
-    margin-inline: auto;
-    padding: 10px 14px;
-    border: 1px solid rgba(244, 228, 210, 0.2);
-    border-radius: 6px;
-    background: rgba(33, 21, 16, 0.84);
-    color: #fffaf1;
-    font-size: 14px;
-    line-height: 1.45;
-    text-align: center;
+    top: 50%;
+    left: 50%;
+    width: min(960px, calc(100% - 48px), calc((100dvh - 144px) * 1.15));
+    height: min(840px, calc(100dvh - 144px));
+    margin: 0;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    transform: translate(-50%, -50%);
+    box-sizing: border-box;
+}
+
+.pswp--topic-modal .pswp__topic-surface {
+    z-index: 0;
+    border-color: var(--viewer-border);
+    background: var(--viewer-beige);
+    box-shadow: 0 24px 80px rgba(36, 23, 18, 0.28);
     pointer-events: none;
 }
 
-.topic-image-viewer-open {
-    scroll-behavior: auto;
+.pswp--topic-modal .pswp__scroll-wrap {
+    z-index: 1;
+    clip-path: inset(var(--viewer-stage-clip, 0px));
+    touch-action: none;
 }
+
+/* Legacy pages set transition-duration on every element at mobile widths.
+   Disable implicit layout transitions here; PhotoSwipe's explicit inline
+   transitions still control its opening, closing and zoom animations. */
+.pswp--topic-modal .pswp__container,
+.pswp--topic-modal .pswp__item,
+.pswp--topic-modal .pswp__content,
+.pswp--topic-modal .pswp__img,
+.pswp--topic-modal .pswp__zoom-wrap,
+.pswp--topic-modal .pswp__topic-panel * {
+    transition-property: none;
+}
+
+.pswp--topic-modal .pswp__topic-panel {
+    z-index: 2;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) 20px auto;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.pswp--topic-modal .topic-viewer__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-width: 0;
+    padding: 16px 20px 12px;
+    border-bottom: 1px solid var(--viewer-border);
+    background: var(--viewer-ivory);
+    pointer-events: auto;
+}
+
+.pswp--topic-modal .topic-viewer__heading {
+    flex: 1;
+    min-width: 0;
+}
+
+.pswp--topic-modal .topic-viewer__label,
+.pswp--topic-modal .topic-viewer__date {
+    margin: 0 0 4px;
+    color: var(--viewer-burgundy);
+    font-family: var(--font-body, Arial, sans-serif) !important;
+    font-size: 10px !important;
+    font-weight: 700;
+    letter-spacing: 0.065em;
+    line-height: 1.3;
+    text-transform: uppercase;
+}
+
+.pswp--topic-modal .topic-viewer__title,
+.pswp--topic-modal .topic-viewer__image-title {
+    margin: 0;
+    color: var(--viewer-espresso);
+    font-family: Georgia, 'Times New Roman', serif !important;
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: -0.35px;
+    line-height: 1.18;
+    overflow-wrap: break-word;
+}
+
+.pswp--topic-modal .topic-viewer__actions {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 8px;
+}
+
+.pswp--topic-modal .topic-viewer__counter {
+    margin-right: 8px;
+    color: var(--viewer-espresso);
+    font-size: 12px;
+    line-height: 1.3;
+    white-space: nowrap;
+}
+
+.pswp--topic-modal .topic-viewer__button {
+    display: inline-flex;
+    flex: 0 0 36px;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    margin: 0;
+    padding: 0;
+    border: 1px solid #c7b9ac;
+    border-radius: 5px;
+    background: #f7f2eb;
+    color: var(--viewer-espresso);
+    cursor: pointer;
+    pointer-events: auto;
+    transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.pswp--topic-modal .topic-viewer__button svg {
+    display: block;
+    width: 20px;
+    height: 20px;
+}
+
+.pswp--topic-modal .topic-viewer__button:hover,
+.pswp--topic-modal .topic-viewer__full-size:hover .topic-viewer__button {
+    border-color: #9d7c6d;
+    background: #eee2d7;
+}
+
+.pswp--topic-modal button:focus-visible {
+    outline: 2px solid var(--viewer-burgundy);
+    outline-offset: 3px;
+}
+
+.pswp--topic-modal .topic-viewer__stage {
+    position: relative;
+    min-height: 0;
+}
+
+.pswp--topic-modal .topic-viewer__arrow {
+    position: absolute;
+    top: 50%;
+    left: 18px;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: rgba(248, 244, 237, 0.95);
+    box-shadow: 0 2px 4px rgba(62, 33, 24, 0.12) !important;
+    transform: translateY(-50%);
+}
+
+.pswp--topic-modal .pswp__button--arrow--next {
+    right: 18px;
+    left: auto;
+}
+
+.pswp--topic-modal .topic-viewer__dots {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    padding: 0;
+    pointer-events: auto;
+    /* Page-wide mobile transition rules must not delay image-relative placement. */
+    transition: none !important;
+}
+
+.pswp--topic-modal .topic-viewer__dot {
+    display: grid;
+    place-items: center;
+    width: 14px;
+    height: 20px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+}
+
+.pswp--topic-modal .topic-viewer__dot::before {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #b9afa4;
+    content: '';
+}
+
+.pswp--topic-modal .topic-viewer__dot[aria-current="true"]::before {
+    background: var(--viewer-burgundy);
+}
+
+.pswp--topic-modal .topic-viewer__footer {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-width: 0;
+    margin: 0;
+    padding: 12px 20px;
+    border-top: 1px solid var(--viewer-border);
+    background: var(--viewer-ivory);
+    pointer-events: auto;
+}
+
+.pswp--topic-modal .topic-viewer__copy {
+    flex: 1;
+    min-width: 0;
+    max-height: min(180px, 28dvh);
+    overflow-y: auto;
+}
+
+.pswp--topic-modal .topic-viewer__image-title {
+    font-size: 15px;
+    letter-spacing: -0.1px;
+    line-height: 1.25;
+}
+
+.pswp--topic-modal .topic-viewer__description {
+    margin: 3px 0 0;
+    color: #4f4037;
+    font-size: 12px;
+    line-height: 1.45;
+}
+
+.pswp--topic-modal .topic-viewer__full-size {
+    display: flex;
+    flex: 0 0 68px;
+    flex-direction: column;
+    align-items: center;
+    align-self: stretch;
+    justify-content: center;
+    gap: 3px;
+    margin: 0;
+    padding: 0 0 0 12px;
+    border: 0;
+    border-left: 1px solid #e3d9cf;
+    background: transparent;
+    color: var(--viewer-espresso);
+    font-family: Georgia, 'Times New Roman', serif !important;
+    font-size: 10px;
+    font-weight: 400;
+    line-height: 1.2;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.pswp--topic-modal .topic-viewer__full-size .topic-viewer__button {
+    flex-basis: 34px;
+    width: 34px;
+    height: 34px;
+    border-color: #dfd3c7;
+}
+
+.pswp--topic-modal .topic-viewer--zoomed .topic-viewer__plus {
+    display: none;
+}
+
+.pswp--topic-modal [hidden] { display: none !important; }
+.topic-image-viewer-open { overflow: hidden; scroll-behavior: auto; }
 
 @media (max-width: 720px) {
     .topic-page .topic-image-link::after {
@@ -136,25 +339,43 @@
         width: 32px;
         height: 32px;
     }
+}
 
-    .pswp .pswp__button--arrow {
-        width: 46px;
-        margin: 0 4px;
+@media (max-width: 600px), (max-height: 500px) {
+    .pswp--topic-modal .pswp__topic-surface,
+    .pswp--topic-modal .pswp__topic-panel {
+        width: calc(100% - 24px);
+        height: calc(100dvh - 24px);
     }
 
-    .pswp .pswp__topic-caption {
-        right: 8px;
-        bottom: 10px;
-        left: 8px;
-        max-width: calc(100% - 16px);
-        padding: 8px 10px;
-        font-size: 13px;
+    .pswp--topic-modal .topic-viewer__header {
+        gap: 12px;
+        padding: 12px;
     }
+
+    .pswp--topic-modal .topic-viewer__title { font-size: 17px; }
+
+    .pswp--topic-modal .topic-viewer__actions {
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        width: 80px;
+        gap: 6px;
+    }
+
+    .pswp--topic-modal .topic-viewer__counter {
+        flex-basis: 100%;
+        margin-right: 0;
+        text-align: right;
+    }
+
+    .pswp--topic-modal .topic-viewer__arrow { left: 8px; }
+    .pswp--topic-modal .pswp__button--arrow--next { right: 8px; left: auto; }
+    .pswp--topic-modal .topic-viewer__footer { gap: 10px; padding: 12px; }
+    .pswp--topic-modal .topic-viewer__image-title { font-size: 14px; }
+    .pswp--topic-modal .topic-viewer__full-size { flex-basis: 62px; padding-left: 8px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
     .topic-page .topic-image-link::after,
-    .pswp .pswp__button {
-        transition: none;
-    }
+    .pswp--topic-modal .topic-viewer__button { transition: none; }
 }

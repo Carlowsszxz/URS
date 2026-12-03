@@ -196,4 +196,5 @@ async function run() {
     } finally {await browser.close();server.close();}
     console.log('Saved '+results.length+' page/viewport checks to '+output);
 }
-run().catch(error=>{console.error(error);server.close();process.exitCode=1;});
+module.exports = { mock, server, root };
+if (require.main === module) run().catch(error=>{console.error(error);server.close();process.exitCode=1;});

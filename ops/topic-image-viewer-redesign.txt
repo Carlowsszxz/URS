@@ -1,0 +1,100 @@
+Shared topic image viewer redesign
+Date: 2026-12-04 (Asia/Manila)
+Checkpoint: 7f7a30e
+
+Scope
+
+The supplied screenshot is the visual reference for the viewer only. The
+surrounding website, lesson images, lesson text, page carousels and PhotoSwipe
+5.4.4 dependency are retained.
+
+Implementation
+
+- Centered ivory/beige modal with a dim espresso overlay, thin warm borders,
+  rounded corners and restrained shadow. At the reference's 1028 x 686 viewport,
+  the frame is approximately 623 x 542, matching the reference's proportions.
+- Serif titles and footer copy, small burgundy topic/date labels, and outlined
+  zoom/close controls reproduce the reference's hierarchy and palette.
+- Shared header uses the existing topic subtitle and caption title, or the
+  lesson question when the caption duplicates the subtitle. Counter uses
+  "1 of 5" format and updates with navigation.
+- PhotoSwipe's own image/gesture layer remains active. Its fit padding and clip
+  area follow the measured modal stage. Geometry is cached between layout
+  changes so gesture handling does not repeatedly measure the document.
+- Circular previous/next arrows flank the image. Keyboard-accessible dots sit
+  directly beneath the fitted image and update with paging/keyboard navigation.
+- Footer titles, dates and descriptions come from existing slide descriptions,
+  image alt text, topic labels and caption headings. Dated descriptions are split
+  into their existing date, opening sentence and remaining description. Missing
+  exact dates use the existing lesson year; no historical details are invented.
+- "View full size" zooms the current PhotoSwipe slide to its original pixel
+  resolution inside the modal. Zoom, panning, pinch gestures, keyboard controls,
+  animation and focus trapping remain PhotoSwipe operations.
+- Backdrop, close button and Escape close the modal. Window and lesson-container
+  scroll positions are restored, with focus returned to the original image.
+- Mobile/landscape layouts keep the controls and footer within an inset frame.
+  Caption copy can scroll within the footer on short screens without causing
+  wheel zoom. Implicit page-wide mobile transitions are isolated from viewer
+  layout/gesture layers; PhotoSwipe's explicit animation transitions remain.
+
+Affected pages
+
+first-mass.html
+cavite-mutiny.html
+cry-of-rebellion.html
+retraction-of-rizal.html
+
+Affected files
+
+JS/topic-image-viewer.js         Shared modal UI, metadata and PhotoSwipe hooks
+Styles/topic-image-viewer.css    Scoped modal appearance and responsive rules
+The four topic HTML files       Viewer CSS/JS cache versions updated to v2
+tests/topic-image-viewer.cjs     Dedicated modal/metadata/gesture regression suite
+tests/responsive-browser.cjs     Exports existing read-only fixture for reuse;
+                                direct CLI behavior is preserved
+ops/topic-image-viewer-redesign.txt
+
+Verification
+
+Passed: 32 modal viewport checks, all 23 slide metadata checks, 16 live-resize
+checks, emulated touch pinch/pan, and 20 existing responsive/carousel checks.
+JavaScript syntax, UTF-8 and Git whitespace checks also passed.
+
+Run with Playwright installed and local Chrome available:
+  node tests/topic-image-viewer.cjs
+
+PLAYWRIGHT_MODULE can point to an external Playwright installation, and an
+output directory may be passed as the first argument. Screenshots and results
+are written outside Git, by default to %TEMP%/urs-topic-modal-qa.
+
+The suite covers every topic at 320x700, 375x900, 768x900, 1024x900, 1280x900,
+1440x900, the reference-sized 1028x686 viewport, and 812x375 landscape. It checks
+frame insets, image aspect ratio/fit, dot placement, metadata sources, all 23
+slides, full-resolution zoom, keyboard paging, focus, close methods and scroll
+restoration. It also checks live resizing while open, and emulated two-finger
+pinch and panning while verifying that the webpage scale remains unchanged.
+
+The existing responsive/carousel suite is also run for the four topic pages at
+375, 768, 1024, 1280 and 1440px with interaction assertions enabled.
+
+Manual review
+
+1. Open each topic and click any carousel image. Compare the centered frame,
+   header controls, image area, dots and footer with the supplied screenshot.
+2. Use arrows, dots and keyboard arrows; confirm title/date/description/counter
+   follow the selected image and do not add information absent from the lesson.
+3. Use zoom and View full size, pan around the enlarged image, and pinch on a
+   touch screen. Confirm the surrounding webpage does not zoom.
+4. Resize the browser while the modal is open. Check portrait, landscape and
+   narrow windows; keep navigation and close controls reachable.
+5. Close via Escape, close button and overlay. Confirm focus and scroll return
+   to the source image and that the original carousel controls still work.
+
+Browser verification uses installed Chrome and emulated touch. Physical mobile
+devices and Safari/Firefox are not covered by the automated suite. Backend calls
+are mocked; no production account or database was modified.
+
+Primary API references consulted
+https://photoswipe.com/options/
+https://photoswipe.com/adding-ui-elements/
+https://photoswipe.com/filters/
