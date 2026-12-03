@@ -1,21 +1,46 @@
-        // Facts rotation
-        let currentFactIndex = 0;
-        const facts = document.querySelectorAll('.fact');
-        
-        function rotateFacts() {
-            facts.forEach(fact => fact.classList.remove('active'));
-            facts[currentFactIndex].classList.add('active');
-            currentFactIndex = (currentFactIndex + 1) % facts.length;
-        }
-        
-        // Start rotation on page load
-        document.addEventListener('DOMContentLoaded', function() {
-            if (window.lucide) {
-                lucide.createIcons();
-            }
-            rotateFacts();
-            setInterval(rotateFacts, 4000);
+// Keep the existing rotating facts, with explicit reading and keyboard controls.
+document.addEventListener('DOMContentLoaded', () => {
+    window.lucide?.createIcons();
+    const facts = Array.from(document.querySelectorAll('.fact'));
+    const region = document.querySelector('.facts-section');
+    const carousel = document.getElementById('factsCarousel');
+    const pauseButton = document.getElementById('pauseFacts');
+    if (!facts.length || !region || !pauseButton) return;
+
+    let index = 0;
+    let paused = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let timer;
+    const showFact = next => {
+        index = (next + facts.length) % facts.length;
+        facts.forEach((fact, i) => {
+            fact.classList.toggle('active', i === index);
+            fact.setAttribute('aria-hidden', String(i !== index));
+            fact.setAttribute('role', 'group');
+            fact.setAttribute('aria-roledescription', 'slide');
+            fact.setAttribute('aria-label', `${i + 1} of ${facts.length}`);
         });
+        document.getElementById('factCounter').textContent = `${index + 1} of ${facts.length}`;
+    };
+    const updateRotation = () => {
+        clearInterval(timer);
+        pauseButton.setAttribute('aria-pressed', String(paused));
+        pauseButton.setAttribute('aria-label', paused ? 'Resume facts' : 'Pause facts');
+        const reading = paused || region.matches(':hover, :focus-within') || document.hidden;
+        carousel.setAttribute('aria-live', reading ? 'polite' : 'off');
+        if (!reading) timer = setInterval(() => showFact(index + 1), 4000);
+    };
+    const step = direction => { showFact(index + direction); updateRotation(); };
+    document.getElementById('previousFact').addEventListener('click', () => step(-1));
+    document.getElementById('nextFact').addEventListener('click', () => step(1));
+    pauseButton.addEventListener('click', () => { paused = !paused; updateRotation(); });
+    region.addEventListener('mouseenter', updateRotation);
+    region.addEventListener('mouseleave', updateRotation);
+    region.addEventListener('focusin', updateRotation);
+    region.addEventListener('focusout', () => requestAnimationFrame(updateRotation));
+    document.addEventListener('visibilitychange', updateRotation);
+    showFact(0);
+    updateRotation();
+});
 
         // Check if user is logged in via Supabase session
         async function checkAuth() {
