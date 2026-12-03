@@ -586,6 +586,47 @@ const DB = {
         }
     },
 
+    // Resolve current display identities by user ID, never by a saved name/email.
+    async enrichLeaderboard(scores) {
+        try {
+            const client = this.getClient();
+            if (!client) throw new Error('Supabase not initialized');
+            const { data: sessionData, error: sessionError } = await client.auth.getSession();
+            if (sessionError) throw sessionError;
+            const currentUser = sessionData?.session?.user;
+            const ids = [...new Set(scores.map(score => score.user_id).filter(Boolean))];
+            const profiles = new Map();
+            for (let offset = 0; offset < ids.length; offset += 100) {
+                const { data, error } = await client.rpc('get_leaderboard_profiles', {
+                    player_ids: ids.slice(offset, offset + 100)
+                });
+                if (error) throw error;
+                if (!Array.isArray(data)) throw new Error('Invalid leaderboard profile response');
+                data.forEach(profile => profiles.set(profile.id, profile));
+            }
+            const text = value => typeof value === 'string' ? value.trim() : '';
+            return {
+                success: true,
+                currentUserId: currentUser?.id,
+                data: scores.map(score => {
+                    const profile = profiles.get(score.user_id);
+                    const ownMetadata = score.user_id === currentUser?.id ? currentUser.user_metadata : null;
+                    const savedName = text(score.user_name);
+                    const meaningfulSavedName = /^(user|player|student)$/i.test(savedName) ? '' : savedName;
+                    return {
+                        ...score,
+                        user_name: text(profile?.full_name) || text(ownMetadata?.full_name) || meaningfulSavedName || 'User',
+                        avatar_url: text(profile?.avatar_url) || text(ownMetadata?.avatar_url) || null,
+                        is_current_user: score.user_id === currentUser?.id
+                    };
+                })
+            };
+        } catch (error) {
+            console.error('Unable to resolve leaderboard profiles:', error.message);
+            return { success: false, error: error.message || 'Unable to load player profiles' };
+        }
+    },
+
     async getLeaderboard(gameType, limit = 10) {
         try {
             const client = this.getClient();
@@ -593,21 +634,18 @@ const DB = {
             
             const { data, error } = await client
                 .from('game_scores')
-                .select(`
-                    score,
-                    level,
-                    updated_at,
-                    user:user_id (
-                        id,
-                        full_name
-                    )
-                `)
+                .select('id, user_id, score, level, created_at, updated_at')
                 .eq('game_type', gameType)
                 .order('score', { ascending: false })
                 .limit(limit);
 
             if (error) throw error;
-            return { success: true, data };
+            const result = await this.enrichLeaderboard(data || []);
+            if (!result.success) return result;
+            return { ...result, data: result.data.map(entry => ({
+                ...entry,
+                user: { id: entry.user_id, full_name: entry.user_name, avatar_url: entry.avatar_url }
+            })) };
         } catch (error) {
             console.error('Error fetching leaderboard:', error);
             return { success: false, error: error.message };

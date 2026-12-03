@@ -11,7 +11,7 @@
     <!-- Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="JS/supabase-config.js"></script>
-    <script src="JS/db-helpers.js"></script>
+    <script src="JS/db-helpers.js?v=2"></script>
     <style>
         * {
             margin: 0;
@@ -995,6 +995,8 @@
     <link rel="stylesheet" href="Styles/typography.css?v=4">
     <link rel="stylesheet" href="Styles/responsive-layout.css?v=1">
     <script src="JS/responsive-navigation.js?v=1" defer></script>
+    <link rel="stylesheet" href="Styles/leaderboard.css?v=1">
+    <script src="JS/leaderboard.js?v=1"></script>
 </head>
 <body>
     <header class="header">
@@ -1445,10 +1447,7 @@
                 document.getElementById('scorePercentage').textContent = `${percentage}% Correct`;
 
                 // Save score to database
-                this.saveScore(percentage);
-
-                // Load leaderboard
-                this.loadLeaderboard();
+                this.saveScore(percentage).then(() => this.loadLeaderboard());
             }
 
             async saveScore(percentage) {
@@ -1460,27 +1459,12 @@
                         return;
                     }
 
-                    // Get user name from multiple sources
-                    let userName = localStorage.getItem('userName') || 
-                                   user.user_metadata?.full_name || 
-                                   user.email.split('@')[0];
+                    // Use the existing game_scores schema; identities are read live by user_id.
+                    const { success, error } = await DB.saveGameScore(
+                        user.id, 'guess-that-hero', this.score, this.questions.length
+                    );
 
-                    // Save or update score in database
-                    const { error } = await window.supabaseClient
-                        .from('game_scores')
-                        .upsert({
-                            user_id: user.id,
-                            user_email: user.email,
-                            user_name: userName,
-                            game_name: 'Guess that Hero',
-                            score: this.score,
-                            max_score: this.questions.length,
-                            percentage: percentage
-                        }, {
-                            onConflict: 'user_id,game_name'
-                        });
-
-                    if (error) {
+                    if (!success) {
                         console.error('Error saving score:', error);
                     } else {
                         console.log('Score saved successfully');
@@ -1496,81 +1480,24 @@
                 this.isUpdatingLeaderboard = true;
 
                 try {
-                    const { data, error } = await window.supabaseClient
-                        .from('game_scores')
-                        .select('id, user_id, user_email, user_name, score, max_score, percentage, created_at')
-                        .eq('game_name', 'Guess that Hero')
-                        .order('score', { ascending: false })
-                        .limit(10);
+                    const result = await DB.getLeaderboard('guess-that-hero', 10);
+                    if (!result.success) throw new Error(result.error);
 
-                    if (error) {
-                        throw error;
-                    }
-
-                    // Check if data changed before updating DOM (prevents flicker)
-                    const dataString = JSON.stringify(data);
-                    if (this.lastLeaderboardData === dataString) {
-                        this.isUpdatingLeaderboard = false;
-                        return;
-                    }
-                    this.lastLeaderboardData = dataString;
-
-                    const leaderboardList = document.getElementById('leaderboardList');
-                    
-                    if (!data || data.length === 0) {
-                        leaderboardList.innerHTML = '<div class="leaderboard-empty">No scores yet. Be the first!</div>';
-                        this.isUpdatingLeaderboard = false;
-                        return;
-                    }
-
-                    // Build new content before updating DOM (batch DOM operations)
-                    const fragment = document.createDocumentFragment();
-                    
-                    data.forEach((score, index) => {
-                        const rank = index + 1;
-                        let rankDisplay = '';
-                        if (rank === 1) {
-                            rankDisplay = '<i data-lucide="trophy" style="width: 24px; height: 24px; color: #FFD700;"></i>';
-                        } else if (rank === 2) {
-                            rankDisplay = '<i data-lucide="medal" style="width: 24px; height: 24px; color: #C0C0C0;"></i>';
-                        } else if (rank === 3) {
-                            rankDisplay = '<i data-lucide="award" style="width: 24px; height: 24px; color: #CD7F32;"></i>';
-                        } else {
-                            rankDisplay = `<span style="font-weight: 700; color: #8B7355;">#${rank}</span>`;
-                        }
-                        const playerName = score.user_name || score.user_email.split('@')[0] || `Player ${rank}`;
-
-                        const item = document.createElement('div');
-                        item.className = `leaderboard-item ${rank === 1 ? 'top-1' : rank === 2 ? 'top-2' : rank === 3 ? 'top-3' : ''}`;
-                        item.style.animation = 'none'; // Reset animation
-                        
-                        item.innerHTML = `
-                            <div class="leaderboard-rank ${rank <= 3 ? 'top-rank' : ''}">${rankDisplay}</div>
-                            <div class="leaderboard-info">
-                                <div class="leaderboard-name">${playerName}</div>
-                                <div class="leaderboard-score">${score.score}/${score.max_score} correct</div>
-                            </div>
-                            <div class="leaderboard-points">${score.percentage}%</div>
-                        `;
-
-                        fragment.appendChild(item);
-                    });
-
-                    // Update DOM once with all items (batch operation)
-                    leaderboardList.innerHTML = '';
-                    leaderboardList.appendChild(fragment);
-
-                    // Trigger animation with reflow
-                    void leaderboardList.offsetHeight;
-                    leaderboardList.querySelectorAll('.leaderboard-item').forEach((item, i) => {
-                        setTimeout(() => {
-                            item.style.animation = 'fadeIn 0.3s ease forwards';
-                        }, i * 30);
-                    });
-
+                    // Include resolved profiles in the cache so name/avatar changes refresh rows.
+                    const signature = JSON.stringify(result.data);
+                    if (this.lastLeaderboardData === signature) return;
+                    RPHLeaderboard.renderList(
+                        document.getElementById('leaderboardList'), result.data, result.currentUserId,
+                        entry => ({
+                            detail: `${entry.score}/${entry.level || this.questions.length} correct`,
+                            score: `${Math.round(entry.score / (entry.level || this.questions.length) * 100)}%`
+                        })
+                    );
+                    this.lastLeaderboardData = signature;
                 } catch (err) {
                     console.error('Error loading leaderboard:', err);
-                    document.getElementById('leaderboardList').innerHTML = '<div class="leaderboard-empty">Could not load leaderboard</div>';
+                    this.lastLeaderboardData = null;
+                    RPHLeaderboard.showError(document.getElementById('leaderboardList'));
                 } finally {
                     this.isUpdatingLeaderboard = false;
                 }
@@ -1661,6 +1588,7 @@
 
         // Load leaderboard on page load
         game.loadLeaderboard();
+        RPHLeaderboard.watch(() => game.loadLeaderboard(), document.getElementById('leaderboardList'), false);
 
         // Refresh leaderboard every 5 seconds (with smart caching to prevent flicker)
         setInterval(() => {
@@ -1798,7 +1726,7 @@
                     console.log('   Current src:', target.src);
                     console.log('   Saved avatar:', savedAvatar ? 'Yes' : 'No');
                     
-                    if (savedAvatar && profileAvatar.src !== savedAvatar) {
+                    if (savedAvatar && profileAvatar.getAttribute('src') !== savedAvatar) {
                         console.log('⚠️ Profile avatar changed, restoring from localStorage');
                         profileAvatar.src = savedAvatar;
                     }
@@ -1827,7 +1755,7 @@
             const savedName = localStorage.getItem('profileName');
             const savedBio = localStorage.getItem('profileBio');
             
-            if (savedAvatar && profileAvatar.src !== savedAvatar) {
+            if (savedAvatar && profileAvatar.getAttribute('src') !== savedAvatar) {
                 console.log('🔄 Periodic check: Restoring avatar');
                 profileAvatar.src = savedAvatar;
             }

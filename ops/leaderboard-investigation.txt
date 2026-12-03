@@ -1,0 +1,151 @@
+Game leaderboard investigation and repair
+Date: 2026-12-04 (Asia/Manila)
+Project: URS (fpgatsvmogyjiziilmhy)
+Checkpoint: 9dc17e6
+
+Confirmed findings before implementation
+
+1. Trivia Race: 18 score rows belong to six valid Auth users. Three players have
+   no user_profiles row, despite having a full_name in their account metadata.
+   The shared Trivia/Timeline client fetched only user_profiles, ignored errors,
+   and used account metadata only for the current viewer. Other players with
+   missing profiles were therefore displayed as "User".
+
+2. The signup trigger handle_new_user() writes public.users, not user_profiles.
+   Nine of the 16 Auth accounts have no user_profiles row. The seven existing
+   profiles are not a complete account directory. public.users is also incomplete
+   for some existing accounts and its SELECT policy permits only the user's own row.
+   Querying that table directly for other players would not resolve the issue.
+
+3. user_profiles SELECT policies allow reads. The three missing Trivia profiles
+   are genuinely absent, not hidden by RLS. Existing score/user associations are
+   valid: zero orphan scores across all four score tables. Existing Trivia,
+   Timeline and 4 Pics foreign keys reference auth.users; game_scores has a
+   user_id/game_type unique constraint but no profile FK suitable for embedding.
+
+4. Timeline Quest in games.html uses the same faulty identity path. Its two
+   existing score rows currently have profiles, so the missing-name issue was
+   confirmed in Trivia data, not assumed to occur in the current Timeline data.
+   Its filter listener also targeted a nonexistent class, while Trivia's listener
+   targeted both games. Timeline filters consequently refreshed the wrong board.
+
+5. 4 Pics 1 Word reads saved user_name snapshots without resolving user_id to
+   the current profile. Five of its six stored names differ from the current
+   profile names. Existing records must be enriched when read, not rewritten.
+
+6. Guess that Hero queried and upserted nonexistent game_scores columns:
+   game_name, user_email, user_name, max_score and percentage. The deployed table
+   uses game_type, score and level with UNIQUE(user_id, game_type). Its loader
+   could not reach a valid leaderboard. No existing Guess that Hero records
+   were found; the three game_scores rows are Timeline/concept-map progress.
+   Its score-only DOM cache would also conceal later profile changes.
+
+7. Neither legacy game's ranking renderer displayed profile avatars. Both pages
+   had a profile MutationObserver comparing an absolute img.src to a relative
+   stored URL. Returning from a page that stored a relative avatar could cause
+   an endless mutation loop. Comparing the src attribute fixes that confirmed
+   cross-page profile interaction without changing the profile editor.
+
+Implementation and affected games
+
+- Trivia Race and Timeline Quest (games.html): preserve score selection, top-100
+  deduplication, earliest-score tie handling, time boundaries and score statistics.
+  Use shared identity enrichment and rows, independent filters and visible errors.
+- Guess that Hero: use DB.saveGameScore/getLeaderboard with the actual deployed
+  schema and the guess-that-hero game type. Preserve correct-answer counts and
+  percentage display; resolve identities before checking the DOM cache. Complete
+  the score save before loading the result's leaderboard.
+- 4 Pics 1 Word: preserve its score writes, best-score selection and top-10 order.
+  Replace snapshot-only display with current profiles and shared avatar rows.
+- Standalone timeline-quest.html was inspected: it stores progress through the
+  existing DB helpers and has no leaderboard UI. Its existing records and game
+  code are unchanged. No other active leaderboard renderers were found in the
+  repository; concept-map progress is not a separate displayed leaderboard.
+
+Shared behavior
+
+DB.enrichLeaderboard resolves unique user IDs in batches of at most 100. Current
+user_profiles values take priority, followed by available signup/account display
+metadata and the registration directory. A meaningful saved display name is used
+only when current identity information is unavailable; email is never a display
+fallback. Failed/invalid identity responses produce an error, not generic names.
+
+All four boards share safe name rendering, local initial avatars, invalid/broken
+image fallback, ranks, scores, a current-user indicator and warm ivory/burgundy
+styles. Narrow widget layouts put scores beneath player details so real names
+remain readable. Existing game layouts and the approved course design are retained.
+Profile edits trigger a refresh; returning to the tab also refreshes visible
+boards. Visible boards poll every 30 seconds, retaining Guess that Hero's existing
+five-second refresh. Unchanged scores no longer prevent a profile-name update.
+
+Database change applied
+
+Added public.get_leaderboard_profiles(player_ids uuid[]), a read-only STABLE
+SECURITY DEFINER function with an empty search_path and explicit schema names.
+Only authenticated callers with a non-null Auth identity can execute it. It returns
+only id, full_name and avatar_url for requested users who have existing score rows.
+It rejects requests larger than 100 IDs and excludes nonparticipants/unknown IDs.
+PUBLIC and anon execution privileges are revoked; authenticated receives EXECUTE.
+No emails, student IDs, bios or raw metadata objects are returned.
+
+No tables, foreign keys, profile records, signup triggers or RLS policies were
+changed. No backfill copies private account fields into public profiles. No scores
+were inserted, updated, deleted, re-ranked or migrated. Existing unrelated grants
+and score-table policies were left in place. Reapply the additive function using
+ops/leaderboard-profiles.sql when provisioning another environment.
+
+Modified/added files
+
+JS/db-helpers.js                 Shared live identity enrichment and valid generic query
+JS/leaderboard.js                Shared safe row rendering, avatar fallbacks and refresh
+Styles/leaderboard.css           Responsive ranking rows scoped to leaderboards
+JS/games.js                     Trivia/Timeline identity paths and independent filters
+games.html                      Shared assets and cache versions
+guess-that-hero.html             Valid score schema, live profiles, avatars, observer fix
+4pics1word.html                  Live profiles, avatars, shared errors and observer fix
+ops/leaderboard-profiles.sql      Additive database function and restricted execute grant
+ops/verify-leaderboard-profiles.sql  Read-only live role/security assertions
+tests/leaderboard-data.cjs        Identity data regression checks
+tests/leaderboard-browser.cjs     Populated game-board browser regressions
+ops/leaderboard-investigation.txt This investigation and verification record
+
+Verification
+
+- Live database role tests match current identities for all eight existing
+  participants; check nonparticipant/unknown-ID exclusion, the 100-ID bound,
+  missing authentication and denied anonymous execution. Test transaction is
+  enforced READ ONLY and rolled back. No production test score is created.
+- Live REST call confirms the RPC is discoverable and rejects anonymous access
+  with 42501. Authenticated behavior is tested with transaction-local SQL roles
+  and claims; no existing player's session/password was used.
+- Before/after fingerprints match all 29 score rows (18 Trivia, two Timeline,
+  three generic progress, six 4 Pics), all seven profile rows, all existing RLS
+  policies and the signup trigger.
+- Data tests cover current/registration names, genuine fallbacks, profile/avatar
+  edits without score changes, unchanged score ordering, batching and error paths.
+- Browser tests cover four populated boards at 375, 768, 1024, 1280 and 1440px:
+  20 viewport checks, visible rows, readable names, safe escaping, broken/invalid
+  avatars, profile-change refresh, failures/retry, ties, game-specific filters and
+  valid score-save payloads. Backend writes in browser tests are fixtures only.
+- A separate layout regression inspects games.html, guess-that-hero.html,
+  4pics1word.html and timeline-quest.html at those five widths: 20 checks with no
+  overflow or runtime errors. JavaScript syntax and UTF-8 checks pass.
+
+Manual verification
+
+1. Sign in and open each game board. Confirm names/avatars match current profiles
+   and the same rank/score ordering is retained. Check the three Trivia players
+   that previously lacked profiles.
+2. Edit the profile on course.html, return to the board and confirm the name and
+   avatar refresh without playing again. Check a second tab and a visible board
+   after the polling interval.
+3. Check each game's All Time/This Week/Today controls independently, including
+   tied scores. On smaller screens open the existing right sidebar to view the
+   legacy game leaderboards and scroll through all entries.
+4. Use a test account to complete a game and confirm its score/statistics appear.
+   Development browser tests do this with fixtures; production scores are untouched.
+5. Simulate an identity request failure in development: verify an explicit error
+   and successful retry, not an incorrect board of generic users.
+
+The database function is live. Frontend changes require the deployment generated
+from the pushed main commit; no separate live authenticated browser session was used.

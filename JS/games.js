@@ -199,7 +199,7 @@
         }
 
         // Leaderboard filter buttons
-        const filterButtons = document.querySelectorAll('.filter-btn');
+        const filterButtons = document.querySelectorAll('#triviaLeaderboardScreen .filter-btn');
         filterButtons.forEach(btn => {
             btn.addEventListener('click', () => {
                 filterButtons.forEach(b => b.classList.remove('active'));
@@ -1619,200 +1619,13 @@
             return result.data;
         }
 
-        // Fallback method if view doesn't exist
-        async function loadLeaderboardManual(filter = 'all-time') {
-            try {
-                console.log('Using manual leaderboard fetch...');
-                
-                let query = window.supabaseClient
-                    .from('trivia_scores')
-                    .select(`
-                        id,
-                        user_id,
-                        score,
-                        correct_answers,
-                        total_questions,
-                        accuracy,
-                        time_taken,
-                        best_streak,
-                        performance_grade,
-                        created_at
-                    `)
-                    .order('score', { ascending: false })
-                    .order('created_at', { ascending: true }); // Secondary sort by time (earlier is better for ties)
-
-                // Apply time filter
-                const now = new Date();
-                if (filter === 'today') {
-                    const startOfDay = new Date(now.setHours(0, 0, 0, 0));
-                    query = query.gte('created_at', startOfDay.toISOString());
-                } else if (filter === 'this-week') {
-                    const startOfWeek = new Date(now);
-                    startOfWeek.setDate(now.getDate() - now.getDay()); // Go back to Sunday
-                    startOfWeek.setHours(0, 0, 0, 0);
-                    query = query.gte('created_at', startOfWeek.toISOString());
-                }
-
-                // Limit to top 500 scores (we'll filter to best per user after)
-                query = query.limit(500);
-
-                const { data: scores, error } = await query;
-
-                if (error) {
-                    console.error('Error loading leaderboard:', error);
-                    return [];
-                }
-
-                console.log('Raw scores from trivia_scores table:', scores);
-
-                if (!scores || scores.length === 0) {
-                    console.log('No scores found in trivia_scores table');
-                    return [];
-                }
-
-                // Get only best score per user
-                const bestScoresByUser = {};
-                scores.forEach(score => {
-                    const existing = bestScoresByUser[score.user_id];
-                    if (!existing || score.score > existing.score || 
-                        (score.score === existing.score && new Date(score.created_at) < new Date(existing.created_at))) {
-                        bestScoresByUser[score.user_id] = score;
-                    }
-                });
-
-                const uniqueScores = Object.values(bestScoresByUser)
-                    .sort((a, b) => {
-                        if (b.score !== a.score) return b.score - a.score;
-                        return new Date(a.created_at) - new Date(b.created_at);
-                    })
-                    .slice(0, 100);
-
-                console.log('Best scores per user:', uniqueScores);
-
-                // Get unique user IDs to fetch their profile data
-                const userIds = uniqueScores.map(s => s.user_id);
-                
-                // Fetch user profiles from user_profiles table (only if we have scores)
-                let profiles = null;
-                let profileError = null;
-                
-                if (userIds.length > 0) {
-                    const result = await window.supabaseClient
-                        .from('user_profiles')
-                        .select('id, full_name, avatar_url')
-                        .in('id', userIds);
-                    profiles = result.data;
-                    profileError = result.error;
-                }
-
-                if (profileError) {
-                    console.warn('Could not load user profiles:', profileError);
-                }
-
-                console.log('User profiles:', profiles);
-
-                // Get current session to get user metadata
-                const { data: { session } } = await window.supabaseClient.auth.getSession();
-
-                // Create a map of user profiles for quick lookup
-                const profileMap = {};
-                if (profiles) {
-                    profiles.forEach(profile => {
-                        profileMap[profile.id] = profile;
-                    });
-                }
-
-                // Merge profile data with scores
-                const leaderboardData = uniqueScores.map(score => {
-                    const profile = profileMap[score.user_id] || {};
-                    
-                    // Use same logic as profile display:
-                    // 1. full_name from users table
-                    // 2. user_metadata.full_name (only for current user)
-                    // 3. email username (only for current user)
-                    // 4. 'User'
-                    let userName = profile.full_name;
-                    
-                    if (!userName && score.user_id === session?.user?.id) {
-                        // For current user, try metadata and email
-                        userName = session.user.user_metadata?.full_name || 
-                                  session.user.email?.split('@')[0] || 
-                                  'User';
-                    } else if (!userName) {
-                        // For other users without profile, use generic name
-                        userName = 'User';
-                    }
-                    
-                    return {
-                        ...score,
-                        user_name: userName,
-                        avatar_url: profile.avatar_url || null
-                    };
-                });
-
-                console.log('Final leaderboard data:', leaderboardData);
-                return leaderboardData;
-            } catch (error) {
-                console.error('Exception loading leaderboard:', error);
-                return [];
-            }
-        }
-
         // Display leaderboard entries in the UI
         async function displayLeaderboard(filter = 'all-time') {
-            const leaderboardList = document.getElementById('triviaLeaderboardList');
-            leaderboardList.innerHTML = `
-                <div class="leaderboard-loading">
-                    <i data-lucide="loader" class="spin"></i>
-                    <p>Loading leaderboard...</p>
-                </div>
-            `;
-
-            // Re-initialize Lucide icons
-            if (window.lucide) {
-                lucide.createIcons();
-            }
-
-            const leaderboardData = await loadTriviaLeaderboard(filter);
-
-            // Check if leaderboardData is valid
-            if (!leaderboardData || !Array.isArray(leaderboardData) || leaderboardData.length === 0) {
-                leaderboardList.innerHTML = `
-                    <div class="leaderboard-empty">
-                        <i data-lucide="inbox"></i>
-                        <p>No scores yet. Be the first to play!</p>
-                    </div>
-                `;
-                if (window.lucide) lucide.createIcons();
-                return;
-            }
-
-            // Get current user ID
-            const { data: { session } } = await window.supabaseClient.auth.getSession();
-            const currentUserId = session?.user?.id;
-
-            // Generate leaderboard HTML using shared renderer
-            let leaderboardHTML = '';
-            leaderboardData.forEach((entry, index) => {
-                leaderboardHTML += renderLeaderboardEntry(entry, index, currentUserId);
-            });
-
-            leaderboardList.innerHTML = leaderboardHTML;
-
-            // Re-initialize Lucide icons
-            if (window.lucide) {
-                lucide.createIcons();
-            }
-
-            // Animate entries
-            setTimeout(() => {
-                const entries = leaderboardList.querySelectorAll('.leaderboard-entry');
-                entries.forEach((entry, index) => {
-                    setTimeout(() => {
-                        entry.style.animation = 'statCardIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards';
-                    }, index * 50);
-                });
-            }, 100);
+            const list = document.getElementById('triviaLeaderboardList');
+            if (!list.querySelector('.rph-leaderboard__entry')) list.innerHTML = '<p class="rph-leaderboard__status">Loading leaderboard...</p>';
+            const result = await fetchLeaderboardData('trivia', filter);
+            if (!result.success) return RPHLeaderboard.showError(list);
+            RPHLeaderboard.renderList(list, result.data, result.currentUserId, describeLeaderboardScore);
         }
 
         // Get user's rank on the leaderboard
@@ -1990,9 +1803,9 @@
         }
         
         // Leaderboard Filter Buttons
-        document.querySelectorAll('.timeline-leaderboard-filters .filter-btn').forEach(btn => {
+        document.querySelectorAll('#timelineLeaderboardScreen .filter-btn').forEach(btn => {
             btn.addEventListener('click', function() {
-                document.querySelectorAll('.timeline-leaderboard-filters .filter-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('#timelineLeaderboardScreen .filter-btn').forEach(b => b.classList.remove('active'));
                 this.classList.add('active');
                 const filter = this.dataset.filter;
                 loadTimelineLeaderboard(filter);
@@ -3193,176 +3006,33 @@
                 
                 console.log(`[${gameType}] Best scores per user:`, uniqueScores.length);
                 
-                // Get user profiles
-                const userIds = uniqueScores.map(s => s.user_id);
-                let profiles = null;
-                
-                if (userIds.length > 0) {
-                    const result = await supabaseClient
-                        .from('user_profiles')
-                        .select('id, full_name, avatar_url')
-                        .in('id', userIds);
-                    profiles = result.data;
-                    console.log(`[${gameType}] Profiles fetched:`, profiles?.length || 0);
-                }
-                
-                // Get current session
-                const { data: { session } } = await supabaseClient.auth.getSession();
-                const currentUserId = session?.user?.id;
-                
-                // Create profile map
-                const profileMap = {};
-                if (profiles) {
-                    profiles.forEach(profile => {
-                        profileMap[profile.id] = profile;
-                    });
-                }
-                
-                // Merge profiles with scores
-                const leaderboardData = uniqueScores.map(score => {
-                    const profile = profileMap[score.user_id];
-                    let userName = profile?.full_name;
-                    
-                    // Fallback logic for username
-                    if (!userName && score.user_id === currentUserId) {
-                        userName = session.user.user_metadata?.full_name || 
-                                  session.user.email?.split('@')[0] || 'User';
-                    } else if (!userName) {
-                        userName = 'User';
-                    }
-                    
-                    return {
-                        ...score,
-                        user_name: userName,
-                        avatar_url: profile?.avatar_url || null,
-                        is_current_user: score.user_id === currentUserId
-                    };
-                });
-                
-                console.log(`[${gameType}] Final leaderboard entries:`, leaderboardData.length);
-                return { success: true, data: leaderboardData, currentUserId };
-                
+                // Resolve names/avatars independently of score rows and report identity failures.
+                return await DB.enrichLeaderboard(uniqueScores);
+
             } catch (error) {
                 console.error(`[${gameType}] Exception:`, error);
                 return { success: false, error: error.message };
             }
         }
         
-        // Render a single leaderboard entry (shared by both games)
-        function renderLeaderboardEntry(entry, index, currentUserId) {
-            const rank = index + 1;
-            const isCurrentUser = entry.user_id === currentUserId;
-            const rankEmoji = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : `#${rank}`;
-            
-            // Avatar handling with fallback
-            const avatarSrc = entry.avatar_url || 
-                `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Crect fill='%23e0e0e0' width='48' height='48'/%3E%3Ctext x='50%25' y='50%25' font-size='20' fill='%23999' text-anchor='middle' dy='.3em'%3E${entry.user_name.charAt(0).toUpperCase()}%3C/text%3E%3C/svg%3E`;
-            
-            // Format time
-            const minutes = Math.floor(entry.time_taken / 60);
-            const seconds = entry.time_taken % 60;
-            const timeStr = `${minutes}:${seconds.toString().padStart(2, '0')}`;
-            
-            return `
-                <div class="leaderboard-entry ${isCurrentUser ? 'current-user' : ''}" data-rank="${rank}">
-                    <div class="entry-rank ${rank <= 3 ? 'top-three' : ''}">${rankEmoji}</div>
-                    <div class="entry-avatar">
-                        <img src="${avatarSrc}" alt="${entry.user_name}" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'48\' height=\'48\'%3E%3Crect fill=\'%23e0e0e0\' width=\'48\' height=\'48\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' font-size=\'20\' fill=\'%23999\' text-anchor=\'middle\' dy=\'.3em\'%3E?%3C/text%3E%3C/svg%3E'">
-                    </div>
-                    <div class="entry-info">
-                        <div class="entry-name">${entry.user_name}${isCurrentUser ? ' <span class="you-badge">You</span>' : ''}</div>
-                        <div class="entry-stats">
-                            <span class="entry-stat">
-                                <i data-lucide="target"></i> ${entry.correct_answers}/${entry.total_questions}
-                            </span>
-                            <span class="entry-stat">
-                                <i data-lucide="clock"></i> ${timeStr}
-                            </span>
-                            <span class="entry-stat">
-                                <i data-lucide="zap"></i> ${entry.best_streak}x
-                            </span>
-                        </div>
-                    </div>
-                    <div class="entry-score-container">
-                        <div class="entry-grade grade-${entry.performance_grade}">${entry.performance_grade}</div>
-                        <div class="entry-score">${entry.score.toLocaleString()}</div>
-                    </div>
-                </div>
-            `;
+        // Keep each game's statistics while using the same identity and row styling.
+        function describeLeaderboardScore(entry) {
+            const time = Math.max(0, Number(entry.time_taken) || 0);
+            const timeStr = `${Math.floor(time / 60)}:${String(time % 60).padStart(2, '0')}`;
+            return {
+                detail: `${entry.correct_answers}/${entry.total_questions} correct · ${timeStr} · ${entry.best_streak}x streak`,
+                grade: entry.performance_grade
+            };
         }
-        
-        // Load Timeline Quest Leaderboard
+
         async function loadTimelineLeaderboard(filter = 'all-time') {
-            const leaderboardList = document.getElementById('timelineLeaderboardList');
-            
-            // Show loading
-            leaderboardList.innerHTML = `
-                <div class="leaderboard-loading">
-                    <i data-lucide="loader" class="spin"></i>
-                    <p>Loading leaderboard...</p>
-                </div>
-            `;
-            
-            if (window.lucide) {
-                lucide.createIcons();
-            }
-            
-            // Fetch data using shared function
+            const list = document.getElementById('timelineLeaderboardList');
+            if (!list.querySelector('.rph-leaderboard__entry')) list.innerHTML = '<p class="rph-leaderboard__status">Loading leaderboard...</p>';
             const result = await fetchLeaderboardData('timeline', filter);
-            
-            if (!result.success) {
-                // Error state
-                leaderboardList.innerHTML = `
-                    <div class="leaderboard-error">
-                        <i data-lucide="alert-circle"></i>
-                        <p>Unable to load leaderboard</p>
-                        <p class="error-message">${result.error || 'Please try again later'}</p>
-                    </div>
-                `;
-                if (window.lucide) lucide.createIcons();
-                return;
-            }
-            
-            const data2 = result.data;
-            const currentUserId = result.currentUserId;
-                
-                if (!data2 || data2.length === 0) {
-                    leaderboardList.innerHTML = `
-                        <div class="leaderboard-empty">
-                            <i data-lucide="trophy"></i>
-                            <p>No scores yet. Be the first to play!</p>
-                        </div>
-                    `;
-                    if (window.lucide) {
-                        lucide.createIcons();
-                    }
-                    return;
-                }
-                
-                // Render leaderboard entries using shared renderer
-                let html = '';
-                data2.forEach((entry, index) => {
-                    html += renderLeaderboardEntry(entry, index, currentUserId);
-                });
-                
-                leaderboardList.innerHTML = html;
-                
-                if (window.lucide) {
-                    lucide.createIcons();
-                }
-                
-                // Animate entries
-                setTimeout(() => {
-                    const entries = leaderboardList.querySelectorAll('.leaderboard-entry');
-                    entries.forEach((entry, index) => {
-                        setTimeout(() => {
-                            entry.style.animation = 'statCardIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards';
-                        }, index * 50);
-                    });
-                }, 100);
-                
+            if (!result.success) return RPHLeaderboard.showError(list);
+            RPHLeaderboard.renderList(list, result.data, result.currentUserId, describeLeaderboardScore);
         }
-        
+
         // Calculate Performance Grade
         function calculateTimelinePerformanceGrade(accuracy, perfectRounds) {
             if (perfectRounds === 5) {
@@ -3929,3 +3599,11 @@
             };
             return colors[era] || '#7A5B47';
         }
+        RPHLeaderboard.watch(
+            () => displayLeaderboard(document.querySelector('#triviaLeaderboardScreen .filter-btn.active')?.dataset.filter || 'all-time'),
+            document.getElementById('triviaLeaderboardList')
+        );
+        RPHLeaderboard.watch(
+            () => loadTimelineLeaderboard(document.querySelector('#timelineLeaderboardScreen .filter-btn.active')?.dataset.filter || 'all-time'),
+            document.getElementById('timelineLeaderboardList')
+        );
