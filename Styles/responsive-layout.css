@@ -4,6 +4,12 @@
     min-width: 0;
 }
 
+/* Sidebar cards keep their content height; the sidebar handles vertical scrolling.
+   Shrinking cards with overflow:hidden clips text before any scrollbar can appear. */
+.main-layout > .right-sidebar > .widget {
+    flex-shrink: 0;
+}
+
 .main-content .books-grid {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
 }

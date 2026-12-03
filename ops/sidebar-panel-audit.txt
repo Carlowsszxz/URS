@@ -1,0 +1,94 @@
+Sidebar panel clipping investigation and repair
+Date: 2026-12-04 (Asia/Manila)
+Checkpoint: d174600
+
+Confirmed root cause
+
+The right sidebar is a fixed-height, vertically scrollable flex column. Its
+widget children retain flex-shrink: 1, while the cards use overflow: hidden to
+clip their rounded borders. When the combined card content is taller than the
+sidebar, Flexbox shrinks the cards. Their text is then clipped inside the cards,
+so the outer sidebar never gets the full scrollable content height.
+
+The Game Guide reproduces this at 1536 x 780, representative of the supplied
+screenshot, and at shorter desktop window heights. The same inherited issue
+also affects other sidebar cards; it is not a games.html-specific height rule.
+
+Fix
+
+Styles/responsive-layout.css gives direct widget children of layout right
+sidebars flex-shrink: 0. Cards keep their natural content height and the existing
+sidebar handles vertical scrolling. Intentional inner scroll regions, image
+cropping, rounded borders, typography, palette and the approved desktop tracks
+are preserved. Mobile/tablet collapse and drawer behavior are unchanged.
+
+The 18 pages already importing responsive-layout.css have their CSS query
+version updated from v=1 to v=2. Those HTML changes only refresh the browser
+cache; no content, game scripts, links, authentication or database code changed.
+
+Confirmed affected pages before the fix (11)
+
+4pics1word.html       How to Play, Leaderboard and Tips cards
+cavite-mutiny.html    Key Facts in short desktop windows
+course-old.html       To-do, New Bright Ideas and Interested cards
+course.html           Learning Tips in short desktop windows
+cry-of-rebellion.html Key Facts in short desktop windows
+first-mass.html       Key Facts in short desktop windows
+games.html            Game Guide, including the final Leaderboard tip
+interactive-tasks.html Task Tips in short desktop windows
+quizzes.html          Learning Tips and Available Quizzes
+retraction-of-rizal.html Key Facts in short desktop windows
+videos.html           Video Tips in short desktop windows
+
+Other inspected HTML entry points (16)
+
+Handouts.html, calendar.html, graphic-organizers.html, guess-that-hero.html,
+home.html, index.html, myclass.html, quiz-template.html, reference.html,
+reflections.html, register.html, reset-password.html, structured-concept-map.html,
+test-reflections.html, timeline-quest.html, worksheets.html.
+
+No equivalent clipped sidebar cards were found on those entry points. Pages
+without sidebar cards were included in the inventory and checked for their
+absence; intentionally collapsed sidebars are not treated as clipping.
+
+Modified/added files
+
+Styles/responsive-layout.css  One shared flex sizing rule
+tests/sidebar-panels.cjs     Reusable browser audit and guide scrolling checks
+ops/sidebar-panel-audit.txt  Findings, affected pages and verification record
+
+HTML stylesheet cache references only:
+4pics1word.html, Handouts.html, calendar.html, cavite-mutiny.html, course-old.html,
+course.html, cry-of-rebellion.html, first-mass.html, games.html,
+guess-that-hero.html, interactive-tasks.html, myclass.html, quizzes.html,
+reference.html, retraction-of-rizal.html, timeline-quest.html, videos.html,
+worksheets.html.
+
+Verification
+
+- Inspect all 27 HTML entry points before and after at 375 x 700, 768 x 600,
+  1024 x 768, 1280 x 600, 1440 x 900, 1536 x 780, 1920 x 980 and 1440 x 400.
+- Baseline: 32 of the 216 page/viewport checks contain clipped cards across
+  the 11 affected pages. After the shared fix: zero clipped sidebar panels.
+- Open legacy right-sidebar drawers where applicable when inspecting mobile
+  and tablet layouts. Keep the approved unified-layout collapse behavior.
+- Confirm the last Game Guide entry is reachable at every desktop test size,
+  and that actual mouse-wheel input scrolls the guide at 1440 x 400.
+- Visually review the Game Guide at its initial and final scroll positions.
+- Backend requests use the existing read-only test fixture; no account or game
+  records are changed. Audit results retain runtime diagnostics. The standalone
+  test-reflections utility reports an existing Auth API incompatibility with the
+  fixture; it has no sidebar cards and no functionality claim is made for it.
+- Run git diff checks and scripts/check_utf8.py before committing.
+
+Manual verification
+
+1. Open games.html in a desktop window, including approximately 1536 x 780.
+   Scroll over Game Guide and read the final Leaderboard tip in full.
+2. Reduce the window height to around 400-600px. Confirm the sidebar scrolls
+   naturally and that the cards' lower text/borders are reachable.
+3. Check topic Key Facts, quiz tips, task tips, video tips and the 4 Pics sidebar.
+   On legacy mobile layouts open the existing Show more control first.
+4. Confirm navigation, game launch controls, leaderboards and the surrounding
+   approved layout remain unchanged. Existing inner leaderboard scroll areas
+   continue to work independently of the outer sidebar.
