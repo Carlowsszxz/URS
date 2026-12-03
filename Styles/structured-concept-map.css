@@ -169,7 +169,8 @@ body {
     overflow: auto;
     display: flex;
     align-items: center;
-    justify-content: center;
+    /* Keep the left edge reachable when the pannable canvas is wider. */
+    justify-content: safe center;
     min-height: 600px;
 }
 

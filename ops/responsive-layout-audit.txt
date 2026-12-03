@@ -1,0 +1,190 @@
+Website responsive layout audit
+Date: 2026-12-03 (Asia/Manila)
+Repository: D:/URS-main/URS-main
+Checkpoint: eb32026 (checkpoint: before website responsive layout audit)
+
+RESULT
+
+Audited all 27 HTML files found recursively in the project, including pages
+linked by the shared navigation, standalone activities, legacy pages and the
+database diagnostic page. All pages were measured at 375, 768, 1024, 1280 and
+1440 CSS pixels. Screenshots for all 135 combinations were visually reviewed.
+An additional 432 checks covered 320, 480, 640, 719, 720, 721, 767, 769, 899,
+900, 901, 1199, 1200, 1201, 1366 and 1600 pixels: 567 combinations in total.
+No document or unintended content overflow remained in those measurements.
+
+ROOT CAUSES AND CORRECTIONS
+
+1. Topic grid override: topic-pages.css loaded after shared-app.css and always
+   reapplied 230px / flexible / 280px grid tracks with !important. At tablet
+   widths both sidebars were out of flow or hidden, but the explicit tracks
+   remained. Auto-placement put the lesson in the first 230px track. The main
+   column measured 230px at both 768px and 1024px before the fix; it now measures
+   768px and 1024px respectively. The desktop topic tracks now apply only above
+   1200px. This corrects all four topic pages together.
+
+2. Conflicting shell breakpoints: course-feed.css hid #toggleSidebar until
+   720px, while shared-app-shell.js and the sidebar CSS collapsed navigation at
+   1200px. shared-app.css now shows the actual shared toggle throughout the
+   collapsed range. CSS desktop rules and JavaScript matchMedia use the same
+   1200px boundary, including fractional viewport widths. The main grid has one
+   flexible track and the right sidebar is explicitly collapsed below that
+   boundary. Mobile height uses the dynamic viewport unit.
+
+3. Legacy headers and navigation: non-shrinking logos, nowrap titles and several
+   header actions exceeded mobile widths. responsive-layout.css permits normal
+   title wrapping, gives flex children a zero minimum width, and keeps controls
+   on screen. A shared legacy drawer controller measures wrapped header height,
+   manages left/right drawers, backdrop, Escape, focus return, inert state and
+   desktop resize cleanup. Capture handlers prevent duplicate legacy event
+   handlers from toggling drawers/dropdowns twice. Calendar's right drawer was
+   confirmed broken during interaction checks and is now owned by this controller.
+
+4. Fixed card minimums: reference book/video grids and narrow quiz, quiz-progress
+   and worksheet activity grids could exceed their containers. Shared minmax()
+   tracks now cap their minimum at 100% of available width. Timeline drop zones
+   also respect their container. Existing desktop card widths remain the same.
+
+5. Calendar nested layout: the two-column calendar used a fixed 360px secondary
+   panel and a viewport breakpoint. At 1280px, the actual central column was too
+   small. Container queries now stack the panels based on available content
+   width and adapt month controls, seven-day tracks and gaps on narrow screens.
+
+6. Lesson paragraphs: inherited justified text produced exaggerated spaces on
+   narrow screens. Mobile paragraphs/lists now align to the start; desktop
+   typography and alignment remain unchanged. Image sizing, carousel controls,
+   counters, captions and the PhotoSwipe implementation are preserved.
+
+7. 4pics1word.html had a global logoutBtn declaration conflicting with course.js,
+   causing its inline game/navigation script to fail parsing. A page-specific
+   variable name removes that conflict without changing logout behavior.
+
+8. The concept-map canvas intentionally supports internal horizontal panning.
+   Centering its 1000px minimum canvas in a narrower flex container made the left
+   edge unreachable. Safe centering now aligns the canvas to the start when it
+   exceeds its container. The entire canvas remains reachable inside its own
+   scroller; there is no horizontal page overflow.
+
+PAGE INVENTORY AND DISPOSITION
+
+Every entry below was inspected at all 21 widths.
+
+Page                         Correction / disposition
+---------------------------  -------------------------------------------------
+first-mass.html              Topic grid, tablet toggle, mobile text/header
+cavite-mutiny.html           Same shared topic corrections
+cry-of-rebellion.html        Same shared topic corrections
+retraction-of-rizal.html     Same shared topic corrections
+course.html                  Shared tablet toggle and responsive shell/header
+games.html                   Shared tablet toggle and responsive shell/header
+Handouts.html                Shared tablet toggle and responsive shell/header
+interactive-tasks.html       Shared tablet toggle and responsive shell/header
+quizzes.html                 Shared toggle/header; quiz/progress grid minimums
+reference.html               Shared toggle/header; reference grid minimums
+videos.html                  Shared tablet toggle and responsive shell/header
+worksheets.html              Shared toggle/header; activity grid minimums
+4pics1word.html              Legacy header/drawers; script declaration conflict
+calendar.html                Legacy header/drawers; nested calendar sizing
+course-old.html              Legacy header/drawers and dropdown ownership
+guess-that-hero.html         Legacy header/drawers and dropdown ownership
+myclass.html                 Legacy header/drawers and dropdown ownership
+timeline-quest.html          Header wrapping; bounded timeline drop zones
+structured-concept-map.html  Reachable left edge of internally pannable canvas
+graphic-organizers.html     Existing redirect to worksheets.html?tab=organizers;
+                             corrections inherited from the destination
+home.html                    No confirmed responsive correction required
+index.html                   No confirmed responsive correction required
+register.html                No confirmed responsive correction required
+reset-password.html          No confirmed responsive correction required
+reflections.html             No confirmed responsive correction required
+quiz-template.html           No confirmed responsive correction; tested quizId=1
+test-reflections.html        No responsive correction; existing runtime issue
+
+MODIFIED FILES
+
+Shared implementation:
+  Styles/shared-app.css
+  Styles/topic-pages.css
+  Styles/responsive-layout.css (new reusable sizing rules)
+  Styles/structured-concept-map.css
+  JS/shared-app-shell.js
+  JS/responsive-navigation.js (new legacy drawer/dropdown controller)
+
+HTML asset wiring/cache versions, with the local calendar and 4 Pics fixes:
+  4pics1word.html, Handouts.html, calendar.html, cavite-mutiny.html,
+  course-old.html, course.html, cry-of-rebellion.html, first-mass.html,
+  games.html, guess-that-hero.html, interactive-tasks.html, myclass.html,
+  quizzes.html, reference.html, retraction-of-rizal.html, timeline-quest.html,
+  videos.html, worksheets.html.
+
+Verification and record:
+  tests/responsive-browser.cjs
+  ops/responsive-layout-audit.txt
+
+VERIFICATION
+
+- Local installed Chrome driven by Playwright; authentication/database calls
+  mocked, external video frames blocked, real Lucide/Lottie libraries and pinned
+  PhotoSwipe 5.4.4 used. No production data was written.
+- 135 requested-width checks plus 432 boundary/intermediate checks. Assertions
+  cover intended redirects, document/content overflow, full-width collapsed
+  layouts and visible collapsed navigation controls. The canvas's deliberate
+  internal scroller is excluded from unintended-overflow detection.
+- Drawer checks at 375, 768, 1024 and 1200px cover open/close, backdrop, Escape,
+  dropdown state, keyboard activation, no content compression, right drawers
+  where present, desktop reset and restored desktop sidebar visibility.
+- All four lessons: carousel next/previous and counter, opening PhotoSwipe,
+  paging, zoom, Escape close and lesson scroll restoration at all five requested
+  widths. PhotoSwipe source and carousel controllers were not changed.
+- Before/after measurements at 1280 and 1440px retain outer layout, main-column,
+  header and lesson-image dimensions. The calendar's internal stacking correction
+  is intentional; desktop type, colors and outer layout remain intact.
+- node --check on both modified/new navigation scripts and the browser test.
+- python scripts/check_utf8.py and git diff --check before commit.
+
+Artifacts are outside Git under the current user's TEMP directory:
+  urs-responsive-before/measurements.json and page screenshots
+  urs-responsive-final/measurements.json, screenshots and review-sheet-1..9.jpg
+  urs-responsive-boundaries-final/measurements.json
+  urs-responsive-final-worksheet/ (completion check after session continuation)
+
+To rerun with Playwright available and local Chrome installed:
+  $env:QA_ASSERT='1'
+  $env:QA_INTERACTIONS='1'
+  node tests/responsive-browser.cjs
+
+Optional controls: PLAYWRIGHT_MODULE (absolute installed package path),
+QA_PAGES (comma-separated filenames), QA_WIDTHS (comma-separated widths),
+QA_SCREENSHOTS='0' (measure without screenshots), and an output directory as
+the first positional argument. Dependencies and screenshots are not committed.
+
+MANUAL VERIFICATION STEPS
+
+1. Serve this repository as the web root, sign in normally, and open each page
+   in the inventory. In browser responsive tools use 375, 768, 1024, 1280 and
+   1440px, then drag the window through 720, 900 and 1200px in both directions.
+2. On the lessons confirm natural heading/paragraph wrapping, an image that
+   fills its available column up to the existing 680px cap, readable captions,
+   and access to the final lesson paragraph by vertical scrolling.
+3. At or below 1200px open navigation with the menu button. Confirm the drawer
+   overlays the lesson without reducing its width, dropdowns open once per
+   click, backdrop/Escape close it, and links remain usable after desktop resize.
+   On older pages also exercise the right-sidebar button and Escape/backdrop.
+4. On every lesson use previous/next, check the counter, click the image, page
+   and zoom in PhotoSwipe, then close it. Confirm return to the lesson position.
+5. Check reference cards, quizzes/progress, worksheets/organizers, handouts and
+   video cards at narrow widths. Check preview/download/search/filter controls
+   with normal application data. Confirm no clipped actions or horizontal page
+   scroll, and that sidebars return to their approved desktop positions.
+6. Check the calendar at 320, 375, 1280 and 1440px, including month navigation.
+   Pan the concept map to both edges; its internal canvas scroll is intentional.
+
+LIMITS / EXISTING NON-LAYOUT FINDING
+
+The database diagnostic test-reflections.html calls supabase.auth.getUser()
+without initializing that client shape and still reports "Cannot read
+properties of undefined (reading 'getUser')". This existed before the layout
+changes. Its layout was inspected, but database-test repair is outside this
+responsive change. Production authentication/data loading, third-party video
+playback and physical mobile devices/Safari/Firefox were not validated by the
+mocked Chrome layout suite.

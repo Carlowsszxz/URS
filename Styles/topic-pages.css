@@ -1,6 +1,12 @@
 .topic-page .main-layout {
-    grid-template-columns: 230px minmax(0, 1fr) 280px !important;
     max-width: 1440px !important;
+}
+
+/* Fixed sidebar tracks belong only to the expanded desktop shell. */
+@media (width > 1200px) {
+    .topic-page .main-layout {
+        grid-template-columns: 230px minmax(0, 1fr) 280px !important;
+    }
 }
 
 .topic-page .main-content {

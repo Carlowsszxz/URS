@@ -12,6 +12,7 @@
     <script src="JS/course.js"></script>
     <style>
         main.main-content {
+            container-type: inline-size;
             padding: 40px 32px;
             overflow-y: auto;
             overflow-x: hidden;
@@ -77,6 +78,35 @@
         }
 
         /* Calendar Card */
+        @container (max-width: 760px) {
+            .calendar-container {
+                grid-template-columns: minmax(0, 1fr);
+            }
+        }
+
+        @container (max-width: 520px) {
+            .calendar-card .calendar-header {
+                gap: 4px;
+                padding: 16px 12px;
+            }
+
+            .calendar-card .calendar-month-year {
+                flex: 1;
+                min-width: 0;
+                font-size: 18px;
+            }
+
+            .calendar-card .calendar-grid { padding: 12px; }
+
+            .calendar-card .weekday-header,
+            .calendar-card .dates-grid {
+                grid-template-columns: repeat(7, minmax(0, 1fr));
+                gap: 4px;
+            }
+
+            .calendar-card .weekday-label { letter-spacing: 0; }
+        }
+
         .calendar-card {
             background: white;
             border-radius: 16px;
@@ -443,6 +473,8 @@
         }
     </style>
     <link rel="stylesheet" href="Styles/typography.css?v=4">
+    <link rel="stylesheet" href="Styles/responsive-layout.css?v=1">
+    <script src="JS/responsive-navigation.js?v=1" defer></script>
 </head>
 <body>
     <!-- Header Navigation -->

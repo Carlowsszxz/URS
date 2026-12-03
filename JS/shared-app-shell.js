@@ -175,11 +175,11 @@
     });
 
     const mobileNavToggle = document.getElementById('toggleSidebar');
-    const mobileSidebarBreakpoint = 1200;
+    const mobileSidebarViewport = window.matchMedia('(max-width: 1200px)');
     let sidebarBackdrop = null;
 
     function isMobileSidebarViewport() {
-        return window.innerWidth <= mobileSidebarBreakpoint;
+        return mobileSidebarViewport.matches;
     }
 
     function setMobileSidebarState(isOpen) {

@@ -1,0 +1,180 @@
+/* Shared sizing constraints for current and legacy learning layouts.
+   Keep desktop tracks, type, colors and spacing in their existing stylesheets. */
+.main-layout > .main-content {
+    min-width: 0;
+}
+
+.main-content .books-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+}
+
+.main-content .videos-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+}
+
+.main-content .activities-grid,
+.main-content .quiz-list {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+}
+
+.main-content .progress-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+}
+
+.timeline-drops > .drop-zone {
+    min-width: 0;
+    max-width: 100%;
+}
+
+@media (max-width: 1200px) {
+    body .header-container {
+        min-width: 0;
+        gap: 12px;
+    }
+
+    body .header-container > .header-logo {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+
+    body .header-container .header-title {
+        min-width: 0;
+        max-width: 100%;
+        white-space: normal;
+    }
+
+    body .header-container .header-title-link {
+        min-width: 0;
+        white-space: normal;
+        overflow-wrap: break-word;
+    }
+
+    body .header-container > .header-actions,
+    body .header-container > button,
+    body .header-logo-img {
+        flex-shrink: 0;
+    }
+
+    body:not(.unified-app-page) .main-layout {
+        grid-template-columns: minmax(0, 1fr);
+        height: calc(100dvh - var(--app-header-height, 70px));
+    }
+
+    body:not(.unified-app-page) .main-layout > .left-sidebar {
+        position: fixed;
+        inset: var(--app-header-height, 70px) auto 0 0;
+        z-index: 1100;
+        display: flex !important;
+        width: min(280px, calc(100vw - 48px));
+        height: auto;
+        visibility: hidden;
+        pointer-events: none;
+        transform: translateX(-100%);
+        animation: none !important;
+        transition: transform 0.2s ease, visibility 0s linear 0.2s;
+    }
+
+    body:not(.unified-app-page) .main-layout > .left-sidebar.mobile-open {
+        visibility: visible;
+        pointer-events: auto;
+        transform: translateX(0);
+        transition: transform 0.2s ease;
+    }
+
+    body:not(.unified-app-page) .sidebar-toggle-right {
+        max-width: 40px;
+    }
+
+    body:not(.unified-app-page) .main-layout > .right-sidebar {
+        max-width: calc(100vw - 48px);
+    }
+
+    body:not(.unified-app-page) .main-layout > .right-sidebar.mobile-open {
+        top: var(--app-header-height, 70px);
+        bottom: 0;
+        z-index: 1100;
+        height: auto;
+    }
+
+    body:not(.unified-app-page).sidebar-drawer-open {
+        overflow: hidden;
+    }
+
+    body:not(.unified-app-page) .app-sidebar-backdrop {
+        position: fixed;
+        inset: var(--app-header-height, 70px) 0 0;
+        z-index: 1050;
+        width: 100%;
+        border: 0;
+        background: rgba(48, 35, 29, 0.28);
+    }
+}
+
+.app-sidebar-backdrop[hidden] {
+    display: none !important;
+}
+
+@media (max-width: 720px) {
+    body .header-container {
+        padding-left: 14px;
+        padding-right: 14px;
+        gap: 8px;
+    }
+
+    body .header-container .header-logo {
+        gap: 8px;
+    }
+
+    body .header-container .header-actions {
+        gap: 6px;
+    }
+
+    /* Older headers have more actions. Let the title wrap instead of pushing
+       the navigation and sign-out controls outside the viewport. */
+    body:not(.unified-app-page) .header-container {
+        flex-wrap: wrap;
+    }
+
+    body:not(.unified-app-page) .header-container:has(> #toggleSidebar, > .menu-toggle) {
+        flex-wrap: nowrap;
+    }
+
+    body:not(.unified-app-page) .header-container > .header-logo {
+        flex-basis: 0;
+    }
+
+    body:not(.unified-app-page) .header-container > .header-title {
+        flex: 1 1 150px;
+    }
+
+    body:not(.unified-app-page) .header-container > .header-actions {
+        margin-left: auto;
+    }
+
+    body .header-container .user-profile-mini {
+        min-width: 0;
+        padding: 6px;
+    }
+
+    .topic-page .content-section p,
+    .topic-page .content-section li {
+        text-align: start;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body .main-layout > .left-sidebar {
+        transition: none !important;
+    }
+}
+
+@media (max-width: 360px) {
+    body:not(.unified-app-page) .header-container:has(> #toggleSidebar, > .menu-toggle) {
+        flex-wrap: wrap;
+    }
+
+    body:not(.unified-app-page) .header-container > .header-logo,
+    body:not(.unified-app-page) .header-container:has(> .menu-toggle) > .header-title {
+        flex-basis: calc(100% - 56px);
+    }
+}

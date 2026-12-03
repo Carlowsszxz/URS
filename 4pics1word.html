@@ -377,6 +377,8 @@
         }
     </style>
     <link rel="stylesheet" href="Styles/typography.css?v=4">
+    <link rel="stylesheet" href="Styles/responsive-layout.css?v=1">
+    <script src="JS/responsive-navigation.js?v=1" defer></script>
 </head>
 <body>
     <!-- Header Navigation -->
@@ -1181,9 +1183,9 @@
         }, 1000);
 
         // ==================== LOGOUT BUTTON ====================
-        const logoutBtn = document.querySelector('.logout-btn');
-        if (logoutBtn) {
-            logoutBtn.addEventListener('click', async () => {
+        const pictureGameLogoutBtn = document.querySelector('.logout-btn');
+        if (pictureGameLogoutBtn) {
+            pictureGameLogoutBtn.addEventListener('click', async () => {
                 try {
                     // Clear all local storage
                     localStorage.clear();
