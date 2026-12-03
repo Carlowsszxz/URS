@@ -424,7 +424,7 @@ class CourseInterface {
 
         // Logout button
         const logoutBtn = document.querySelector('.logout-btn');
-        if (logoutBtn) {
+        if (logoutBtn && !window.sharedLogoutReady) {
             logoutBtn.addEventListener('click', () => this.handleLogout());
         }
 
@@ -3322,7 +3322,7 @@ function initializeHeroWelcomeBanner() {
 
         // ==================== LOGOUT BUTTON ====================
         const logoutBtn = document.querySelector('.logout-btn');
-        if (logoutBtn) {
+        if (logoutBtn && !window.sharedLogoutReady) {
             logoutBtn.addEventListener('click', async () => {
                 try {
                     // Clear all local storage

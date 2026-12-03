@@ -209,6 +209,100 @@
 
     window.sharedAppShellNavigationReady = true;
 
+    const sharedLogoutButton = document.querySelector('.header-logout-btn');
+    let sharedLogoutInProgress = false;
+
+    function clearSharedUserCache(userId) {
+        const sharedKeys = [
+            'userEmail',
+            'profileName',
+            'profileBio',
+            'profileAvatar',
+            'profileAvatarUrl',
+            'userName',
+            'currentUserId'
+        ];
+
+        sharedKeys.forEach(key => localStorage.removeItem(key));
+
+        if (userId) {
+            ['profileName', 'profileBio', 'profileAvatar', 'sharedProfile']
+                .forEach(prefix => localStorage.removeItem(`${prefix}_${userId}`));
+        }
+    }
+
+    function redirectToSignIn() {
+        if (!pageName.includes('index.html')) {
+            window.location.replace('index.html');
+        }
+    }
+
+    async function handleSharedLogout(event) {
+        event?.preventDefault();
+        event?.stopImmediatePropagation();
+        if (sharedLogoutInProgress) return;
+
+        sharedLogoutInProgress = true;
+        if (sharedLogoutButton) {
+            sharedLogoutButton.disabled = true;
+            sharedLogoutButton.setAttribute('aria-busy', 'true');
+            sharedLogoutButton.title = 'Signing out...';
+        }
+
+        try {
+            const client = window.supabaseClient;
+            if (!client?.auth) throw new Error('Authentication service is unavailable.');
+
+            const { data: sessionData, error: sessionError } = await client.auth.getSession();
+            if (sessionError) throw sessionError;
+
+            const userId = sessionData?.session?.user?.id || null;
+            const { error: signOutError } = await client.auth.signOut({ scope: 'global' });
+            if (signOutError) throw signOutError;
+
+            clearSharedUserCache(userId);
+            window.currentUser = null;
+            redirectToSignIn();
+        } catch (error) {
+            console.error('Logout error:', error);
+            sharedLogoutInProgress = false;
+            if (sharedLogoutButton) {
+                sharedLogoutButton.disabled = false;
+                sharedLogoutButton.removeAttribute('aria-busy');
+                sharedLogoutButton.title = 'Sign out failed. Try again.';
+            }
+        }
+    }
+
+    if (sharedLogoutButton) {
+        sharedLogoutButton.addEventListener('click', handleSharedLogout);
+        window.sharedLogoutReady = true;
+    }
+
+    async function enforceSharedAuthentication() {
+        try {
+            const client = window.supabaseClient;
+            if (!client?.auth) throw new Error('Authentication service is unavailable.');
+
+            const { data, error } = await client.auth.getSession();
+            if (error) throw error;
+            if (!data?.session?.user) redirectToSignIn();
+
+            if (typeof client.auth.onAuthStateChange === 'function') {
+                client.auth.onAuthStateChange(event => {
+                    if (event === 'SIGNED_OUT') {
+                        window.setTimeout(redirectToSignIn, 0);
+                    }
+                });
+            }
+        } catch (error) {
+            console.error('Authentication check failed:', error);
+            redirectToSignIn();
+        }
+    }
+
+    enforceSharedAuthentication();
+
     const profileContainer = document.querySelector('.user-profile');
     const headerProfile = document.getElementById('headerProfileToggle');
     const profileName = document.getElementById('profileName');
