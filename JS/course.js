@@ -15,15 +15,26 @@ class CourseInterface {
         this.postsLimit = 20;
         this.isLoadingPosts = false;
         this.hasMorePosts = true;
+        this.pendingPostsRefresh = false;
+        this.feedProfileMap = new Map();
+        this.postSelectColumns = [
+            'id', 'topic_id', 'content', 'author_id', 'likes_count', 'comments_count',
+            'created_at', 'author_name', 'author_email', 'shares_count', 'shared_by_id',
+            'shared_by_name', 'image_url', 'video_url', 'poll_data', 'share_note'
+        ].join(',');
         this.init();
     }
 
     async init() {
         // Check if user is authenticated
         await this.checkAuthentication();
-        this.populateUserProfile();
+        // The shared app shell owns the profile request and updates the composer too.
+        // Retain the legacy loader only on pages that do not use the shared shell.
+        if (!window.sharedProfileEditorReady) {
+            this.populateUserProfile();
+        }
         this.setupEventListeners();
-        
+
         // Only load posts from database if on the home page (course.html)
         if (this.isHomePage()) {
             this.loadPostsFromDatabase();
@@ -48,7 +59,7 @@ class CourseInterface {
         const educationalPages = ['cry-of-rebellion', 'first-mass', 'cavite-mutiny', 'retraction-of-rizal', 'games', 'interactive-tasks', 'videos', 'worksheets', 'graphic-organizers', 'reflections'];
         const currentPage = window.location.pathname.toLowerCase();
         const isEducationalPage = educationalPages.some(page => currentPage.includes(page));
-        
+
         if (isEducationalPage) {
             // Allow access to educational pages without auth, but try to load user data if available
             try {
@@ -72,7 +83,7 @@ class CourseInterface {
             }
             return;
         }
-        
+
         try {
             const session = await getCurrentSession();
             if (!session) {
@@ -144,7 +155,7 @@ class CourseInterface {
             const emailEl = document.getElementById('profileEmail');
             const avatarEl = document.getElementById('profileAvatar');
             const headerAvatarEl = document.getElementById('headerProfileAvatar');
-            
+
             // Also update create post section
             const createPostNameEl = document.getElementById('createPostName');
             const createPostAvatarEl = document.getElementById('createPostAvatar');
@@ -154,7 +165,7 @@ class CourseInterface {
                 try {
                     const supabaseClient = await window.supabaseClient || getSupabaseClient();
                     const { data: session } = await supabaseClient.auth.getSession();
-                    
+
                     if (session?.session?.user) {
                         const userId = session.session.user.id;
                         const { data: profileData, error } = await supabaseClient
@@ -162,7 +173,7 @@ class CourseInterface {
                             .select('full_name, bio, avatar_url')
                             .eq('id', userId)
                             .single();
-                        
+
                         if (!error && profileData) {
                             // Use database data
                             const name = profileData.full_name || this.currentUser?.user_metadata?.full_name || this.currentUser?.email?.split('@')[0] || 'User';
@@ -175,7 +186,7 @@ class CourseInterface {
                             if (emailEl) emailEl.textContent = email;
                             if (avatarEl) avatarEl.src = avatarUrl;
                             if (headerAvatarEl) headerAvatarEl.src = avatarUrl;
-                            
+
                             // Update create post section
                             if (createPostNameEl) createPostNameEl.textContent = name;
                             if (createPostAvatarEl) createPostAvatarEl.src = smallAvatarUrl;
@@ -186,7 +197,7 @@ class CourseInterface {
                             localStorage.setItem(`profileName_${userId}`, name);
                             localStorage.setItem(`profileBio_${userId}`, email);
                             localStorage.setItem(`profileAvatar_${userId}`, avatarUrl);
-                            
+
                             return;
                         }
                     }
@@ -206,7 +217,7 @@ class CourseInterface {
                     if (emailEl) emailEl.textContent = email;
                     if (avatarEl) avatarEl.src = avatarUrl;
                     if (headerAvatarEl) headerAvatarEl.src = avatarUrl;
-                    
+
                     // Update create post section
                     if (createPostNameEl) createPostNameEl.textContent = name;
                     if (createPostAvatarEl) createPostAvatarEl.src = smallAvatarUrl;
@@ -267,32 +278,32 @@ class CourseInterface {
 
         // COMPLETELY NEW DROPDOWN LOGIC - Using inline styles
         const dropdownToggles = document.querySelectorAll('.nav-item-dropdown .nav-item');
-        
+
         dropdownToggles.forEach(toggle => {
             toggle.addEventListener('click', (e) => {
                 e.preventDefault();
                 e.stopPropagation();
-                
+
                 const dropdown = toggle.closest('.nav-item-dropdown');
                 const menu = dropdown.querySelector('.dropdown-menu');
-                
+
                 // Toggle menu visibility
                 const isVisible = menu.style.display === 'flex';
-                
+
                 // Close all other menus
                 document.querySelectorAll('.dropdown-menu').forEach(otherMenu => {
                     otherMenu.style.display = 'none';
                 });
-                
+
                 // Toggle current menu
                 menu.style.display = isVisible ? 'none' : 'flex';
                 toggle.setAttribute('aria-expanded', String(!isVisible));
             });
         });
-        
+
         // Auto-open Topic dropdown on specific pages
         const currentPage = window.location.pathname.toLowerCase();
-        if (currentPage.includes('cavite-mutiny') || currentPage.includes('cry-of-rebellion') || 
+        if (currentPage.includes('cavite-mutiny') || currentPage.includes('cry-of-rebellion') ||
             currentPage.includes('first-mass') || currentPage.includes('retraction-of-rizal')) {
             dropdownToggles.forEach(toggle => {
                 if (toggle.textContent.trim() === 'Topic') {
@@ -303,7 +314,7 @@ class CourseInterface {
                 }
             });
         }
-        
+
         // Auto-open Learning Hub dropdown on activity pages
         if (currentPage.includes('interactive-tasks') || currentPage.includes('games') || currentPage.includes('quizzes') || currentPage.includes('worksheets') || currentPage.includes('handouts')) {
             dropdownToggles.forEach(toggle => {
@@ -315,7 +326,7 @@ class CourseInterface {
                 }
             });
         }
-        
+
         // Close all menus when clicking outside
         document.addEventListener('click', (e) => {
             if (!e.target.closest('.nav-item-dropdown')) {
@@ -324,7 +335,7 @@ class CourseInterface {
                 });
             }
         });
-        
+
         // Close dropdowns when clicking elsewhere
         document.addEventListener('click', (e) => {
             if (!e.target.closest('.nav-item-dropdown')) {
@@ -590,7 +601,7 @@ class CourseInterface {
 
         if (forumSubmitBtn && forumInputField) {
             forumSubmitBtn.addEventListener('click', () => this.handleForumSubmit());
-            
+
             forumInputField.addEventListener('keypress', (e) => {
                 if (e.key === 'Enter') {
                     this.handleForumSubmit();
@@ -617,7 +628,7 @@ class CourseInterface {
 
         const content = forumInputField.value.trim();
         const currentPage = window.location.pathname.split('/').pop() || 'course.html';
-        
+
         // Determine topic ID based on current page
         let topicId = null;
         if (currentPage === 'cavite-mutiny.html') topicId = 1;
@@ -655,7 +666,7 @@ class CourseInterface {
         if (!forumContainer) return;
 
         const currentPage = window.location.pathname.split('/').pop() || 'course.html';
-        
+
         // Determine topic ID
         let topicId = null;
         if (currentPage === 'cavite-mutiny.html') topicId = 1;
@@ -687,7 +698,7 @@ class CourseInterface {
                 const postElement = await this.createForumPostElement(post);
                 forumContainer.appendChild(postElement);
             }
-            
+
             console.warn('✅✅✅ Created', posts.length, 'post elements ✅✅✅');
         } catch (error) {
             console.error('Failed to load forum posts:', error);
@@ -697,21 +708,21 @@ class CourseInterface {
     async createForumPostElement(post) {
         const postDiv = document.createElement('div');
         postDiv.className = 'forum-post';
-        
+
         const timeAgo = this.getTimeAgo(new Date(post.created_at));
-        
+
         // Check if this post is from current user and use localStorage avatar if available
         let avatarSrc = `https://i.pravatar.cc/36?u=${post.author_id}`;
         const currentUserEmail = this.currentUser?.email;
         let displayName = post.author_name; // Default to stored name
-        
+
         // Determine if this post is from the current user
         let isCurrentUserPost = false;
-        
+
         if (currentUserEmail && post.author_id === currentUserEmail) {
             isCurrentUserPost = true;
         }
-        
+
         // Fetch the latest profile data (prefer id, fallback to email)
         try {
             const profileData = await this.fetchUserProfileByIdOrEmail(post.author_id || post.author_email);
@@ -724,7 +735,7 @@ class CourseInterface {
         } catch (err) {
             // ignore
         }
-        
+
         postDiv.innerHTML = `
             <div class="forum-post-header">
                 <img src="${avatarSrc}" alt="${displayName}" class="avatar" />
@@ -735,7 +746,7 @@ class CourseInterface {
             </div>
             <div class="forum-post-content">${this.escapeHtml(post.content)}</div>
         `;
-        
+
         return postDiv;
     }
 
@@ -750,7 +761,7 @@ class CourseInterface {
         if (minutes < 60) return `${minutes}m ago`;
         if (hours < 24) return `${hours}h ago`;
         if (days < 7) return `${days}d ago`;
-        
+
         return date.toLocaleDateString();
     }
 
@@ -776,7 +787,7 @@ class CourseInterface {
 
     handleImageSelect(e) {
         const files = Array.from(e.target.files);
-        
+
         files.forEach(file => {
             if (!file.type.startsWith('image/')) {
                 this.showNotification('Only image files are allowed', 'error');
@@ -962,15 +973,15 @@ class CourseInterface {
             document.getElementById('pollOption2').value = '';
             document.getElementById('pollOption3').value = '';
             document.getElementById('pollOption4').value = '';
-            
+
             // Remove any extra options added previously
             const container = document.getElementById('pollOptionsContainer');
             const extraOptions = container.querySelectorAll('.dynamic-poll-option');
             extraOptions.forEach(opt => opt.remove());
-            
+
             // Reset counter
             this.pollOptionCount = 4;
-            
+
             // Focus on first input
             document.getElementById('pollOption1').focus();
         }
@@ -1006,7 +1017,7 @@ class CourseInterface {
         });
 
         container.appendChild(formGroup);
-        
+
         // Focus on the new input
         document.getElementById(`pollOption${optionNum}`).focus();
     }
@@ -1028,7 +1039,7 @@ class CourseInterface {
         }
 
         const options = [option1, option2];
-        
+
         // Collect all optional options (both static and dynamic)
         const container = document.getElementById('pollOptionsContainer');
         const optionInputs = container.querySelectorAll('input[type="text"]');
@@ -1134,7 +1145,30 @@ class CourseInterface {
         const videoId = this.extractYouTubeId(value);
         if (!videoId) return '';
 
-        return `<div class="post-video"><iframe src="https://www.youtube-nocookie.com/embed/${videoId}" title="YouTube video player" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>`;
+        return `
+            <div class="post-video youtube-lite" data-youtube-id="${videoId}">
+                <button class="youtube-lite-button" type="button" aria-label="Play attached YouTube video">
+                    <img src="https://i.ytimg.com/vi/${videoId}/hqdefault.jpg" alt="" loading="lazy" decoding="async">
+                    <span class="youtube-lite-play" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"></path></svg>
+                    </span>
+                    <span class="youtube-lite-label">Play video</span>
+                </button>
+            </div>`;
+    }
+
+    activateYouTubeEmbed(button) {
+        const container = button?.closest('.post-video');
+        const videoId = container?.dataset.youtubeId;
+        if (!container || !this.extractYouTubeId(videoId)) return;
+
+        container.innerHTML = `
+            <iframe
+                src="https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1"
+                title="YouTube video player"
+                referrerpolicy="strict-origin-when-cross-origin"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowfullscreen></iframe>`;
     }
 
     async handleLogout() {
@@ -1142,7 +1176,7 @@ class CourseInterface {
         try {
             const { error } = await window.supabaseClient.auth.signOut();
             if (error) throw error;
-            
+
             setTimeout(() => {
                 window.location.href = 'index.html';
             }, 1500);
@@ -1176,16 +1210,16 @@ class CourseInterface {
             // Disable button and show loading
             const sendBtn = document.querySelector('.send-btn');
             if (sendBtn) sendBtn.disabled = true;
-            
+
             this.showNotification('Posting...', 'info');
 
             // Get author name
-            const authorName = this.currentUser.user_metadata?.full_name || 
+            const authorName = this.currentUser.user_metadata?.full_name ||
                               this.currentUser.email.split('@')[0];
 
             // Get author avatar URL from database or localStorage
             let authorAvatarUrl = localStorage.getItem('profileAvatarUrl') || localStorage.getItem('profileAvatar');
-            
+
             // Try to fetch from user_profiles table in Supabase (with error handling)
                 try {
                     const prof = await this.fetchUserProfileByIdOrEmail(this.currentUser.id || this.currentUser.email);
@@ -1193,10 +1227,16 @@ class CourseInterface {
                 } catch (err) {
                     // ignore
                 }
-            
+
             if (!authorAvatarUrl) {
                 authorAvatarUrl = `https://i.pravatar.cc/40?u=${this.currentUser.id}`;
             }
+
+            // Do not duplicate large data-URI avatars into every post row. The feed
+            // resolves current avatars from user_profiles in one batched request.
+            const storedAuthorAvatarUrl = /^(https?:\/\/|\/)/i.test(authorAvatarUrl)
+                ? authorAvatarUrl
+                : null;
 
             // Upload images and get URLs
             let imageUrls = [];
@@ -1214,7 +1254,7 @@ class CourseInterface {
                         author_id: this.currentUser.id,
                         author_name: authorName,
                         author_email: this.currentUser.email,
-                        author_avatar_url: authorAvatarUrl,
+                        author_avatar_url: storedAuthorAvatarUrl,
                         likes_count: 0,
                         comments_count: 0,
                         shares_count: 0,
@@ -1223,7 +1263,8 @@ class CourseInterface {
                         poll_data: this.selectedPoll ? JSON.stringify(this.selectedPoll) : null
                     }
                 ])
-                .select();
+                .select('id')
+                .single();
 
             if (error) {
                 console.error('Supabase error:', error);
@@ -1238,17 +1279,17 @@ class CourseInterface {
             this.renderImagePreviews();
             this.renderVideoPreview();
             this.renderPollPreview();
-            
+
             // Re-enable button
             if (sendBtn) sendBtn.disabled = false;
-            
+
             // Reload posts to show the new one
             this.loadPostsFromDatabase();
-            
+
         } catch (error) {
             console.error('Post submission error:', error);
             this.showNotification('Error: ' + (error.message || 'Failed to post'), 'error');
-            
+
             // Re-enable button on error
             const sendBtn = document.querySelector('.send-btn');
             if (sendBtn) sendBtn.disabled = false;
@@ -1257,11 +1298,11 @@ class CourseInterface {
 
     async uploadImagesToStorage() {
         const imageUrls = [];
-        
+
         for (const imageObj of this.selectedImages) {
             try {
                 const fileName = `posts/${Date.now()}-${Math.random().toString(36).substring(7)}-${imageObj.file.name}`;
-                
+
                 // Upload with explicit auth
                 const { data, error } = await window.supabaseClient.storage
                     .from('post-images')
@@ -1294,7 +1335,10 @@ class CourseInterface {
     }
 
     async loadPostsFromDatabase(loadMore = false) {
-        if (this.isLoadingPosts) return;
+        if (this.isLoadingPosts) {
+            if (!loadMore) this.pendingPostsRefresh = true;
+            return;
+        }
         this.isLoadingPosts = true;
 
         try {
@@ -1307,7 +1351,7 @@ class CourseInterface {
             // Fetch posts from Supabase with pagination
             const { data: posts, error } = await window.supabaseClient
                 .from('posts')
-                .select('*')
+                .select(this.postSelectColumns)
                 .order('created_at', { ascending: false })
                 .range(this.postsOffset, this.postsOffset + this.postsLimit - 1);
 
@@ -1319,7 +1363,15 @@ class CourseInterface {
 
             if (!posts || posts.length === 0) {
                 this.hasMorePosts = false;
-                this.isLoadingPosts = false;
+                if (!loadMore) {
+                    const existingContainer = document.getElementById('posts-container');
+                    if (existingContainer) {
+                        existingContainer.querySelectorAll('.post-card[data-post-id], .load-more-btn')
+                            .forEach(element => element.remove());
+
+                        existingContainer.removeAttribute('aria-busy');
+                    }
+                }
                 return;
             }
 
@@ -1330,12 +1382,41 @@ class CourseInterface {
 
             // Get unique author ids to fetch profile data in bulk (posts.author_id is authoritative)
             const authorIds = [...new Set(posts.map(post => post.author_id).filter(id => id))];
+            const postIds = posts.map(post => post.id).filter(id => id !== null && id !== undefined);
+            const pollPostIds = posts
+                .filter(post => post.poll_data)
+                .map(post => post.id)
+                .filter(id => id !== null && id !== undefined);
 
-            // Fetch profile data for all authors in a single query (by profile id)
-            const { data: profiles, error: profileError } = await window.supabaseClient
-                .from('user_profiles')
-                .select('id, user_email, full_name, avatar_url')
-                .in('id', authorIds);
+            // Profiles, page-scoped reaction state, and poll votes are independent.
+            // Fetch them concurrently and keep every request bounded to this page.
+            const profileRequest = authorIds.length
+                ? window.supabaseClient
+                    .from('user_profiles')
+                    .select('id, user_email, full_name, avatar_url')
+                    .in('id', authorIds)
+                : Promise.resolve({ data: [], error: null });
+
+            const likesRequest = postIds.length
+                ? window.supabaseClient
+                    .from('post_likes')
+                    .select('post_id')
+                    .eq('user_id', this.currentUser.id)
+                    .in('post_id', postIds)
+                : Promise.resolve({ data: [], error: null });
+
+            const pollVotesRequest = pollPostIds.length
+                ? window.supabaseClient
+                    .from('polls_votes')
+                    .select('post_id, option_index')
+                    .in('post_id', pollPostIds)
+                : Promise.resolve({ data: [], error: null });
+
+            const [
+                { data: profiles, error: profileError },
+                { data: userLikes, error: likesError },
+                { data: pollVotes, error: pollVotesError }
+            ] = await Promise.all([profileRequest, likesRequest, pollVotesRequest]);
 
             // Create a map for quick lookup by id and fallback by email
             const profileMap = new Map();
@@ -1345,14 +1426,19 @@ class CourseInterface {
                     if (profile.user_email) profileMap.set(profile.user_email, profile);
                 });
             }
+            this.feedProfileMap = profileMap;
 
-            // Fetch current user's likes
-            const { data: userLikes, error: likesError } = await window.supabaseClient
-                .from('post_likes')
-                .select('post_id')
-                .eq('user_id', this.currentUser.id);
-
+            if (likesError) console.warn('Could not load page reaction state:', likesError);
             const likedPostIds = new Set(userLikes?.map(like => like.post_id) || []);
+
+            if (pollVotesError) console.warn('Could not load poll votes:', pollVotesError);
+            const pollVotesByPost = new Map();
+            (pollVotes || []).forEach(vote => {
+                const postKey = String(vote.post_id);
+                if (!pollVotesByPost.has(postKey)) pollVotesByPost.set(postKey, new Map());
+                const counts = pollVotesByPost.get(postKey);
+                counts.set(vote.option_index, (counts.get(vote.option_index) || 0) + 1);
+            });
 
             // Get the discussion section
             const discussionSection = document.querySelector('.discussion-section');
@@ -1380,11 +1466,20 @@ class CourseInterface {
                 existingDbPosts.forEach(post => post.remove());
             }
 
-            // Render each post using the profile data
+            // Build the page off-DOM so rendering causes one insertion rather than
+            // a layout pass for every post.
+            const fragment = document.createDocumentFragment();
             for (const post of posts) {
-                const postElement = this.createPostElement(post, likedPostIds.has(post.id), profileMap);
-                postsContainer.appendChild(postElement);
+                const voteCounts = pollVotesByPost.get(String(post.id)) || null;
+                const postElement = this.createPostElement(
+                    post,
+                    likedPostIds.has(post.id),
+                    profileMap,
+                    voteCounts
+                );
+                fragment.appendChild(postElement);
             }
+            postsContainer.appendChild(fragment);
 
             // Update offset for next load
             this.postsOffset += posts.length;
@@ -1399,6 +1494,10 @@ class CourseInterface {
             console.error('Failed to load posts:', error);
         } finally {
             this.isLoadingPosts = false;
+            if (this.pendingPostsRefresh) {
+                this.pendingPostsRefresh = false;
+                queueMicrotask(() => this.loadPostsFromDatabase(false));
+            }
         }
     }
 
@@ -1423,7 +1522,7 @@ class CourseInterface {
             loadMoreBtn.addEventListener('click', async () => {
                 const spinner = loadMoreBtn.querySelector('.load-more-spinner');
                 const text = loadMoreBtn.querySelector('.load-more-text');
-                
+
                 spinner.style.display = 'block';
                 text.textContent = 'Loading...';
                 loadMoreBtn.disabled = true;
@@ -1439,17 +1538,21 @@ class CourseInterface {
         }
     }
 
-    renderPollInPost(pollDataJson, postId) {
+    renderPollInPost(pollDataJson, postId, voteCountMap = null) {
         try {
             const pollData = typeof pollDataJson === 'string' ? JSON.parse(pollDataJson) : pollDataJson;
-            const totalVotes = pollData.votes.reduce((sum, v) => sum + v, 0);
+            const storedVotes = Array.isArray(pollData.votes) ? pollData.votes : [];
+            const displayedVotes = pollData.options.map((_, index) =>
+                voteCountMap ? (voteCountMap.get(index) || 0) : (storedVotes[index] || 0)
+            );
+            const totalVotes = displayedVotes.reduce((sum, votes) => sum + votes, 0);
 
             return `
                 <div class="post-poll" data-post-id="${postId}">
                     <div class="poll-title">📊 Poll</div>
                     <div class="poll-options">
                         ${pollData.options.map((opt, idx) => {
-                            const votes = pollData.votes[idx] || 0;
+                            const votes = displayedVotes[idx] || 0;
                             const percentage = totalVotes > 0 ? Math.round((votes / totalVotes) * 100) : 0;
                             return `
                                 <button class="poll-option" data-option-index="${idx}" data-post-id="${postId}">
@@ -1477,7 +1580,7 @@ class CourseInterface {
     async loadPollVotes(postCard, pollDataJson, postId) {
         try {
             const pollData = typeof pollDataJson === 'string' ? JSON.parse(pollDataJson) : pollDataJson;
-            
+
             // Fetch actual vote counts from database
             const { data: votes, error } = await window.supabaseClient
                 .from('polls_votes')
@@ -1529,7 +1632,7 @@ class CourseInterface {
         }
     }
 
-    createPostElement(postData, isLiked = false, profileMap = new Map()) {
+    createPostElement(postData, isLiked = false, profileMap = new Map(), pollVoteCounts = null) {
         const postCard = document.createElement('div');
         postCard.className = 'post-card';
         postCard.setAttribute('data-post-id', postData.id);
@@ -1540,10 +1643,10 @@ class CourseInterface {
         if (isSharedPost) {
             // Build an object representing the original post (from original_* fields inserted with the share)
             const originalData = {
-                id: postData.original_post_id || null,
-                author_id: postData.original_author_id,
-                author_name: postData.original_author_name,
-                author_email: postData.original_author_email,
+                id: postData.original_post_id || postData.id,
+                author_id: postData.original_author_id || postData.author_id,
+                author_name: postData.original_author_name || postData.author_name,
+                author_email: postData.original_author_email || postData.author_email,
                 author_avatar_url: postData.original_author_avatar_url,
                 content: postData.original_content || postData.content,
                 image_url: postData.image_url,
@@ -1552,7 +1655,12 @@ class CourseInterface {
                 created_at: postData.created_at
             };
 
-            const originalPostHtml = this.createOriginalPostContent(originalData, isLiked, profileMap);
+            const originalPostHtml = this.createOriginalPostContent(
+                originalData,
+                isLiked,
+                profileMap,
+                pollVoteCounts
+            );
 
             // Use the sharing post's author as the sharer name (author_name is set to sharer when inserted)
             const sharerName = postData.author_name || postData.shared_by_name || 'Someone';
@@ -1570,154 +1678,6 @@ class CourseInterface {
                 </div>
             `;
 
-            // If we have a profile for the original author in the pre-fetched map, apply it now.
-            // Otherwise, attempt a quick fetch for the original author's profile and update the nested display.
-            (async () => {
-                try {
-                    const authorId = originalData.author_id;
-                    const email = originalData.author_email;
-                    if (!authorId && !email) return;
-
-                    // Prefer lookup by author_id (profile id) in profileMap, fallback to email
-                    const mapProfile = (authorId && profileMap.get(authorId)) || (email && profileMap.get(email));
-                    if (mapProfile) {
-                        originalData.author_name = (originalData.author_name && String(originalData.author_name).trim()) ? originalData.author_name : (mapProfile.full_name || originalData.author_name);
-                        originalData.author_avatar_url = originalData.author_avatar_url || mapProfile.avatar_url || originalData.author_avatar_url;
-                        const container = postCard.querySelector('.shared-post-content');
-                        if (container) container.innerHTML = this.createOriginalPostContent(originalData, isLiked, profileMap);
-                        return;
-                    }
-
-                    // Quick DB lookup for the original author's profile (prefer id then email)
-                    try {
-                        const prof = await this.fetchUserProfileByIdOrEmail(authorId || email);
-                        if (prof) {
-                            originalData.author_name = (originalData.author_name && String(originalData.author_name).trim()) ? originalData.author_name : (prof.full_name || originalData.author_name);
-                            originalData.author_avatar_url = originalData.author_avatar_url || prof.avatar_url || originalData.author_avatar_url;
-                            const container = postCard.querySelector('.shared-post-content');
-                            if (container) container.innerHTML = this.createOriginalPostContent(originalData, isLiked, profileMap);
-                        }
-                    } catch (e) {
-                        // ignore
-                    }
-                } catch (e) {
-                    // ignore
-                }
-            })();
-
-            // If the nested original post is missing author fields (Unknown User) or has null id,
-            // try hydrating it from the authoritative `posts` row by `original_post_id`.
-            // If `original_post_id` is not present (schema stripped it), fall back to finding
-            // the original post by exact `original_content` so we can enrich the nested display.
-            (async () => {
-                try {
-                    let orig = null;
-
-                    if (originalData.id) {
-                        const { data: origData, error: origErr } = await window.supabaseClient
-                            .from('posts')
-                            .select('*')
-                            .eq('id', originalData.id)
-                            .maybeSingle();
-                        if (origData && !origErr) orig = origData;
-                    }
-
-                    // Fallback: search for a post with the same content if we don't have an id
-                    if (!orig && originalData.content) {
-                        try {
-                            const { data: found, error: fErr } = await window.supabaseClient
-                                .from('posts')
-                                .select('*')
-                                .eq('content', originalData.content)
-                                .order('created_at', { ascending: false })
-                                .limit(1);
-
-                            if (!fErr && Array.isArray(found) && found.length > 0) {
-                                orig = found[0];
-                            }
-                        } catch (searchErr) {
-                            // ignore search failure
-                        }
-                    }
-
-                    if (!orig) return;
-
-                    const enriched = {
-                        id: orig.id,
-                        author_id: orig.author_id,
-                        author_name: orig.author_name || (orig.author_email ? orig.author_email.split('@')[0] : 'Unknown User'),
-                        author_email: orig.author_email,
-                        author_avatar_url: orig.author_avatar_url || (orig.author_id ? `https://i.pravatar.cc/40?u=${orig.author_id}` : ''),
-                        content: orig.content,
-                        image_url: orig.image_url,
-                        video_url: orig.video_url,
-                        poll_data: orig.poll_data,
-                        created_at: orig.created_at,
-                        comments_count: orig.comments_count,
-                        likes_count: orig.likes_count,
-                        shares_count: orig.shares_count
-                    };
-
-                    // Try to enrich author name/avatar from `user_profiles` if author_id is present (preferred),
-                    // otherwise fallback to author_email.
-                    try {
-                        let prof = null;
-                        if (enriched.author_id) {
-                            const { data, error } = await window.supabaseClient
-                                .from('user_profiles')
-                                .select('full_name, avatar_url')
-                                .eq('id', enriched.author_id)
-                                .maybeSingle();
-                            if (!error && data) prof = data;
-                        }
-
-                        if (!prof && enriched.author_email) {
-                            try {
-                                const p = await this.fetchUserProfileByIdOrEmail(enriched.author_id || enriched.author_email);
-                                if (p) prof = p;
-                            } catch (e) {
-                                // ignore
-                            }
-                        }
-
-                        if (prof) {
-                            enriched.author_name = (enriched.author_name && String(enriched.author_name).trim()) ? enriched.author_name : (prof.full_name || enriched.author_name);
-                            enriched.author_avatar_url = enriched.author_avatar_url || prof.avatar_url || enriched.author_avatar_url;
-                        }
-                    } catch (e) {
-                        // ignore profile lookup failure
-                    }
-
-                    const container = postCard.querySelector('.shared-post-content');
-                    if (container) {
-                        const newHtml = this.createOriginalPostContent(enriched, isLiked, profileMap);
-                        container.innerHTML = newHtml;
-
-                        // Update action buttons inside the nested original post
-                        const nestedComment = container.querySelector('.comment-btn');
-                        const nestedShare = container.querySelector('.share-btn');
-                        const nestedLike = container.querySelector('.like-btn');
-
-                        if (nestedComment) {
-                            nestedComment.setAttribute('data-post-id', String(enriched.id));
-                            nestedComment.addEventListener('click', (e) => this.handleCommentClick(e, enriched));
-                        }
-                        if (nestedShare) {
-                            nestedShare.setAttribute('data-post-id', String(enriched.id));
-                            // Sharing disabled for nested original post
-                            try { nestedShare.disabled = true; } catch (e) {}
-                            nestedShare.classList.add('disabled');
-                            nestedShare.setAttribute('aria-disabled', 'true');
-                        }
-                        if (nestedLike) {
-                            nestedLike.setAttribute('data-post-id', String(enriched.id));
-                            nestedLike.addEventListener('click', (e) => this.handleLikeClick(e, enriched));
-                        }
-                    }
-                } catch (e) {
-                    console.warn('Failed to hydrate original post for shared row:', e);
-                }
-            })();
         } else {
             // Get profile data from the map (prefer lookup by author_id)
             const profileData = profileMap.get(postData.author_id) || profileMap.get(postData.author_email);
@@ -1728,32 +1688,10 @@ class CourseInterface {
             const authorHandle = authorEmail.split('@')[0];
             const postTime = this.formatTimeAgo(postData.created_at);
             const isAuthor = postData.author_id === this.currentUser.id;
-            
-            // Try to fetch the current avatar from user_profiles for dynamic updates
-            (async () => {
-                try {
-                    // Prefer lookup by author_id (profile id), fallback to author_email
-                    const lookupKey = postData.author_id || postData.author_email;
-                    let profileDataArray = null;
-                    let error = null;
-
-                    try {
-                        const prof = await this.fetchUserProfileByIdOrEmail(postData.author_id || postData.author_email);
-                        if (prof && prof.avatar_url) {
-                            const avatarImg = postCard.querySelector('.avatar');
-                            if (avatarImg) avatarImg.src = prof.avatar_url;
-                        }
-                    } catch (err) {
-                        // silently ignore
-                    }
-                } catch (err) {
-                    // Silently fail - use the stored avatar
-                }
-            })();
 
             postCard.innerHTML = `
                 <div class="post-header">
-                    <img src="${authorAvatar}" alt="Author" class="avatar" />
+                    <img src="${authorAvatar}" alt="Author" class="avatar" loading="lazy" decoding="async" />
                     <div class="post-meta">
                         <strong>${authorName}</strong>
                         <span class="post-time">${postTime}</span>
@@ -1765,9 +1703,9 @@ class CourseInterface {
 
                 <div class="post-content"><p>${this.escapeHtml(postData.content)}</p></div>
 
-                ${postData.image_url ? `<div class="post-image"><img src="${postData.image_url}" alt="Post image" /></div>` : ''}
+                ${postData.image_url ? `<div class="post-image"><img src="${postData.image_url}" alt="Post image" loading="lazy" decoding="async" /></div>` : ''}
                 ${this.renderYouTubeEmbed(postData.video_url)}
-                ${postData.poll_data ? this.renderPollInPost(postData.poll_data, postData.id) : ''}
+                ${postData.poll_data ? this.renderPollInPost(postData.poll_data, postData.id, pollVoteCounts) : ''}
 
                 <div class="post-actions">
                     <button class="action-btn comment-btn" data-post-id="${postData.id}">
@@ -1847,15 +1785,15 @@ class CourseInterface {
             option.addEventListener('click', (e) => this.handlePollVote(e, postData.id));
         });
 
-        // Load poll votes if poll exists
-        if (postData.poll_data) {
-            this.loadPollVotes(postCard, postData.poll_data, postData.id);
+        const youtubePreview = postCard.querySelector('.youtube-lite-button');
+        if (youtubePreview) {
+            youtubePreview.addEventListener('click', () => this.activateYouTubeEmbed(youtubePreview));
         }
 
         return postCard;
     }
 
-    createOriginalPostContent(postData, isLiked = false, profileMap = new Map()) {
+    createOriginalPostContent(postData, isLiked = false, profileMap = new Map(), pollVoteCounts = null) {
         // Get profile data from the map (prefer lookup by author_id)
         const profileData = profileMap.get(postData.author_id) || profileMap.get(postData.author_email);
         // Use same logic as populateUserProfile for author name
@@ -1890,9 +1828,9 @@ class CourseInterface {
 
             <div class="post-content"><p>${this.escapeHtml(postData.content)}</p></div>
 
-            ${postData.image_url ? `<div class="post-image"><img src="${postData.image_url}" alt="Post image" /></div>` : ''}
+                ${postData.image_url ? `<div class="post-image"><img src="${postData.image_url}" alt="Post image" loading="lazy" decoding="async" /></div>` : ''}
             ${this.renderYouTubeEmbed(postData.video_url)}
-            ${postData.poll_data ? this.renderPollInPost(postData.poll_data, postData.id) : ''}
+                ${postData.poll_data ? this.renderPollInPost(postData.poll_data, postData.id, pollVoteCounts) : ''}
 
             <div class="post-actions">
                 <button class="action-btn comment-btn" data-post-id="${postData.id}">
@@ -1942,7 +1880,7 @@ class CourseInterface {
 
         const optionBtn = e.currentTarget;
         const optionIndex = parseInt(optionBtn.getAttribute('data-option-index'));
-        
+
         try {
             // Insert or update vote
             const { error } = await window.supabaseClient
@@ -1958,10 +1896,10 @@ class CourseInterface {
             }
 
             this.showNotification('Vote recorded! ✓', 'success');
-            
+
             // Reload posts to update the poll
             this.loadPostsFromDatabase();
-            
+
         } catch (error) {
             console.error('Vote error:', error);
             this.showNotification('Failed to record vote', 'error');
@@ -1981,7 +1919,7 @@ class CourseInterface {
             }
 
             this.showNotification('Post deleted ✓', 'success');
-            
+
             // Reload posts to update the feed
             await this.loadPostsFromDatabase();
         } catch (error) {
@@ -1994,11 +1932,11 @@ class CourseInterface {
         const key = `${actionType}_${postId}`;
         const now = Date.now();
         const lastAction = this.lastActions[key];
-        
+
         if (lastAction && (now - lastAction) < this.actionCooldowns[actionType]) {
             return true;
         }
-        
+
         this.lastActions[key] = now;
         return false;
     }
@@ -2046,13 +1984,13 @@ class CourseInterface {
 
     handleLikeClick(e, postData) {
         e.preventDefault();
-        
+
         // Spam check
         if (this.isSpamAction('like', postData.id)) {
             this.showNotification('Please wait before reacting again', 'error');
             return;
         }
-        
+
         const btn = e.currentTarget;
         const svg = btn.querySelector('svg');
         const span = btn.querySelector('span');
@@ -2093,13 +2031,13 @@ class CourseInterface {
             if (isUndone) return;
             isUndone = true;
             clearTimeout(undoTimeout);
-            
+
             // Revert UI to original state
             btn.classList.toggle('liked', originalState.hasLiked);
             svg.style.fill = originalState.fillColor;
             svg.style.stroke = originalState.strokeColor;
             span.textContent = originalState.likeCount;
-            
+
             this.showNotification('Reaction undone', 'info');
             btn.removeEventListener('contextmenu', handleUndo);
         };
@@ -2270,20 +2208,27 @@ class CourseInterface {
             // Set user avatar from database
             const userAvatar = document.getElementById('commentUserAvatar');
             if (userAvatar) {
-                // Fetch the latest profile data from database
-                (async () => {
-                    try {
-                        const prof = await this.fetchUserProfileByIdOrEmail(this.currentUser.id || this.currentUser.email);
-                        if (prof && prof.avatar_url) {
-                            userAvatar.src = prof.avatar_url;
-                        } else {
+                const cachedProfile = this.feedProfileMap.get(this.currentUser.id) ||
+                    this.feedProfileMap.get(this.currentUser.email);
+                if (cachedProfile?.avatar_url) {
+                    userAvatar.src = cachedProfile.avatar_url;
+                } else {
+                    // The current user may not have authored a post in this page.
+                    // Fetch only in that case.
+                    (async () => {
+                        try {
+                            const prof = await this.fetchUserProfileByIdOrEmail(this.currentUser.id || this.currentUser.email);
+                            if (prof && prof.avatar_url) {
+                                userAvatar.src = prof.avatar_url;
+                            } else {
+                                userAvatar.src = this.currentUser?.user_metadata?.avatar_url || `https://i.pravatar.cc/32?u=${this.currentUser?.id || 'default'}`;
+                            }
+                        } catch (err) {
+                            console.warn('Failed to load user avatar from database:', err);
                             userAvatar.src = this.currentUser?.user_metadata?.avatar_url || `https://i.pravatar.cc/32?u=${this.currentUser?.id || 'default'}`;
                         }
-                    } catch (err) {
-                        console.warn('Failed to load user avatar from database:', err);
-                        userAvatar.src = this.currentUser?.user_metadata?.avatar_url || `https://i.pravatar.cc/32?u=${this.currentUser?.id || 'default'}`;
-                    }
-                })();
+                    })();
+                }
             }
 
             // Load and display comments
@@ -2324,7 +2269,7 @@ class CourseInterface {
         try {
             const commentsList = document.getElementById('commentsList');
             const commentCount = document.getElementById('commentCount');
-            
+
             // Show loading state
             commentsList.innerHTML = `
                 <div class="comments-loading">
@@ -2335,7 +2280,7 @@ class CourseInterface {
 
             const { data: comments, error } = await window.supabaseClient
                 .from('comments')
-                .select('*')
+                .select('id, post_id, content, author_id, author_name, author_email, created_at')
                 .eq('post_id', postId)
                 .order('created_at', { ascending: true });
 
@@ -2358,10 +2303,30 @@ class CourseInterface {
                 return;
             }
 
+            const authorIds = [...new Set(comments.map(comment => comment.author_id).filter(Boolean))];
+            const profileMap = new Map(this.feedProfileMap);
+            const missingAuthorIds = authorIds.filter(authorId => !profileMap.has(authorId));
+            if (missingAuthorIds.length) {
+                const { data: profiles, error: profileError } = await window.supabaseClient
+                    .from('user_profiles')
+                    .select('id, user_email, full_name, avatar_url')
+                    .in('id', missingAuthorIds);
+
+                if (profileError) {
+                    console.warn('Could not load comment author profiles:', profileError);
+                } else {
+                    (profiles || []).forEach(profile => {
+                        if (profile.id) profileMap.set(profile.id, profile);
+                        if (profile.user_email) profileMap.set(profile.user_email, profile);
+                    });
+                }
+            }
+
+            const fragment = document.createDocumentFragment();
             comments.forEach(comment => {
-                const commentEl = this.createCommentElement(comment);
-                commentsList.appendChild(commentEl);
+                fragment.appendChild(this.createCommentElement(comment, profileMap));
             });
+            commentsList.appendChild(fragment);
         } catch (error) {
             console.error('Failed to load comments:', error);
             const commentsList = document.getElementById('commentsList');
@@ -2369,38 +2334,20 @@ class CourseInterface {
         }
     }
 
-    createCommentElement(comment) {
+    createCommentElement(comment, profileMap = new Map()) {
         const commentDiv = document.createElement('div');
         commentDiv.className = 'comment-item';
 
         const authorHandle = comment.author_email?.split('@')[0] || 'Unknown';
-        let authorAvatar = `https://i.pravatar.cc/32?u=${comment.author_id}`;
-        let commentAuthorName = comment.author_name || 'Unknown User';
+        const profile = profileMap.get(comment.author_id) || profileMap.get(comment.author_email);
+        const authorAvatar = profile?.avatar_url || `https://i.pravatar.cc/32?u=${comment.author_id}`;
+        const commentAuthorName = (comment.author_name && String(comment.author_name).trim())
+            ? comment.author_name
+            : (profile?.full_name || 'Unknown User');
         const timeAgo = this.formatTimeAgo(comment.created_at);
-        
-        // Fetch the latest profile data from database for all users
-        const isCurrentUserComment = comment.author_id === this.currentUser.id;
-        (async () => {
-            try {
-                const prof = await this.fetchUserProfileByIdOrEmail(comment.author_id || comment.author_email);
-                if (prof) {
-                    commentAuthorName = (comment.author_name && String(comment.author_name).trim()) ? comment.author_name : (prof.full_name || commentAuthorName);
-                    if (prof.avatar_url) {
-                        authorAvatar = prof.avatar_url;
-                    }
-                    const nameEl = commentDiv.querySelector('.comment-header strong');
-                    if (nameEl) nameEl.textContent = (comment.author_name && String(comment.author_name).trim()) ? comment.author_name : (prof.full_name || nameEl.textContent);
-                    if (prof.avatar_url) {
-                        const avatarImg = commentDiv.querySelector('.comment-avatar');
-                        if (avatarImg) avatarImg.src = prof.avatar_url;
-                    }
-                }
-            } catch (err) {
-                }
-            })();
-        
+
         commentDiv.innerHTML = `
-            <img src="${authorAvatar}" alt="Author" class="comment-avatar" loading="lazy" />
+            <img src="${authorAvatar}" alt="Author" class="comment-avatar" loading="lazy" decoding="async" />
             <div class="comment-content">
                 <div class="comment-header">
                     <strong>${commentAuthorName}</strong>
@@ -2441,7 +2388,7 @@ class CourseInterface {
                     post_id: postData.id,
                     content: content,
                     author_id: this.currentUser.id,
-                    author_name: this.currentUser.user_metadata?.full_name || 
+                    author_name: this.currentUser.user_metadata?.full_name ||
                                this.currentUser.email.split('@')[0],
                     author_email: this.currentUser.email
                 }])
@@ -2463,7 +2410,7 @@ class CourseInterface {
 
             // Reload comments
             await this.loadCommentsForPost(postData.id);
-            
+
             // Reload all posts to update comment count in feed
             await this.loadPostsFromDatabase();
         } catch (error) {
@@ -2476,7 +2423,7 @@ class CourseInterface {
 
     formatTimeAgo(timestamp) {
         if (!timestamp) return 'just now';
-        
+
         // Handle different timestamp formats
         let date;
         if (typeof timestamp === 'string') {
@@ -2486,16 +2433,16 @@ class CourseInterface {
         } else {
             date = new Date(timestamp);
         }
-        
+
         // Check if date is valid
         if (isNaN(date.getTime())) {
             console.warn('Invalid timestamp:', timestamp);
             return 'just now';
         }
-        
+
         // Convert to Philippine Time (UTC+8)
         const phTime = new Date(date.getTime() + (8 * 60 * 60 * 1000));
-        
+
         // Format as readable date/time: "Jan 11, 2:30 PM"
         const options = { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true };
         return phTime.toLocaleDateString('en-US', options);
@@ -2514,7 +2461,7 @@ class CourseInterface {
     handleAction(e) {
         const btn = e.currentTarget;
         const actionType = btn.querySelector('svg').nextSibling?.textContent || 'action';
-        
+
         if (actionType.includes('Comment')) {
             this.showNotification('Opening comments...', 'info');
         } else if (actionType.includes('Share')) {
@@ -2607,7 +2554,7 @@ class CourseInterface {
                 } else {
                     // Fallback to currentUser data
                     if (nameEl) {
-                        const currentName = this.currentUser.user_metadata?.full_name || 
+                        const currentName = this.currentUser.user_metadata?.full_name ||
                                            this.currentUser.email.split('@')[0];
                         nameEl.value = currentName;
                     }
@@ -2623,7 +2570,7 @@ class CourseInterface {
                 console.warn('Could not fetch profile from database:', dbError);
                 // Fallback to currentUser data
                 if (nameEl) {
-                    const currentName = this.currentUser.user_metadata?.full_name || 
+                    const currentName = this.currentUser.user_metadata?.full_name ||
                                        this.currentUser.email.split('@')[0];
                     nameEl.value = currentName;
                 }
@@ -2699,12 +2646,12 @@ class CourseInterface {
                     full_name: newName,
                     bio: newBio
                 };
-                
+
                 // Only include avatar_url if we have a new one uploaded
                 if (this.uploadedAvatarUrl) {
                     updateData.avatar_url = this.uploadedAvatarUrl;
                 }
-                
+
                 const { data, error } = await window.supabaseClient
                     .from('user_profiles')
                     .upsert(updateData);
@@ -2996,7 +2943,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const currentPage = window.location.pathname.toLowerCase();
     const educationalPages = ['cry-of-rebellion', 'first-mass', 'cavite-mutiny', 'retraction-of-rizal', 'games', 'interactive-tasks', 'videos', 'worksheets', 'graphic-organizers', 'reflections'];
     const isEducationalPage = educationalPages.some(page => currentPage.includes(page));
-    
+
     // Only initialize full CourseInterface on non-educational pages
     if (!isEducationalPage) {
         new CourseInterface();
@@ -3004,10 +2951,10 @@ document.addEventListener('DOMContentLoaded', () => {
         // On educational pages, still check authentication
         checkAuth();
     }
-    
+
     // Initialize icons on DOM ready
     initLucideIcons();
-    
+
     // ==================== HERO WELCOME BANNER (PHASE 5) ====================
     initializeHeroWelcomeBanner();
 });
@@ -3016,21 +2963,21 @@ document.addEventListener('DOMContentLoaded', () => {
 function initializeHeroWelcomeBanner() {
     const banner = document.getElementById('heroWelcomeBanner');
     const closeButton = document.getElementById('closeBanner');
-    
+
     if (!banner || !closeButton) return;
-    
+
     // Store the element that had focus before banner appeared
     let previousFocusElement = document.activeElement;
-    
+
     // Check if banner was previously dismissed
     const dismissedData = localStorage.getItem('heroWelcomeBannerDismissed');
-    
+
     if (dismissedData) {
         const dismissedInfo = JSON.parse(dismissedData);
         const dismissedTime = new Date(dismissedInfo.timestamp);
         const currentTime = new Date();
         const daysSinceDismissal = (currentTime - dismissedTime) / (1000 * 60 * 60 * 24);
-        
+
         // Show banner again after 7 days
         if (daysSinceDismissal < 7) {
             banner.style.display = 'none';
@@ -3038,12 +2985,12 @@ function initializeHeroWelcomeBanner() {
             return;
         }
     }
-    
+
     // Function to close banner
     function closeBanner(restoreFocus = true) {
         // Add dismissing class for animation
         banner.classList.add('dismissing');
-        
+
         // Announce to screen readers
         const announcement = document.createElement('div');
         announcement.setAttribute('role', 'status');
@@ -3051,20 +2998,20 @@ function initializeHeroWelcomeBanner() {
         announcement.className = 'sr-only';
         announcement.textContent = 'Welcome banner closed';
         document.body.appendChild(announcement);
-        
+
         // Wait for animation to complete before removing from DOM
         setTimeout(() => {
             banner.style.display = 'none';
             banner.setAttribute('aria-hidden', 'true');
-            
+
             // Remove announcement after a delay
             setTimeout(() => announcement.remove(), 1000);
-            
+
             // Restore focus to previous element
             if (restoreFocus && previousFocusElement && previousFocusElement.focus) {
                 previousFocusElement.focus();
             }
-            
+
             // Save dismissal to localStorage
             localStorage.setItem('heroWelcomeBannerDismissed', JSON.stringify({
                 timestamp: new Date().toISOString(),
@@ -3072,10 +3019,10 @@ function initializeHeroWelcomeBanner() {
             }));
         }, 400); // Match animation duration
     }
-    
+
     // Close button click handler
     closeButton.addEventListener('click', () => closeBanner(true));
-    
+
     // Keyboard navigation - Escape key to close
     banner.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
@@ -3083,7 +3030,7 @@ function initializeHeroWelcomeBanner() {
             closeBanner(true);
         }
     });
-    
+
     // Global escape key listener when banner is visible
     document.addEventListener('keydown', function escapeHandler(e) {
         if (e.key === 'Escape' && banner.style.display !== 'none') {
@@ -3092,18 +3039,18 @@ function initializeHeroWelcomeBanner() {
             document.removeEventListener('keydown', escapeHandler);
         }
     });
-    
+
     // Focus management - move focus to close button when banner appears
     setTimeout(() => {
         if (banner.style.display !== 'none') {
             closeButton.focus();
         }
     }, 700); // After entrance animation
-    
+
     // Ensure banner is visible and accessible
     banner.style.display = 'block';
     banner.setAttribute('aria-hidden', 'false');
-    
+
     // Announce banner to screen readers
     const initialAnnouncement = document.createElement('div');
     initialAnnouncement.setAttribute('role', 'status');
@@ -3213,17 +3160,17 @@ function initializeHeroWelcomeBanner() {
 
                 // Get user IDs
                 const userIds = profiles.map(p => p.id);
-                
+
                 // Fetch posts for matching users
                 const { data: posts, error: postsError } = await supabaseClient
                     .from('posts')
                     .select('*')
                     .in('author_id', userIds)
                     .order('created_at', { ascending: false });
-                
+
                 // Build user map with profile data
                 const userMap = {};
-                
+
                 profiles.forEach(profile => {
                     userMap[profile.id] = {
                         id: profile.id,
@@ -3233,7 +3180,7 @@ function initializeHeroWelcomeBanner() {
                         posts: []
                     };
                 });
-                
+
                 // Add posts to users
                 if (!postsError && posts) {
                     posts.forEach(post => {
@@ -3270,7 +3217,7 @@ function initializeHeroWelcomeBanner() {
                                 <div class="search-result-posts-section">
                                     <div class="search-result-posts-container">
                         `;
-                        
+
                         if (user.posts.length > 0) {
                             user.posts.slice(0, 3).forEach(post => {
                                 const postDate = new Date(post.created_at);
@@ -3381,7 +3328,7 @@ function initializeHeroWelcomeBanner() {
                     // Clear all local storage
                     localStorage.clear();
                     sessionStorage.clear();
-                    
+
                     // Sign out from Supabase globally
                     const supabaseClient = await getSupabaseClient();
                     const { error } = await supabaseClient.auth.signOut({ scope: 'global' });
@@ -3400,7 +3347,7 @@ function initializeHeroWelcomeBanner() {
         // ==================== LEFT SIDEBAR TOGGLE ====================
         const toggleBtn = document.getElementById('toggleSidebar');
         const sidebar = document.getElementById('leftSidebar');
-        
+
         if (toggleBtn && sidebar) {
             toggleBtn.addEventListener('click', function() {
                 sidebar.classList.toggle('mobile-open');
@@ -3411,7 +3358,7 @@ function initializeHeroWelcomeBanner() {
         document.querySelectorAll('.stat-item').forEach(item => {
             item.addEventListener('click', () => {
                 const text = item.querySelector('.stat-text').textContent;
-                
+
                 switch(text) {
                     case 'Lessons':
                         window.location.href = 'first-mass.html';
@@ -3432,11 +3379,11 @@ function initializeHeroWelcomeBanner() {
         const currentPage = window.location.pathname;
         const educationalPages = ['cry-of-rebellion', 'first-mass', 'cavite-mutiny', 'retraction-of-rizal', 'games', 'interactive-tasks', 'videos', 'worksheets', 'graphic-organizers', 'reflections'];
         const isEducationalPage = educationalPages.some(page => currentPage.includes(page));
-        
+
         if (!isEducationalPage) {
             checkAuth();
         }
-    
+
 
     // Removed duplicate setupEventListeners() definition outside the class.
 

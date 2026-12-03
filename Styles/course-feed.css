@@ -6620,6 +6620,78 @@ body.profile-editor-open {
     border: 0;
 }
 
+.course-feed-page .youtube-lite-button {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    background: #1f1a17;
+    color: #fff;
+    cursor: pointer;
+}
+
+.course-feed-page .youtube-lite-button > img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.course-feed-page .youtube-lite-button::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(31, 26, 23, 0.08);
+}
+
+.course-feed-page .youtube-lite-play {
+    position: absolute;
+    z-index: 1;
+    top: 50%;
+    left: 50%;
+    display: grid;
+    width: 58px;
+    height: 40px;
+    border-radius: 9px;
+    background: var(--feed-burgundy);
+    color: #fff;
+    place-items: center;
+    transform: translate(-50%, -50%);
+}
+
+.course-feed-page .youtube-lite-play svg {
+    width: 24px;
+    height: 24px;
+}
+
+.course-feed-page .youtube-lite-label {
+    position: absolute;
+    z-index: 1;
+    right: 10px;
+    bottom: 9px;
+    padding: 4px 7px;
+    border-radius: 4px;
+    background: rgba(31, 26, 23, 0.82);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.course-feed-page .youtube-lite-button:hover .youtube-lite-play,
+.course-feed-page .youtube-lite-button:focus-visible .youtube-lite-play {
+    background: var(--feed-burgundy-dark);
+}
+
+.course-feed-page .youtube-lite-button:focus-visible {
+    outline: 3px solid rgba(125, 53, 55, 0.5);
+    outline-offset: -3px;
+}
+
 @media (max-width: 720px) {
     .course-feed-page .post-content,
     .course-feed-page .post-actions,
