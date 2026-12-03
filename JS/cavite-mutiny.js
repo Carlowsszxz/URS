@@ -192,41 +192,17 @@ function initSlideshow() {
     // Start auto-rotation
     startAutoSlide();
 
-    // Set up modal event listener
-    const modal = document.getElementById('imageModal');
-    if (modal) {
-        modal.addEventListener('click', (e) => {
-            // Only close if clicking directly on the overlay, not the image or close button
-            if (e.target === modal) {
-                closeImageModal();
-            }
-        });
-    } else {
-        console.warn('Modal element not found');
-    }
-
     // Add keyboard navigation
     document.addEventListener('keydown', (e) => {
-        const modal = document.getElementById('imageModal');
-        const isModalOpen = modal && modal.classList.contains('active');
+        if (document.documentElement.classList.contains('topic-image-viewer-open')) return;
 
-        if (e.key === 'Escape') {
-            if (isModalOpen) {
-                closeImageModal();
-                return;
-            }
+        if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            changeSlide(-1);
         }
-
-        // Only handle arrow keys if modal is NOT open
-        if (!isModalOpen) {
-            if (e.key === 'ArrowLeft') {
-                e.preventDefault();
-                changeSlide(-1);
-            }
-            if (e.key === 'ArrowRight') {
-                e.preventDefault();
-                changeSlide(1);
-            }
+        if (e.key === 'ArrowRight') {
+            e.preventDefault();
+            changeSlide(1);
         }
     });
 
@@ -319,6 +295,14 @@ function startAutoSlide() {
         startAutoSlide();
     }, SLIDE_INTERVAL);
 }
+
+document.addEventListener('topic-image-viewer:open', () => {
+    clearTimeout(autoSlideTimer);
+});
+
+document.addEventListener('topic-image-viewer:close', () => {
+    startAutoSlide();
+});
 
 function initLucideIcons() {
     if (typeof lucide !== 'undefined' && lucide.createIcons) {

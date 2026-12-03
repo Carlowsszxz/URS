@@ -152,6 +152,7 @@ function displaySlide(n) {
 }
 
 function handleKeyboardNav(e) {
+    if (document.documentElement.classList.contains('topic-image-viewer-open')) return;
     if (e.key === 'ArrowLeft') changeSlide(-1);
     if (e.key === 'ArrowRight') changeSlide(1);
 }
@@ -175,6 +176,14 @@ function startAutoSlide() {
         startAutoSlide();
     }, SLIDE_INTERVAL);
 }
+
+document.addEventListener('topic-image-viewer:open', () => {
+    clearTimeout(autoSlideTimer);
+});
+
+document.addEventListener('topic-image-viewer:close', () => {
+    startAutoSlide();
+});
 
 function initLucideIcons() {
     if (typeof lucide !== 'undefined' && lucide.createIcons) {
@@ -201,17 +210,24 @@ const cryProfileAvatar = document.getElementById('cryProfileAvatar');
 // ==================== MUTATIONOBSERVER: RESTORE PROFILE ON CHANGES ====================
 const cryObserver = new MutationObserver(function(mutations) {
     mutations.forEach(function(mutation) {
-        if (mutation.target === cryProfileNameDisplay && cryProfileNameDisplay.textContent !== localStorage.getItem('profileName')) {
+        const savedName = localStorage.getItem('profileName');
+        const savedBio = localStorage.getItem('profileBio');
+        const savedAvatar = localStorage.getItem('profileAvatar');
+        const normalizedSavedAvatar = savedAvatar
+            ? new URL(savedAvatar, window.location.href).href
+            : null;
+
+        if (mutation.target === cryProfileNameDisplay && savedName && cryProfileNameDisplay.textContent !== savedName) {
             console.log('🔍 Profile Name changed by Supabase, restoring from localStorage...');
-            cryProfileNameDisplay.textContent = localStorage.getItem('profileName') || cryProfileNameDisplay.textContent;
+            cryProfileNameDisplay.textContent = savedName;
         }
-        if (mutation.target === cryProfileEmailDisplay && cryProfileEmailDisplay.textContent !== localStorage.getItem('profileBio')) {
+        if (mutation.target === cryProfileEmailDisplay && savedBio && cryProfileEmailDisplay.textContent !== savedBio) {
             console.log('🔍 Profile Bio changed by Supabase, restoring from localStorage...');
-            cryProfileEmailDisplay.textContent = localStorage.getItem('profileBio') || cryProfileEmailDisplay.textContent;
+            cryProfileEmailDisplay.textContent = savedBio;
         }
-        if (mutation.target === cryProfileAvatar && cryProfileAvatar.src !== localStorage.getItem('profileAvatar')) {
+        if (mutation.target === cryProfileAvatar && normalizedSavedAvatar && cryProfileAvatar.src !== normalizedSavedAvatar) {
             console.log('🔍 Profile Avatar changed by Supabase, restoring from localStorage...');
-            cryProfileAvatar.src = localStorage.getItem('profileAvatar') || cryProfileAvatar.src;
+            cryProfileAvatar.src = normalizedSavedAvatar;
         }
     });
 });

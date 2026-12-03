@@ -102,6 +102,7 @@ function displaySlide(n) {
 
 // Keyboard navigation
 function handleKeyboardNav(e) {
+    if (document.documentElement.classList.contains('topic-image-viewer-open')) return;
     if (e.key === 'ArrowLeft') changeSlide(-1);
     if (e.key === 'ArrowRight') changeSlide(1);
     if (e.key === 'Escape') exitFullscreen();
@@ -129,6 +130,14 @@ function startAutoSlide() {
         startAutoSlide();
     }, SLIDE_INTERVAL);
 }
+
+document.addEventListener('topic-image-viewer:open', () => {
+    clearTimeout(autoSlideTimer);
+});
+
+document.addEventListener('topic-image-viewer:close', () => {
+    startAutoSlide();
+});
 
 // Initialize when DOM is ready
 if (document.readyState === 'loading') {

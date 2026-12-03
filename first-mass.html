@@ -10,6 +10,8 @@
     <link rel="stylesheet" href="Styles/course-feed.css?v=33">
     <link rel="stylesheet" href="Styles/shared-app.css?v=4">
     <link rel="stylesheet" href="Styles/topic-pages.css?v=3">
+    <link rel="stylesheet" href="Styles/topic-image-viewer.css?v=1">
+    <script src="JS/topic-image-viewer.js?v=1" defer></script>
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
     <!-- Supabase -->
@@ -148,21 +150,21 @@
                     <!-- Infographic Section - Slideshow (Full Width) -->
                     <div class="infographic-container">
                         <div class="infographic-wrapper" id="infographicWrapper">
-                            <div class="slideshow-container">
+                            <div class="slideshow-container" data-topic-gallery="first-mass">
                                 <div class="slide fade" data-description="March 16, 1521: Magellan's expedition sights land in the Philippines near Ladrones. The voyage began a momentous chapter in Philippine history.">
-                                    <img src="Images/6.png" alt="First Mass Image 1" class="infographic-image slide-image" />
+                                    <a class="topic-image-link" href="Images/6.png" data-pswp-width="1080" data-pswp-height="1350"><img src="Images/6.png" alt="First Mass Image 1" class="infographic-image slide-image" loading="eager" fetchpriority="high" decoding="async" /></a>
                                 </div>
                                 <div class="slide" data-description="March 31, 1521 (Easter Sunday): A priest prepares for Mass on an island. This day would become known as the celebration of the first Catholic Mass in the Philippines.">
-                                    <img src="Images/7.png" alt="First Mass Image 2" class="infographic-image slide-image" />
+                                    <a class="topic-image-link" href="Images/7.png" data-pswp-width="1080" data-pswp-height="1350"><img src="Images/7.png" alt="First Mass Image 2" class="infographic-image slide-image" loading="lazy" decoding="async" /></a>
                                 </div>
                                 <div class="slide" data-description="The Great Debate: Was the first Mass in Butuan (accepted for 300 years) or Limasawa (supported by modern scholarship)? Historical evidence and geography provide compelling answers.">
-                                    <img src="Images/8.png" alt="First Mass Image 3" class="infographic-image slide-image" />
+                                    <a class="topic-image-link" href="Images/8.png" data-pswp-width="1080" data-pswp-height="1350"><img src="Images/8.png" alt="First Mass Image 3" class="infographic-image slide-image" loading="lazy" decoding="async" /></a>
                                 </div>
                                 <div class="slide" data-description="Primary Sources: The accounts of Francisco Albo and Antonio Pigafetta provide eyewitness testimony. Their detailed records are crucial to understanding where the Mass actually took place.">
-                                    <img src="Images/9.png" alt="First Mass Image 4" class="infographic-image slide-image" />
+                                    <a class="topic-image-link" href="Images/9.png" data-pswp-width="1080" data-pswp-height="1350"><img src="Images/9.png" alt="First Mass Image 4" class="infographic-image slide-image" loading="lazy" decoding="async" /></a>
                                 </div>
                                 <div class="slide" data-description="The Cross on Mazaua: After celebrating Mass, Magellan's men planted a cross on the highest hill. This act symbolized the beginning of Christian influence in the Philippines.">
-                                    <img src="Images/10.png" alt="First Mass Image 5" class="infographic-image slide-image" />
+                                    <a class="topic-image-link" href="Images/10.png" data-pswp-width="1080" data-pswp-height="1350"><img src="Images/10.png" alt="First Mass Image 5" class="infographic-image slide-image" loading="lazy" decoding="async" /></a>
                                 </div>
 
                                 <!-- Navigation Arrows -->

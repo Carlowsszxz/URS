@@ -10,6 +10,8 @@
     <link rel="stylesheet" href="Styles/course-feed.css?v=33">
     <link rel="stylesheet" href="Styles/shared-app.css?v=4">
     <link rel="stylesheet" href="Styles/topic-pages.css?v=3">
+    <link rel="stylesheet" href="Styles/topic-image-viewer.css?v=1">
+    <script src="JS/topic-image-viewer.js?v=1" defer></script>
     <!-- Lucide Icons - Modern Icon Library -->
     <script src="https://unpkg.com/lucide@latest"></script>
     <!-- Supabase Client Library -->
@@ -142,33 +144,33 @@
                     <!-- Infographic Section - Slideshow (Full Width) -->
                     <div class="infographic-container">
                         <div class="infographic-wrapper" id="infographicWrapper">
-                            <div class="slideshow-container">
+                            <div class="slideshow-container" data-topic-gallery="cavite-mutiny">
                                 <div class="slide fade" style="display: block;" data-description="Image 1 - Cavite Mutiny Historical Document">
-                                    <img src="Images/11.png" alt="Cavite Mutiny Image 1" class="infographic-image slide-image" />
+                                    <a class="topic-image-link" href="Images/11.png" data-pswp-width="1080" data-pswp-height="1350"><img src="Images/11.png" alt="Cavite Mutiny Image 1" class="infographic-image slide-image" loading="eager" fetchpriority="high" decoding="async" /></a>
                                 </div>
                                 <div class="slide fade" data-description="Image 2 - Cavite Mutiny Historical Document">
-                                    <img src="Images/12.png" alt="Cavite Mutiny Image 2" class="infographic-image slide-image" />
+                                    <a class="topic-image-link" href="Images/12.png" data-pswp-width="1080" data-pswp-height="1350"><img src="Images/12.png" alt="Cavite Mutiny Image 2" class="infographic-image slide-image" loading="lazy" decoding="async" /></a>
                                 </div>
                                 <div class="slide fade" data-description="Image 3 - Cavite Mutiny Historical Document">
-                                    <img src="Images/13.png" alt="Cavite Mutiny Image 3" class="infographic-image slide-image" />
+                                    <a class="topic-image-link" href="Images/13.png" data-pswp-width="1080" data-pswp-height="1350"><img src="Images/13.png" alt="Cavite Mutiny Image 3" class="infographic-image slide-image" loading="lazy" decoding="async" /></a>
                                 </div>
                                 <div class="slide fade" data-description="Image 4 - Cavite Mutiny Historical Document">
-                                    <img src="Images/14.png" alt="Cavite Mutiny Image 4" class="infographic-image slide-image" />
+                                    <a class="topic-image-link" href="Images/14.png" data-pswp-width="1080" data-pswp-height="1350"><img src="Images/14.png" alt="Cavite Mutiny Image 4" class="infographic-image slide-image" loading="lazy" decoding="async" /></a>
                                 </div>
                                 <div class="slide fade" data-description="Image 5 - Cavite Mutiny Historical Document">
-                                    <img src="Images/15.png" alt="Cavite Mutiny Image 5" class="infographic-image slide-image" />
+                                    <a class="topic-image-link" href="Images/15.png" data-pswp-width="1080" data-pswp-height="1350"><img src="Images/15.png" alt="Cavite Mutiny Image 5" class="infographic-image slide-image" loading="lazy" decoding="async" /></a>
                                 </div>
                                 <div class="slide fade" data-description="Image 6 - Cavite Mutiny Historical Document">
-                                    <img src="Images/16.png" alt="Cavite Mutiny Image 6" class="infographic-image slide-image" />
+                                    <a class="topic-image-link" href="Images/16.png" data-pswp-width="1080" data-pswp-height="1350"><img src="Images/16.png" alt="Cavite Mutiny Image 6" class="infographic-image slide-image" loading="lazy" decoding="async" /></a>
                                 </div>
                                 <div class="slide fade" data-description="Image 7 - Cavite Mutiny Historical Document">
-                                    <img src="Images/17.png" alt="Cavite Mutiny Image 7" class="infographic-image slide-image" />
+                                    <a class="topic-image-link" href="Images/17.png" data-pswp-width="1080" data-pswp-height="1350"><img src="Images/17.png" alt="Cavite Mutiny Image 7" class="infographic-image slide-image" loading="lazy" decoding="async" /></a>
                                 </div>
                                 <div class="slide fade" data-description="Image 8 - Cavite Mutiny Historical Document">
-                                    <img src="Images/18.png" alt="Cavite Mutiny Image 8" class="infographic-image slide-image" />
+                                    <a class="topic-image-link" href="Images/18.png" data-pswp-width="1080" data-pswp-height="1350"><img src="Images/18.png" alt="Cavite Mutiny Image 8" class="infographic-image slide-image" loading="lazy" decoding="async" /></a>
                                 </div>
                                 <div class="slide fade" data-description="Image 9 - Cavite Mutiny Historical Document">
-                                    <img src="Images/19.png" alt="Cavite Mutiny Image 9" class="infographic-image slide-image" />
+                                    <a class="topic-image-link" href="Images/19.png" data-pswp-width="1080" data-pswp-height="1350"><img src="Images/19.png" alt="Cavite Mutiny Image 9" class="infographic-image slide-image" loading="lazy" decoding="async" /></a>
                                 </div>
 
                                 <!-- Navigation Arrows -->
@@ -178,19 +180,6 @@
                                 <!-- Slide Counter -->
                                 <div class="slide-counter">
                                     <span id="slideNumber">1</span> / 9
-                                </div>
-                            </div>
-
-                            <!-- Image Modal Overlay -->
-                            <div id="imageModal" class="image-modal">
-                                <div class="image-modal-content">
-                                    <img id="modalImage" src="" alt="Full size image" class="modal-image" />
-                                    <button class="modal-close-btn" onclick="closeImageModal()" title="Close (Esc)">
-                                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                            <line x1="18" y1="6" x2="6" y2="18"></line>
-                                            <line x1="6" y1="6" x2="18" y2="18"></line>
-                                        </svg>
-                                    </button>
                                 </div>
                             </div>
 

@@ -86,9 +86,18 @@ function showSlide() {
 }
 
 // Auto-advance slides every 5 seconds
-setInterval(() => {
+let autoSlideTimer = setInterval(() => {
     changeSlide(1);
 }, 5000);
+
+document.addEventListener('topic-image-viewer:open', () => {
+    clearInterval(autoSlideTimer);
+});
+
+document.addEventListener('topic-image-viewer:close', () => {
+    clearInterval(autoSlideTimer);
+    autoSlideTimer = setInterval(() => changeSlide(1), 5000);
+});
 
 // ==================== PROFILE LOADING ====================
 async function populateUserProfile() {
@@ -158,6 +167,7 @@ async function populateUserProfile() {
 
 // Keyboard navigation
 document.addEventListener('keydown', (e) => {
+    if (document.documentElement.classList.contains('topic-image-viewer-open')) return;
     if (e.key === 'ArrowLeft') changeSlide(-1);
     if (e.key === 'ArrowRight') changeSlide(1);
 });
