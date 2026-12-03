@@ -27,8 +27,8 @@ Implementation
   image alt text, topic labels and caption headings. Dated descriptions are split
   into their existing date, opening sentence and remaining description. Missing
   exact dates use the existing lesson year; no historical details are invented.
-- "View full size" zooms the current PhotoSwipe slide to its original pixel
-  resolution inside the modal. Zoom, panning, pinch gestures, keyboard controls,
+- The header zoom button enlarges the image inside the modal. The footer
+  contains educational details only. Zoom, panning, pinch gestures, keyboard controls,
   animation and focus trapping remain PhotoSwipe operations.
 - Backdrop, close button and Escape close the modal. Window and lesson-container
   scroll positions are restored, with focus returned to the original image.
@@ -83,7 +83,7 @@ Manual review
    header controls, image area, dots and footer with the supplied screenshot.
 2. Use arrows, dots and keyboard arrows; confirm title/date/description/counter
    follow the selected image and do not add information absent from the lesson.
-3. Use zoom and View full size, pan around the enlarged image, and pinch on a
+3. Use the header zoom button, pan around the enlarged image, and pinch on a
    touch screen. Confirm the surrounding webpage does not zoom.
 4. Resize the browser while the modal is open. Check portrait, landscape and
    narrow windows; keep navigation and close controls reachable.

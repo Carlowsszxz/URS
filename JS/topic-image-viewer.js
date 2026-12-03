@@ -107,10 +107,6 @@
                         <h3 class="topic-viewer__image-title"></h3>
                         <p class="topic-viewer__description" id="topicViewerDescription"></p>
                     </div>
-                    <button type="button" class="topic-viewer__full-size" data-action="full-size" title="Inspect this image at its original resolution">
-                        <span class="topic-viewer__button">${icon('<path d="M14 3h7v7M21 3l-11 11"/><path d="M10 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/>')}</span>
-                        <span>View full size</span>
-                    </button>
                 </footer>`,
             onInit: panel => {
                 const surface = document.createElement('div');
@@ -156,7 +152,6 @@
                         case 'zoom': pswp.toggleZoom(); break;
                         case 'previous': pswp.prev(); break;
                         case 'next': pswp.next(); break;
-                        case 'full-size': pswp.currSlide?.zoomTo(1, undefined, pswp.options.zoomAnimationDuration); break;
                     }
                 });
                 // Reading the caption must not trigger PhotoSwipe's wheel zoom.

@@ -107,9 +107,10 @@ async function run() {
                 assert.equal(await page.locator('.topic-viewer__counter').innerText(),`${state.count} of ${state.count}`);
                 await page.keyboard.press('ArrowRight');
                 await page.waitForFunction(()=>window.pswp.currIndex===0);
-                await page.locator('[data-action="full-size"]').click();
+                assert.equal(await page.locator('[data-action="full-size"]').count(),0,'Footer full-size button is removed');
+                await page.locator('[data-action="zoom"]').click();
                 await page.waitForTimeout(380);
-                assert.equal(await page.evaluate(()=>window.pswp.currSlide.currZoomLevel),1,'View full size uses original image resolution');
+                assert.ok((await page.evaluate(sourceState)).zoom>state.initial,'Header zoom enlarges the image');
                 await page.locator('[data-action="zoom"]').click();
                 await page.waitForTimeout(380);
                 assert.ok(Math.abs((await page.evaluate(sourceState)).zoom-state.initial)<0.001,'Zoom returns to fitted view');
