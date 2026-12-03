@@ -8,10 +8,18 @@
     --font-weight-brand: 800;
     --font-size-body: 17px;
     --font-size-content: 17px;
-    --font-size-control: 17px;
+    --font-size-secondary: 15px;
+    --font-size-control: 15px;
+    --font-size-nav: 15px;
+    --font-size-nav-submenu: 14px;
     --font-size-meta: 14px;
-    --line-height-body: 1.6;
+    --line-height-body: 1.58;
     --line-height-heading: 1.25;
+    --text-heading: var(--app-brown, #3e2118);
+    --text-body: #4f4540;
+    --text-secondary: var(--app-muted, #756860);
+    --text-tertiary: var(--app-subtle, #92867d);
+    --text-navigation: var(--app-nav, #625a54);
 }
 
 html {
@@ -23,6 +31,7 @@ body {
     font-size: var(--font-size-body);
     font-weight: var(--font-weight-regular);
     line-height: var(--line-height-body);
+    color: var(--text-body);
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
 }
@@ -54,6 +63,7 @@ h6,
     font-family: var(--font-body) !important;
     font-weight: var(--font-weight-bold) !important;
     line-height: var(--line-height-heading);
+    color: var(--text-heading);
 }
 
 h1 { font-size: clamp(2rem, 3vw, 2.75rem); }
@@ -82,13 +92,11 @@ h6 { font-size: 0.9375rem; }
 main p,
 main li,
 .modal-body p,
-.modal-body li,
-.card p,
-[class*="card"] p {
+.modal-body li {
     font-family: var(--font-body) !important;
     font-size: var(--font-size-content) !important;
     font-weight: var(--font-weight-regular);
-    line-height: 1.6;
+    line-height: var(--line-height-body);
 }
 
 .header-title {
@@ -99,11 +107,6 @@ main li,
 nav,
 nav a,
 nav button,
-.nav-item,
-.dropdown-item,
-.sidebar-nav,
-.sidebar-nav a,
-.sidebar-nav button,
 button,
 .btn,
 [class*="btn-"],
@@ -117,12 +120,16 @@ label,
     font-weight: var(--font-weight-semibold);
 }
 
+nav,
+nav a,
+nav button,
 .nav-item,
 .dropdown-item,
+.sidebar-nav,
 .sidebar-nav a,
 .sidebar-nav button {
-    font-size: var(--font-size-control) !important;
-    line-height: 1.4;
+    font-family: var(--font-body) !important;
+    font-weight: var(--font-weight-medium);
 }
 
 button,
@@ -194,9 +201,10 @@ option {
 .form-help,
 .empty-state p {
     font-family: var(--font-body) !important;
-    font-size: 16px !important;
+    font-size: var(--font-size-secondary) !important;
     font-weight: var(--font-weight-regular);
     line-height: 1.5;
+    color: var(--text-secondary);
 }
 
 time,
@@ -214,6 +222,161 @@ time,
     font-size: var(--font-size-meta) !important;
     font-weight: var(--font-weight-regular);
     line-height: 1.4;
+    color: var(--text-tertiary);
+}
+
+/* Shared sidebar navigation: final cascade layer for current and legacy shells. */
+.left-sidebar .sidebar-eyebrow {
+    margin: 0 10px 9px !important;
+    color: var(--text-tertiary) !important;
+    font-family: var(--font-body) !important;
+    font-size: 11px !important;
+    font-weight: var(--font-weight-semibold) !important;
+    letter-spacing: 0.075em !important;
+    line-height: 1.3 !important;
+    text-transform: uppercase;
+}
+
+.left-sidebar .sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 2px !important;
+    min-width: 0;
+    padding: 0 !important;
+}
+
+.left-sidebar .nav-item {
+    position: relative;
+    display: flex !important;
+    align-items: center !important;
+    gap: 12px !important;
+    width: 100%;
+    min-width: 0;
+    min-height: 42px !important;
+    padding: 9px 11px !important;
+    border: 0 !important;
+    border-radius: 5px !important;
+    background: transparent !important;
+    color: var(--text-navigation) !important;
+    font-family: var(--font-body) !important;
+    font-size: var(--font-size-nav) !important;
+    font-weight: var(--font-weight-medium) !important;
+    line-height: 1.3 !important;
+    text-align: left;
+    text-decoration: none;
+    white-space: nowrap;
+    box-shadow: none !important;
+    transform: none !important;
+}
+
+.left-sidebar .nav-item > span {
+    min-width: 0;
+    flex: 1 1 auto;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.left-sidebar .nav-item:hover,
+.left-sidebar .nav-item:focus-visible {
+    background: var(--app-soft, #f3ece4) !important;
+    color: var(--text-heading) !important;
+    outline: none;
+}
+
+.left-sidebar .nav-item.active,
+.left-sidebar .nav-item[aria-current="page"] {
+    padding-left: 11px !important;
+    border-left: 2px solid var(--app-burgundy, #7d3537) !important;
+    background: #eee6de !important;
+    color: var(--text-heading) !important;
+    font-weight: var(--font-weight-semibold) !important;
+}
+
+.left-sidebar .nav-item.active::before,
+.left-sidebar .nav-item[aria-current="page"]::before {
+    display: none !important;
+}
+
+.left-sidebar .nav-item svg,
+.left-sidebar .nav-icon-svg {
+    width: 20px !important;
+    height: 20px !important;
+    flex: 0 0 20px !important;
+    color: currentColor !important;
+    stroke-width: 1.7 !important;
+}
+
+.left-sidebar .nav-dropdown-toggle .dropdown-arrow,
+.left-sidebar .dropdown-arrow {
+    width: 14px !important;
+    height: 14px !important;
+    flex: 0 0 14px !important;
+    margin-left: auto !important;
+    opacity: 0.62;
+}
+
+.left-sidebar .dropdown-menu {
+    flex-direction: column;
+    gap: 1px !important;
+    min-width: 0;
+    padding: 3px 7px 6px 43px !important;
+}
+
+.left-sidebar .dropdown-item {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    width: 100%;
+    min-width: 0;
+    min-height: 32px !important;
+    padding: 7px 8px !important;
+    border-radius: 4px !important;
+    color: var(--text-secondary) !important;
+    font-family: var(--font-body) !important;
+    font-size: var(--font-size-nav-submenu) !important;
+    font-weight: var(--font-weight-regular) !important;
+    line-height: 1.3 !important;
+    text-decoration: none;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.left-sidebar .dropdown-item svg {
+    width: 15px !important;
+    height: 15px !important;
+    flex: 0 0 15px !important;
+    stroke-width: 1.7 !important;
+}
+
+.left-sidebar .dropdown-item:hover,
+.left-sidebar .dropdown-item:focus-visible {
+    background: var(--app-soft, #f3ece4) !important;
+    color: var(--text-heading) !important;
+    outline: none;
+}
+
+.left-sidebar .dropdown-item.active,
+.left-sidebar .dropdown-item[aria-current="page"] {
+    background: #eee6de !important;
+    color: var(--app-burgundy-dark, #603033) !important;
+    font-weight: var(--font-weight-semibold) !important;
+}
+
+.left-sidebar .sidebar-tagline p {
+    color: var(--text-heading) !important;
+    font-size: 14px !important;
+    font-weight: var(--font-weight-regular) !important;
+    line-height: 1.25 !important;
+}
+
+.left-sidebar .sidebar-tagline span {
+    color: var(--text-tertiary) !important;
+    font-size: 10px !important;
+    font-weight: var(--font-weight-medium) !important;
+    letter-spacing: 0.065em !important;
+    line-height: 1.4 !important;
 }
 
 .course-feed-page .feed-heading-row h2 {

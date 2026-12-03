@@ -3,7 +3,11 @@
 
     const pageName = (window.location.pathname.split('/').pop() || 'course.html').toLowerCase();
     const topicPages = ['first-mass.html', 'cavite-mutiny.html', 'retraction-of-rizal.html', 'cry-of-rebellion.html'];
-    const hubPages = ['games.html', 'quizzes.html', 'interactive-tasks.html', 'worksheets.html', 'handouts.html'];
+    const hubPages = [
+        'games.html', 'quizzes.html', 'interactive-tasks.html', 'worksheets.html', 'handouts.html',
+        '4pics1word.html', 'guess-that-hero.html', 'timeline-quest.html', 'quiz-template.html',
+        'graphic-organizers.html', 'reflections.html', 'structured-concept-map.html'
+    ];
 
     const isCurrent = file => pageName === file.toLowerCase();
     const activeClass = file => isCurrent(file) ? ' active' : '';
@@ -44,11 +48,11 @@
         <p class="sidebar-eyebrow">Your Learning Space</p>
         <nav class="sidebar-nav" aria-label="Primary navigation">
             <a href="course.html" class="nav-item${activeClass('course.html')}" data-section="feed"${activeAttribute('course.html')}>
-                <i data-lucide="house" class="nav-icon-svg" aria-hidden="true"></i><span>Feed</span>
+                <i data-lucide="radio" class="nav-icon-svg" aria-hidden="true"></i><span>Feed</span>
             </a>
             <div class="nav-item-dropdown${topicOpen ? ' open' : ''}">
                 <button class="nav-item nav-dropdown-toggle${topicOpen ? ' active' : ''}" type="button" data-section="topic" aria-expanded="${topicOpen}">
-                    <i data-lucide="file-text" class="nav-icon-svg" aria-hidden="true"></i><span>Topic</span>
+                    <i data-lucide="book-open" class="nav-icon-svg" aria-hidden="true"></i><span>Topic</span>
                     <i data-lucide="chevron-down" class="dropdown-arrow" aria-hidden="true"></i>
                 </button>
                 <div class="dropdown-menu"${topicOpen ? ' style="display:flex"' : ''}>
@@ -60,7 +64,7 @@
             </div>
             <div class="nav-item-dropdown${hubOpen ? ' open' : ''}">
                 <button class="nav-item nav-dropdown-toggle${hubOpen ? ' active' : ''}" type="button" data-section="activities" aria-expanded="${hubOpen}">
-                    <i data-lucide="graduation-cap" class="nav-icon-svg" aria-hidden="true"></i><span>Learning Hub</span>
+                    <i data-lucide="calendar" class="nav-icon-svg" aria-hidden="true"></i><span>Learning Hub</span>
                     <i data-lucide="chevron-down" class="dropdown-arrow" aria-hidden="true"></i>
                 </button>
                 <div class="dropdown-menu"${hubOpen ? ' style="display:flex"' : ''}>
@@ -72,10 +76,10 @@
                 </div>
             </div>
             <a href="videos.html" class="nav-item${activeClass('videos.html')}" data-section="videos"${activeAttribute('videos.html')}>
-                <i data-lucide="rectangle-horizontal" class="nav-icon-svg" aria-hidden="true"></i><span>Videos</span>
+                <i data-lucide="circle-play" class="nav-icon-svg" aria-hidden="true"></i><span>Videos</span>
             </a>
             <a href="reference.html" class="nav-item${activeClass('reference.html')}" data-section="reference"${activeAttribute('reference.html')}>
-                <i data-lucide="bookmark" class="nav-icon-svg" aria-hidden="true"></i><span>Reference</span>
+                <i data-lucide="book-open" class="nav-icon-svg" aria-hidden="true"></i><span>Reference</span>
             </a>
         </nav>
         <div class="sidebar-tagline" aria-label="Site tagline">
