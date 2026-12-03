@@ -50,3 +50,9 @@ After the requested change is complete:
 - Prefer `git revert <commit>` for undoing committed changes because it preserves history.
 - Use a new branch when inspecting or restoring an older version.
 - Treat `git reset --hard`, `git clean`, forced checkout, history rewriting, and force-push as destructive operations requiring explicit user authorization.
+
+## Encoding safety
+
+- Save HTML, CSS, JavaScript, JSON, Markdown, SQL, text, SVG, and XML files as UTF-8 without a byte-order mark.
+- Keep `<meta charset="UTF-8">` near the start of every HTML document.
+- Run `python scripts/check_utf8.py` before committing changes to web content.

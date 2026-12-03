@@ -1,0 +1,4 @@
+root = true
+
+[*.{html,css,js,json,md,sql,txt,svg,xml}]
+charset = utf-8
