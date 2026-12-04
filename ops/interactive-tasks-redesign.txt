@@ -1,0 +1,70 @@
+Interactive Tasks design alignment
+Date: 2026-12-04
+Checkpoint: bb330f9
+
+Scope
+- interactive-tasks.html
+- Styles/interactive-tasks.css
+- JS/interactive-tasks.js
+- tests/interactive-tasks.cjs
+- This report
+
+Findings
+The page loaded a large legacy stylesheet with duplicated rules, outdated olive
+colors, gradients, oversized cards, and generic modal selectors. These conflicted
+with the approved shared course styles. The shared modal width cap and entrance
+animation also constrained the activity dialogs. Timeline classes inherited
+unrelated decorative markers and spacing from the course stylesheet.
+
+Changes
+- Replaced legacy page CSS with scoped tasks-page styles using shared app tokens.
+- Aligned typography, progress cards, topic headers, badges, task cards, buttons,
+  and Task Tips with course.html. Removed gradients and hover elevation.
+- Made topic headers native accessible accordion buttons. The first topic opens
+  initially, and opening another topic closes the previous one.
+- Updated the fallback header to the standard navigation and logout controls.
+- Styled all activity dialogs with bounded responsive widths, scrolling bodies,
+  visible action footers, warm inputs, and consistent result messages.
+- Added dialog focus handling, Escape closing, focus restoration, and page scroll
+  locking/restoration. Reset timeline selection and Submit state when reopening.
+- Removed duplicate submit listeners and a delayed Close-button insertion that
+  incorrectly targeted the profile dialog footer.
+- Corrected native timeline checkbox clicks to agree with row selection.
+- Captured the submitted task ID before asynchronous progress persistence.
+- Versioned the page stylesheet and script to refresh cached assets.
+
+Preservation
+All 13 task cards and their destinations remain. The 12 activity definitions,
+historical text, answer keys, scoring checks, and authentication code are retained.
+The concept-map destination is unchanged. Progress persistence uses the existing
+Supabase table, fields, and completion threshold. No database changes were made.
+course.html and the approved shared styles were not modified.
+
+Verification
+- Page layout: 320, 375, 600, 601, 768, 900, 1024, 1200, 1280, 1440, and 1920px.
+  No horizontal overflow or browser runtime errors; navigation interactions pass.
+- All 12 dialogs at 320x700, 375x900, 768x900, 1024x900, 1280x900,
+  1440x900, and 812x375: 84 checks for bounds, overflow, action visibility,
+  keyboard focus, Escape closing, and focus restoration.
+- All 12 activities submitted and reopened against an isolated backend fixture.
+  Displayed scores and saved payloads match the existing scoring definitions;
+  exactly one progress write occurs per submission.
+- Checked timeline checkbox state, selection reset, Enter/Space accordions, and
+  preservation of the concept-map link.
+- Compared task card copy, task definitions, answer keys, scoring checks, and
+  authentication source with the checkpoint.
+- Visually reviewed desktop/mobile page and timeline, matching, and blank-input
+  dialog screenshots. Production account data was not changed during testing.
+- JavaScript syntax, Git whitespace, and repository UTF-8 checks run before commit.
+
+Manual verification steps
+1. Sign in and open interactive-tasks.html. Compare fonts, colors, borders, and
+   buttons with course.html; check the three progress cards and Task Tips.
+2. Resize across desktop, intermediate, tablet, mobile, and short landscape
+   windows. Confirm cards fit, navigation works, and the page has no sideways scroll.
+3. Use Enter/Space on topic headings and open each activity type.
+4. Select timeline rows and checkboxes, choose matching answers, and enter blanks.
+   Confirm long content scrolls inside the dialog while its actions stay visible.
+5. Submit, close, and reopen an activity. Confirm Submit and selection state reset;
+   close with the X, Close button, backdrop, and Escape. Check focus returns to Start.
+6. Confirm the concept-map link and shared profile/navigation controls still work.

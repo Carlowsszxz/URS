@@ -6,7 +6,6 @@
     <title>Interactive Tasks - Readings in Philippine History</title>
     <link rel="icon" href="Images/favicon.png" type="image/png">
     <link rel="stylesheet" href="Styles/course.css">
-    <link rel="stylesheet" href="Styles/interactive-tasks.css">
     <link rel="stylesheet" href="Styles/course-feed.css?v=33">
     <link rel="stylesheet" href="Styles/shared-app.css?v=6">
     <!-- Lucide Icons -->
@@ -17,14 +16,13 @@
 
     <link rel="stylesheet" href="Styles/typography.css?v=4">
     <link rel="stylesheet" href="Styles/responsive-layout.css?v=2">
+    <link rel="stylesheet" href="Styles/interactive-tasks.css?v=2">
 </head>
-<body class="course-feed-page unified-app-page">
+<body class="course-feed-page unified-app-page tasks-page">
     <!-- Header Navigation -->
     <header class="header">
         <div class="header-container">
-            <button class="sidebar-toggle-btn" id="interactiveTasksToggleSidebar" style="background: none; border: none; color: #5C3422; cursor: pointer; font-size: 24px; width: 40px; height: 40px; display: none; align-items: center; justify-content: center; z-index: 1001;">
-                ☰
-            </button>
+            <button id="toggleSidebar" type="button" aria-label="Toggle navigation"><i data-lucide="menu" aria-hidden="true"></i></button>
 
             <div class="header-logo">
                 <img src="Images/favicon.png" alt="RPH Logo" class="header-logo-img">
@@ -41,7 +39,7 @@
                         <line x1="9" y1="15" x2="9" y2="15.01"></line>
                     </svg>
                 </button>
-                <button class="logout-btn" title="Logout">
+                <button type="button" class="logout-btn header-logout-btn" title="Sign out" aria-label="Sign out">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
                         <polyline points="16 17 21 12 16 7"></polyline>
@@ -91,27 +89,27 @@
                     </div>
                     <div class="dropdown-menu">
                         <a href="games.html" class="dropdown-item" data-section="games">
-                            <i data-lucide="gamepad-2" style="width: 16px; height: 16px;"></i>
+                            <i data-lucide="gamepad-2"></i>
                             Games
                         </a>
                         
                         <a href="quizzes.html" class="dropdown-item" data-section="quizzes">
-                            <i data-lucide="clipboard-list" style="width: 16px; height: 16px;"></i>
+                            <i data-lucide="clipboard-list"></i>
                             Quizzes
                         </a>
 
                         <a href="interactive-tasks.html" class="dropdown-item active" data-section="interactive">
-                            <i data-lucide="clock" style="width: 16px; height: 16px;"></i>
+                            <i data-lucide="clock"></i>
                             Interactive Tasks
                         </a>
 
                         <a href="worksheets.html" class="dropdown-item" data-section="worksheets">
-                            <i data-lucide="file-text" style="width: 16px; height: 16px;"></i>
+                            <i data-lucide="file-text"></i>
                             Worksheets
                         </a>
 
                         <a href="Handouts.html" class="dropdown-item" data-section="handouts">
-                            <i data-lucide="file-text" style="width: 16px; height: 16px;"></i>
+                            <i data-lucide="file-text"></i>
                             Handouts
                         </a>
                     </div>
@@ -142,7 +140,7 @@
                 <div class="stat-card">
                     <div class="stat-content">
                         <div class="stat-icon-box">
-                            <i data-lucide="list-checks" style="width: 24px; height: 24px; color: #3b82f6;"></i>
+                            <i data-lucide="list-checks"></i>
                         </div>
                         <div class="stat-info">
                             <h3>Total Tasks</h3>
@@ -154,7 +152,7 @@
                 <div class="stat-card">
                     <div class="stat-content">
                         <div class="stat-icon-box">
-                            <i data-lucide="check-circle" style="width: 24px; height: 24px; color: #10b981;"></i>
+                            <i data-lucide="check-circle"></i>
                         </div>
                         <div class="stat-info">
                             <h3>Completed</h3>
@@ -166,7 +164,7 @@
                 <div class="stat-card">
                     <div class="stat-content">
                         <div class="stat-icon-box">
-                            <i data-lucide="trending-up" style="width: 24px; height: 24px; color: #8b5cf6;"></i>
+                            <i data-lucide="trending-up"></i>
                         </div>
                         <div class="stat-info">
                             <h3>Progress</h3>
@@ -185,15 +183,15 @@
 
             <!-- Topic Section: Cavite Mutiny -->
             <div class="topic-section">
-                <div class="topic-header" data-topic="cavite">
-                    <div class="topic-header-left">
-                        <i data-lucide="book-open" style="width: 24px; height: 24px;"></i>
-                        <h3>Cavite Mutiny</h3>
+                <button type="button" class="topic-header" data-topic="cavite" aria-expanded="false" aria-controls="tasks-cavite">
+                    <span class="topic-header-left">
+                        <i data-lucide="book-open"></i>
+                        <span class="topic-heading">Cavite Mutiny</span>
                         <span class="topic-count">3 tasks</span>
-                    </div>
+                    </span>
                     <i data-lucide="chevron-down" class="topic-toggle"></i>
-                </div>
-                <div class="topic-content">
+                </button>
+                <div class="topic-content" id="tasks-cavite">
                     <!-- Easy Tasks -->
                     <div class="difficulty-group">
                         <div class="difficulty-label">
@@ -278,15 +276,15 @@
 
             <!-- Topic Section: First Mass -->
             <div class="topic-section">
-                <div class="topic-header" data-topic="first-mass">
-                    <div class="topic-header-left">
-                        <i data-lucide="book-open" style="width: 24px; height: 24px;"></i>
-                        <h3>First Mass</h3>
+                <button type="button" class="topic-header" data-topic="first-mass" aria-expanded="false" aria-controls="tasks-first-mass">
+                    <span class="topic-header-left">
+                        <i data-lucide="book-open"></i>
+                        <span class="topic-heading">First Mass</span>
                         <span class="topic-count">3 tasks</span>
-                    </div>
+                    </span>
                     <i data-lucide="chevron-down" class="topic-toggle"></i>
-                </div>
-                <div class="topic-content">
+                </button>
+                <div class="topic-content" id="tasks-first-mass">
                     <!-- Easy Tasks -->
                     <div class="difficulty-group">
                         <div class="difficulty-label">
@@ -371,15 +369,15 @@
 
             <!-- Topic Section: Retraction of Rizal -->
             <div class="topic-section">
-                <div class="topic-header" data-topic="rizal">
-                    <div class="topic-header-left">
-                        <i data-lucide="book-open" style="width: 24px; height: 24px;"></i>
-                        <h3>Retraction of Rizal</h3>
+                <button type="button" class="topic-header" data-topic="rizal" aria-expanded="false" aria-controls="tasks-rizal">
+                    <span class="topic-header-left">
+                        <i data-lucide="book-open"></i>
+                        <span class="topic-heading">Retraction of Rizal</span>
                         <span class="topic-count">3 tasks</span>
-                    </div>
+                    </span>
                     <i data-lucide="chevron-down" class="topic-toggle"></i>
-                </div>
-                <div class="topic-content">
+                </button>
+                <div class="topic-content" id="tasks-rizal">
                     <!-- Medium Tasks -->
                     <div class="difficulty-group">
                         <div class="difficulty-label">
@@ -464,15 +462,15 @@
 
             <!-- Topic Section: Cry of Rebellion -->
             <div class="topic-section">
-                <div class="topic-header" data-topic="cry-rebellion">
-                    <div class="topic-header-left">
-                        <i data-lucide="book-open" style="width: 24px; height: 24px;"></i>
-                        <h3>Cry of Rebellion</h3>
+                <button type="button" class="topic-header" data-topic="cry-rebellion" aria-expanded="false" aria-controls="tasks-cry-rebellion">
+                    <span class="topic-header-left">
+                        <i data-lucide="book-open"></i>
+                        <span class="topic-heading">Cry of Rebellion</span>
                         <span class="topic-count">3 tasks</span>
-                    </div>
+                    </span>
                     <i data-lucide="chevron-down" class="topic-toggle"></i>
-                </div>
-                <div class="topic-content">
+                </button>
+                <div class="topic-content" id="tasks-cry-rebellion">
                     <!-- Medium Tasks -->
                     <div class="difficulty-group">
                         <div class="difficulty-label">
@@ -557,15 +555,15 @@
 
             <!-- Special Activities Section -->
             <div class="topic-section">
-                <div class="topic-header" data-topic="special">
-                    <div class="topic-header-left">
-                        <i data-lucide="star" style="width: 24px; height: 24px;"></i>
-                        <h3>Special Activities</h3>
+                <button type="button" class="topic-header" data-topic="special" aria-expanded="false" aria-controls="tasks-special">
+                    <span class="topic-header-left">
+                        <i data-lucide="star"></i>
+                        <span class="topic-heading">Special Activities</span>
                         <span class="topic-count">1 task</span>
-                    </div>
+                    </span>
                     <i data-lucide="chevron-down" class="topic-toggle"></i>
-                </div>
-                <div class="topic-content">
+                </button>
+                <div class="topic-content" id="tasks-special">
                     <div class="tasks-grid">
                         <div class="task-card" data-topic="all">
                             <div class="task-top">
@@ -623,14 +621,14 @@
             <!-- Task Tips Section -->
             <div class="widget">
                 <div class="widget-header">
-                    <i data-lucide="lightbulb" style="width: 20px; height: 20px; color: #F4A460;"></i>
+                    <i data-lucide="lightbulb"></i>
                     <h3>Task Tips</h3>
                 </div>
 
                 <div class="widget-content ideas-list">
                     <div class="idea-card">
                         <div style="display: flex; align-items: flex-start; gap: 10px; min-width: 0;">
-                            <i data-lucide="clock" style="width: 18px; height: 18px; color: #5C3422; flex-shrink: 0; margin-top: 2px;"></i>
+                            <i data-lucide="clock"></i>
                             <div class="idea-info" style="min-width: 0; word-wrap: break-word; overflow-wrap: break-word;">
                                 <strong>Timeline</strong>
                                 <p>Click events in chronological order, earliest first</p>
@@ -640,7 +638,7 @@
 
                     <div class="idea-card">
                         <div style="display: flex; align-items: flex-start; gap: 10px; min-width: 0;">
-                            <i data-lucide="link" style="width: 18px; height: 18px; color: #5C3422; flex-shrink: 0; margin-top: 2px;"></i>
+                            <i data-lucide="link"></i>
                             <div class="idea-info" style="min-width: 0; word-wrap: break-word; overflow-wrap: break-word;">
                                 <strong>Matching</strong>
                                 <p>Match each figure to their correct role</p>
@@ -650,7 +648,7 @@
 
                     <div class="idea-card">
                         <div style="display: flex; align-items: flex-start; gap: 10px; min-width: 0;">
-                            <i data-lucide="edit-3" style="width: 18px; height: 18px; color: #5C3422; flex-shrink: 0; margin-top: 2px;"></i>
+                            <i data-lucide="edit-3"></i>
                             <div class="idea-info" style="min-width: 0; word-wrap: break-word; overflow-wrap: break-word;">
                                 <strong>Fill Blanks</strong>
                                 <p>Complete sentences using historical context</p>
@@ -663,11 +661,11 @@
     </div>
 
     <!-- Task Modal -->
-    <div class="modal" id="taskModal">
+    <div class="modal" id="taskModal" role="dialog" aria-modal="true" aria-labelledby="taskTitle">
         <div class="modal-content task-modal">
             <div class="modal-header">
                 <h2 id="taskTitle">Task Name</h2>
-                <button class="modal-close" id="closeTaskModal">&times;</button>
+                <button type="button" class="modal-close" id="closeTaskModal" aria-label="Close activity"><i data-lucide="x" aria-hidden="true"></i></button>
             </div>
             <div class="modal-body" id="taskContent">
                 <!-- Task content will be loaded here -->
@@ -683,6 +681,6 @@
 
     <script src="JS/shared-app-shell.js?v=12"></script>
     <script src="JS/course.js?v=14"></script>
-    <script src="JS/interactive-tasks.js"></script>
+    <script src="JS/interactive-tasks.js?v=2"></script>
 </body>
 </html>

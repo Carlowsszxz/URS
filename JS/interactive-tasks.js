@@ -67,19 +67,19 @@
                     content: `
                         <p style="font-size: 16px; color: #51513E; margin-bottom: 24px; font-weight: 500;"><strong>Arrange these events in the correct chronological order by selecting them:</strong></p>
                         <div style="margin: 20px 0; display: grid; gap: 12px;">
-                            <div class="timeline-item" data-order="1" onclick="selectTimelineItem(this)" style="padding: 16px 18px; background: linear-gradient(135deg, #F9F7F4 0%, #FFFFFF 100%); border-radius: 10px; cursor: pointer; border: 2px solid #D6DCE1; transition: all 0.3s ease; display: flex; align-items: center; gap: 12px; hover-scale: 1.02;">
+                            <div class="timeline-item" data-order="1" onclick="selectTimelineItem(this, event)" style="padding: 16px 18px; background: linear-gradient(135deg, #F9F7F4 0%, #FFFFFF 100%); border-radius: 10px; cursor: pointer; border: 2px solid #D6DCE1; transition: all 0.3s ease; display: flex; align-items: center; gap: 12px; hover-scale: 1.02;">
                                 <input type="checkbox" class="timeline-check" style="width: 18px; height: 18px; cursor: pointer;"> <span style="color: #51513E; font-weight: 500;">Spanish authorities removed long-enjoyed privileges (like tax exemption and forced labor exemption) of Filipino workers and soldiers in the Cavite arsenal.</span>
                             </div>
-                            <div class="timeline-item" data-order="2" onclick="selectTimelineItem(this)" style="padding: 16px 18px; background: linear-gradient(135deg, #F9F7F4 0%, #FFFFFF 100%); border-radius: 10px; cursor: pointer; border: 2px solid #D6DCE1; transition: all 0.3s ease; display: flex; align-items: center; gap: 12px;">
+                            <div class="timeline-item" data-order="2" onclick="selectTimelineItem(this, event)" style="padding: 16px 18px; background: linear-gradient(135deg, #F9F7F4 0%, #FFFFFF 100%); border-radius: 10px; cursor: pointer; border: 2px solid #D6DCE1; transition: all 0.3s ease; display: flex; align-items: center; gap: 12px;">
                                 <input type="checkbox" class="timeline-check" style="width: 18px; height: 18px; cursor: pointer;"> <span style="color: #51513E; font-weight: 500;">Discontent grew among arsenal workers and troops, leading to plans of protest against the new policies.</span>
                             </div>
-                            <div class="timeline-item" data-order="3" onclick="selectTimelineItem(this)" style="padding: 16px 18px; background: linear-gradient(135deg, #F9F7F4 0%, #FFFFFF 100%); border-radius: 10px; cursor: pointer; border: 2px solid #D6DCE1; transition: all 0.3s ease; display: flex; align-items: center; gap: 12px;">
+                            <div class="timeline-item" data-order="3" onclick="selectTimelineItem(this, event)" style="padding: 16px 18px; background: linear-gradient(135deg, #F9F7F4 0%, #FFFFFF 100%); border-radius: 10px; cursor: pointer; border: 2px solid #D6DCE1; transition: all 0.3s ease; display: flex; align-items: center; gap: 12px;">
                                 <input type="checkbox" class="timeline-check" style="width: 18px; height: 18px; cursor: pointer;"> <span style="color: #51513E; font-weight: 500;">On January 20, 1872, the mutiny broke out at Fort San Felipe in Cavite, led by Sergeant La Madrid and fellow soldiers.</span>
                             </div>
-                            <div class="timeline-item" data-order="4" onclick="selectTimelineItem(this)" style="padding: 16px 18px; background: linear-gradient(135deg, #F9F7F4 0%, #FFFFFF 100%); border-radius: 10px; cursor: pointer; border: 2px solid #D6DCE1; transition: all 0.3s ease; display: flex; align-items: center; gap: 12px;">
+                            <div class="timeline-item" data-order="4" onclick="selectTimelineItem(this, event)" style="padding: 16px 18px; background: linear-gradient(135deg, #F9F7F4 0%, #FFFFFF 100%); border-radius: 10px; cursor: pointer; border: 2px solid #D6DCE1; transition: all 0.3s ease; display: flex; align-items: center; gap: 12px;">
                                 <input type="checkbox" class="timeline-check" style="width: 18px; height: 18px; cursor: pointer;"> <span style="color: #51513E; font-weight: 500;">The Spanish government quickly suppressed the uprising and arrested many Filipinos, including priests and suspected reformists.</span>
                             </div>
-                            <div class="timeline-item" data-order="5" onclick="selectTimelineItem(this)" style="padding: 16px 18px; background: linear-gradient(135deg, #F9F7F4 0%, #FFFFFF 100%); border-radius: 10px; cursor: pointer; border: 2px solid #D6DCE1; transition: all 0.3s ease; display: flex; align-items: center; gap: 12px;">
+                            <div class="timeline-item" data-order="5" onclick="selectTimelineItem(this, event)" style="padding: 16px 18px; background: linear-gradient(135deg, #F9F7F4 0%, #FFFFFF 100%); border-radius: 10px; cursor: pointer; border: 2px solid #D6DCE1; transition: all 0.3s ease; display: flex; align-items: center; gap: 12px;">
                                 <input type="checkbox" class="timeline-check" style="width: 18px; height: 18px; cursor: pointer;"> <span style="color: #51513E; font-weight: 500;">Gomburza (Gomez, Burgos, and Zamora) were executed on February 17, 1872, after being accused of involvement, which later fueled Filipino nationalism.</span>
                             </div>
                         </div>
@@ -209,22 +209,22 @@
                     content: `
                         <p style="font-size: 16px; color: #51513E; margin-bottom: 24px; font-weight: 500;"><strong>Arrange these events in the correct chronological order:</strong></p>
                         <div style="margin: 20px 0; display: grid; gap: 12px;">
-                            <div class="timeline-item" data-order="3" onclick="selectTimelineItem(this)" style="padding: 16px 18px; background: linear-gradient(135deg, #F9F7F4 0%, #FFFFFF 100%); border-radius: 10px; cursor: pointer; border: 2px solid #D6DCE1; transition: all 0.3s ease; display: flex; align-items: center; gap: 12px;">
+                            <div class="timeline-item" data-order="3" onclick="selectTimelineItem(this, event)" style="padding: 16px 18px; background: linear-gradient(135deg, #F9F7F4 0%, #FFFFFF 100%); border-radius: 10px; cursor: pointer; border: 2px solid #D6DCE1; transition: all 0.3s ease; display: flex; align-items: center; gap: 12px;">
                                 <input type="checkbox" class="timeline-check" style="width: 18px; height: 18px; cursor: pointer;"> <span style="color: #51513E; font-weight: 500;">Pigafetta's account becomes the primary historical document for the First Mass.</span>
                             </div>
-                            <div class="timeline-item" data-order="1" onclick="selectTimelineItem(this)" style="padding: 16px 18px; background: linear-gradient(135deg, #F9F7F4 0%, #FFFFFF 100%); border-radius: 10px; cursor: pointer; border: 2px solid #D6DCE1; transition: all 0.3s ease; display: flex; align-items: center; gap: 12px;">
+                            <div class="timeline-item" data-order="1" onclick="selectTimelineItem(this, event)" style="padding: 16px 18px; background: linear-gradient(135deg, #F9F7F4 0%, #FFFFFF 100%); border-radius: 10px; cursor: pointer; border: 2px solid #D6DCE1; transition: all 0.3s ease; display: flex; align-items: center; gap: 12px;">
                                 <input type="checkbox" class="timeline-check" style="width: 18px; height: 18px; cursor: pointer;"> <span style="color: #51513E; font-weight: 500;">Tradition believes the First Mass was celebrated in Butuan.</span>
                             </div>
-                            <div class="timeline-item" data-order="5" onclick="selectTimelineItem(this)" style="padding: 16px 18px; background: linear-gradient(135deg, #F9F7F4 0%, #FFFFFF 100%); border-radius: 10px; cursor: pointer; border: 2px solid #D6DCE1; transition: all 0.3s ease; display: flex; align-items: center; gap: 12px;">
+                            <div class="timeline-item" data-order="5" onclick="selectTimelineItem(this, event)" style="padding: 16px 18px; background: linear-gradient(135deg, #F9F7F4 0%, #FFFFFF 100%); border-radius: 10px; cursor: pointer; border: 2px solid #D6DCE1; transition: all 0.3s ease; display: flex; align-items: center; gap: 12px;">
                                 <input type="checkbox" class="timeline-check" style="width: 18px; height: 18px; cursor: pointer;"> <span style="color: #51513E; font-weight: 500;">Scholars debate the geographical accuracy of Butuan as the location.</span>
                             </div>
-                            <div class="timeline-item" data-order="2" onclick="selectTimelineItem(this)" style="padding: 16px 18px; background: linear-gradient(135deg, #F9F7F4 0%, #FFFFFF 100%); border-radius: 10px; cursor: pointer; border: 2px solid #D6DCE1; transition: all 0.3s ease; display: flex; align-items: center; gap: 12px;">
+                            <div class="timeline-item" data-order="2" onclick="selectTimelineItem(this, event)" style="padding: 16px 18px; background: linear-gradient(135deg, #F9F7F4 0%, #FFFFFF 100%); border-radius: 10px; cursor: pointer; border: 2px solid #D6DCE1; transition: all 0.3s ease; display: flex; align-items: center; gap: 12px;">
                                 <input type="checkbox" class="timeline-check" style="width: 18px; height: 18px; cursor: pointer;"> <span style="color: #51513E; font-weight: 500;">A monument is erected in Butuan claiming the First Mass took place there.</span>
                             </div>
-                            <div class="timeline-item" data-order="4" onclick="selectTimelineItem(this)" style="padding: 16px 18px; background: linear-gradient(135deg, #F9F7F4 0%, #FFFFFF 100%); border-radius: 10px; cursor: pointer; border: 2px solid #D6DCE1; transition: all 0.3s ease; display: flex; align-items: center; gap: 12px;">
+                            <div class="timeline-item" data-order="4" onclick="selectTimelineItem(this, event)" style="padding: 16px 18px; background: linear-gradient(135deg, #F9F7F4 0%, #FFFFFF 100%); border-radius: 10px; cursor: pointer; border: 2px solid #D6DCE1; transition: all 0.3s ease; display: flex; align-items: center; gap: 12px;">
                                 <input type="checkbox" class="timeline-check" style="width: 18px; height: 18px; cursor: pointer;"> <span style="color: #51513E; font-weight: 500;">Francisco Albo's navigational records provide evidence supporting Limasawa.</span>
                             </div>
-                            <div class="timeline-item" data-order="6" onclick="selectTimelineItem(this)" style="padding: 16px 18px; background: linear-gradient(135deg, #F9F7F4 0%, #FFFFFF 100%); border-radius: 10px; cursor: pointer; border: 2px solid #D6DCE1; transition: all 0.3s ease; display: flex; align-items: center; gap: 12px;">
+                            <div class="timeline-item" data-order="6" onclick="selectTimelineItem(this, event)" style="padding: 16px 18px; background: linear-gradient(135deg, #F9F7F4 0%, #FFFFFF 100%); border-radius: 10px; cursor: pointer; border: 2px solid #D6DCE1; transition: all 0.3s ease; display: flex; align-items: center; gap: 12px;">
                                 <input type="checkbox" class="timeline-check" style="width: 18px; height: 18px; cursor: pointer;"> <span style="color: #51513E; font-weight: 500;">Modern historiography shifts toward accepting Limasawa as the correct location.</span>
                             </div>
                         </div>
@@ -344,28 +344,28 @@
                     content: `
                         <p style="font-size: 16px; color: #51513E; margin-bottom: 24px; font-weight: 500;"><strong>Arrange events from Rizal's final hours in correct sequence:</strong></p>
                         <div style="margin: 20px 0; display: grid; gap: 12px;">
-                            <div class="timeline-item" data-order="2" onclick="selectTimelineItem(this)" style="padding: 16px 18px; background: linear-gradient(135deg, #F9F7F4 0%, #FFFFFF 100%); border-radius: 10px; cursor: pointer; border: 2px solid #D6DCE1; transition: all 0.3s ease; display: flex; align-items: center; gap: 12px;">
+                            <div class="timeline-item" data-order="2" onclick="selectTimelineItem(this, event)" style="padding: 16px 18px; background: linear-gradient(135deg, #F9F7F4 0%, #FFFFFF 100%); border-radius: 10px; cursor: pointer; border: 2px solid #D6DCE1; transition: all 0.3s ease; display: flex; align-items: center; gap: 12px;">
                                 <input type="checkbox" class="timeline-check" style="width: 18px; height: 18px; cursor: pointer;"> <span style="color: #51513E; font-weight: 500;">Pio Valenzuela visits Rizal in Dapitan to inform him of the planned revolution.</span>
                             </div>
-                            <div class="timeline-item" data-order="4" onclick="selectTimelineItem(this)" style="padding: 16px 18px; background: linear-gradient(135deg, #F9F7F4 0%, #FFFFFF 100%); border-radius: 10px; cursor: pointer; border: 2px solid #D6DCE1; transition: all 0.3s ease; display: flex; align-items: center; gap: 12px;">
+                            <div class="timeline-item" data-order="4" onclick="selectTimelineItem(this, event)" style="padding: 16px 18px; background: linear-gradient(135deg, #F9F7F4 0%, #FFFFFF 100%); border-radius: 10px; cursor: pointer; border: 2px solid #D6DCE1; transition: all 0.3s ease; display: flex; align-items: center; gap: 12px;">
                                 <input type="checkbox" class="timeline-check" style="width: 18px; height: 18px; cursor: pointer;"> <span style="color: #51513E; font-weight: 500;">Rizal is arrested and imprisoned, awaiting trial and execution.</span>
                             </div>
-                            <div class="timeline-item" data-order="6" onclick="selectTimelineItem(this)" style="padding: 16px 18px; background: linear-gradient(135deg, #F9F7F4 0%, #FFFFFF 100%); border-radius: 10px; cursor: pointer; border: 2px solid #D6DCE1; transition: all 0.3s ease; display: flex; align-items: center; gap: 12px;">
+                            <div class="timeline-item" data-order="6" onclick="selectTimelineItem(this, event)" style="padding: 16px 18px; background: linear-gradient(135deg, #F9F7F4 0%, #FFFFFF 100%); border-radius: 10px; cursor: pointer; border: 2px solid #D6DCE1; transition: all 0.3s ease; display: flex; align-items: center; gap: 12px;">
                                 <input type="checkbox" class="timeline-check" style="width: 18px; height: 18px; cursor: pointer;"> <span style="color: #51513E; font-weight: 500;">Rizal requests a prayer book upon entering death row at 12:30 PM.</span>
                             </div>
-                            <div class="timeline-item" data-order="1" onclick="selectTimelineItem(this)" style="padding: 16px 18px; background: linear-gradient(135deg, #F9F7F4 0%, #FFFFFF 100%); border-radius: 10px; cursor: pointer; border: 2px solid #D6DCE1; transition: all 0.3s ease; display: flex; align-items: center; gap: 12px;">
+                            <div class="timeline-item" data-order="1" onclick="selectTimelineItem(this, event)" style="padding: 16px 18px; background: linear-gradient(135deg, #F9F7F4 0%, #FFFFFF 100%); border-radius: 10px; cursor: pointer; border: 2px solid #D6DCE1; transition: all 0.3s ease; display: flex; align-items: center; gap: 12px;">
                                 <input type="checkbox" class="timeline-check" style="width: 18px; height: 18px; cursor: pointer;"> <span style="color: #51513E; font-weight: 500;">Rizal is deported from the Philippines due to his writings and activism.</span>
                             </div>
-                            <div class="timeline-item" data-order="7" onclick="selectTimelineItem(this)" style="padding: 16px 18px; background: linear-gradient(135deg, #F9F7F4 0%, #FFFFFF 100%); border-radius: 10px; cursor: pointer; border: 2px solid #D6DCE1; transition: all 0.3s ease; display: flex; align-items: center; gap: 12px;">
+                            <div class="timeline-item" data-order="7" onclick="selectTimelineItem(this, event)" style="padding: 16px 18px; background: linear-gradient(135deg, #F9F7F4 0%, #FFFFFF 100%); border-radius: 10px; cursor: pointer; border: 2px solid #D6DCE1; transition: all 0.3s ease; display: flex; align-items: center; gap: 12px;">
                                 <input type="checkbox" class="timeline-check" style="width: 18px; height: 18px; cursor: pointer;"> <span style="color: #51513E; font-weight: 500;">Jesuit priests present Rizal with a pre-prepared retraction document.</span>
                             </div>
-                            <div class="timeline-item" data-order="3" onclick="selectTimelineItem(this)" style="padding: 16px 18px; background: linear-gradient(135deg, #F9F7F4 0%, #FFFFFF 100%); border-radius: 10px; cursor: pointer; border: 2px solid #D6DCE1; transition: all 0.3s ease; display: flex; align-items: center; gap: 12px;">
+                            <div class="timeline-item" data-order="3" onclick="selectTimelineItem(this, event)" style="padding: 16px 18px; background: linear-gradient(135deg, #F9F7F4 0%, #FFFFFF 100%); border-radius: 10px; cursor: pointer; border: 2px solid #D6DCE1; transition: all 0.3s ease; display: flex; align-items: center; gap: 12px;">
                                 <input type="checkbox" class="timeline-check" style="width: 18px; height: 18px; cursor: pointer;"> <span style="color: #51513E; font-weight: 500;">Rizal is tried and sentenced to death by the Spanish authorities.</span>
                             </div>
-                            <div class="timeline-item" data-order="8" onclick="selectTimelineItem(this)" style="padding: 16px 18px; background: linear-gradient(135deg, #F9F7F4 0%, #FFFFFF 100%); border-radius: 10px; cursor: pointer; border: 2px solid #D6DCE1; transition: all 0.3s ease; display: flex; align-items: center; gap: 12px;">
+                            <div class="timeline-item" data-order="8" onclick="selectTimelineItem(this, event)" style="padding: 16px 18px; background: linear-gradient(135deg, #F9F7F4 0%, #FFFFFF 100%); border-radius: 10px; cursor: pointer; border: 2px solid #D6DCE1; transition: all 0.3s ease; display: flex; align-items: center; gap: 12px;">
                                 <input type="checkbox" class="timeline-check" style="width: 18px; height: 18px; cursor: pointer;"> <span style="color: #51513E; font-weight: 500;">Rizal is executed by firing squad on December 30, 1896.</span>
                             </div>
-                            <div class="timeline-item" data-order="5" onclick="selectTimelineItem(this)" style="padding: 16px 18px; background: linear-gradient(135deg, #F9F7F4 0%, #FFFFFF 100%); border-radius: 10px; cursor: pointer; border: 2px solid #D6DCE1; transition: all 0.3s ease; display: flex; align-items: center; gap: 12px;">
+                            <div class="timeline-item" data-order="5" onclick="selectTimelineItem(this, event)" style="padding: 16px 18px; background: linear-gradient(135deg, #F9F7F4 0%, #FFFFFF 100%); border-radius: 10px; cursor: pointer; border: 2px solid #D6DCE1; transition: all 0.3s ease; display: flex; align-items: center; gap: 12px;">
                                 <input type="checkbox" class="timeline-check" style="width: 18px; height: 18px; cursor: pointer;"> <span style="color: #51513E; font-weight: 500;">Rizal's alleged nuptial ceremony at the point of death occurs at 5:00 AM.</span>
                             </div>
                         </div>
@@ -486,19 +486,19 @@
                     content: `
                         <p style="font-size: 16px; color: #51513E; margin-bottom: 24px; font-weight: 500;"><strong>Arrange revolutionary events in the correct chronological order:</strong></p>
                         <div style="margin: 20px 0; display: grid; gap: 12px;">
-                            <div class="timeline-item" data-order="1" onclick="selectTimelineItem(this)" style="padding: 16px 18px; background: linear-gradient(135deg, #F9F7F4 0%, #FFFFFF 100%); border-radius: 10px; cursor: pointer; border: 2px solid #D6DCE1; transition: all 0.3s ease; display: flex; align-items: center; gap: 12px;">
+                            <div class="timeline-item" data-order="1" onclick="selectTimelineItem(this, event)" style="padding: 16px 18px; background: linear-gradient(135deg, #F9F7F4 0%, #FFFFFF 100%); border-radius: 10px; cursor: pointer; border: 2px solid #D6DCE1; transition: all 0.3s ease; display: flex; align-items: center; gap: 12px;">
                                 <input type="checkbox" class="timeline-check" style="width: 18px; height: 18px; cursor: pointer;"> <span style="color: #51513E; font-weight: 500;">The Katipunan, a secret revolutionary society, was discovered by Spanish authorities in Manila.</span>
                             </div>
-                            <div class="timeline-item" data-order="2" onclick="selectTimelineItem(this)" style="padding: 16px 18px; background: linear-gradient(135deg, #F9F7F4 0%, #FFFFFF 100%); border-radius: 10px; cursor: pointer; border: 2px solid #D6DCE1; transition: all 0.3s ease; display: flex; align-items: center; gap: 12px;">
+                            <div class="timeline-item" data-order="2" onclick="selectTimelineItem(this, event)" style="padding: 16px 18px; background: linear-gradient(135deg, #F9F7F4 0%, #FFFFFF 100%); border-radius: 10px; cursor: pointer; border: 2px solid #D6DCE1; transition: all 0.3s ease; display: flex; align-items: center; gap: 12px;">
                                 <input type="checkbox" class="timeline-check" style="width: 18px; height: 18px; cursor: pointer;"> <span style="color: #51513E; font-weight: 500;">Andres Bonifacio gathered fellow revolutionaries in Pugad Lawin (or Balintawak) to plan a revolt.</span>
                             </div>
-                            <div class="timeline-item" data-order="3" onclick="selectTimelineItem(this)" style="padding: 16px 18px; background: linear-gradient(135deg, #F9F7F4 0%, #FFFFFF 100%); border-radius: 10px; cursor: pointer; border: 2px solid #D6DCE1; transition: all 0.3s ease; display: flex; align-items: center; gap: 12px;">
+                            <div class="timeline-item" data-order="3" onclick="selectTimelineItem(this, event)" style="padding: 16px 18px; background: linear-gradient(135deg, #F9F7F4 0%, #FFFFFF 100%); border-radius: 10px; cursor: pointer; border: 2px solid #D6DCE1; transition: all 0.3s ease; display: flex; align-items: center; gap: 12px;">
                                 <input type="checkbox" class="timeline-check" style="width: 18px; height: 18px; cursor: pointer;"> <span style="color: #51513E; font-weight: 500;">The revolutionaries tore their cedulas (residence certificates) as a symbolic act of defiance against Spanish rule.</span>
                             </div>
-                            <div class="timeline-item" data-order="4" onclick="selectTimelineItem(this)" style="padding: 16px 18px; background: linear-gradient(135deg, #F9F7F4 0%, #FFFFFF 100%); border-radius: 10px; cursor: pointer; border: 2px solid #D6DCE1; transition: all 0.3s ease; display: flex; align-items: center; gap: 12px;">
+                            <div class="timeline-item" data-order="4" onclick="selectTimelineItem(this, event)" style="padding: 16px 18px; background: linear-gradient(135deg, #F9F7F4 0%, #FFFFFF 100%); border-radius: 10px; cursor: pointer; border: 2px solid #D6DCE1; transition: all 0.3s ease; display: flex; align-items: center; gap: 12px;">
                                 <input type="checkbox" class="timeline-check" style="width: 18px; height: 18px; cursor: pointer;"> <span style="color: #51513E; font-weight: 500;">The Cry of Balintawak/Pugad Lawin officially signaled the start of the Philippine Revolution against Spain.</span>
                             </div>
-                            <div class="timeline-item" data-order="5" onclick="selectTimelineItem(this)" style="padding: 16px 18px; background: linear-gradient(135deg, #F9F7F4 0%, #FFFFFF 100%); border-radius: 10px; cursor: pointer; border: 2px solid #D6DCE1; transition: all 0.3s ease; display: flex; align-items: center; gap: 12px;">
+                            <div class="timeline-item" data-order="5" onclick="selectTimelineItem(this, event)" style="padding: 16px 18px; background: linear-gradient(135deg, #F9F7F4 0%, #FFFFFF 100%); border-radius: 10px; cursor: pointer; border: 2px solid #D6DCE1; transition: all 0.3s ease; display: flex; align-items: center; gap: 12px;">
                                 <input type="checkbox" class="timeline-check" style="width: 18px; height: 18px; cursor: pointer;"> <span style="color: #51513E; font-weight: 500;">Fighting erupted in several provinces, marking the beginning of organized revolutionary actions throughout the Philippines.</span>
                             </div>
                         </div>
@@ -618,14 +618,34 @@
                 if (!task) return;
 
                 this.currentTask = taskId;
+                this.returnFocus = document.activeElement;
+                this.previousBodyOverflow = document.body.style.overflow;
+                this.submitting = false;
+                timelineSelectionOrder = [];
                 this.currentMaxScore = task.maxScore;
                 document.getElementById('taskTitle').textContent = task.title;
                 document.getElementById('taskContent').innerHTML = task.content;
                 document.getElementById('taskModal').style.display = 'flex';
+                document.body.style.overflow = 'hidden';
+                document.getElementById('taskContent').scrollTop = 0;
+                const submit = document.getElementById('submitTaskBtn');
+                submit.style.display = '';
+                submit.disabled = false;
+                document.querySelectorAll('#taskContent .timeline-check').forEach(checkbox => {
+                    checkbox.setAttribute('aria-label', checkbox.parentElement.querySelector('span')?.textContent || 'Select event');
+                });
+                window.lucide?.createIcons();
+                document.getElementById('closeTaskModal').focus();
 
                 // Make utility functions available globally
                 window.selectTimelineItem = selectTimelineItem;
 
+            },
+
+            closeTask() {
+                document.getElementById('taskModal').style.display = 'none';
+                document.body.style.overflow = this.previousBodyOverflow || '';
+                this.returnFocus?.focus({ preventScroll: true });
             },
 
             init() {
@@ -655,13 +675,13 @@
 
                 if (closeBtn) {
                     closeBtn.addEventListener('click', () => {
-                        modal.style.display = 'none';
+                        this.closeTask();
                     });
                 }
 
                 if (cancelBtn) {
                     cancelBtn.addEventListener('click', () => {
-                        modal.style.display = 'none';
+                        this.closeTask();
                     });
                 }
 
@@ -672,22 +692,32 @@
                 // Close modal when clicking outside
                 window.addEventListener('click', (e) => {
                     if (e.target === modal) {
-                        modal.style.display = 'none';
+                        this.closeTask();
                     }
+                });
+                modal.addEventListener('keydown', event => {
+                    if (event.key === 'Escape') { event.preventDefault(); this.closeTask(); }
+                    if (event.key !== 'Tab') return;
+                    const controls = [...modal.querySelectorAll('button, input, select, textarea, [tabindex="0"]')].filter(element => !element.disabled && element.getClientRects().length);
+                    const first = controls[0], last = controls[controls.length - 1];
+                    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
+                    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
                 });
             },
 
             async submitTask() {
-                const task = this.tasks[this.currentTask];
-                if (!task || !task.check) return;
+                const taskId = this.currentTask;
+                const task = this.tasks[taskId];
+                if (!task || !task.check || this.submitting) return;
+                this.submitting = true;
 
                 const result = task.check();
                 const percentage = Math.round((result.score / result.max) * 100);
 
                 // Show score result
-                const message = `<div style="padding: 20px; background: ${percentage >= 70 ? '#d4edda' : '#fff3cd'}; border: 1px solid ${percentage >= 70 ? '#c3e6cb' : '#ffc107'}; border-radius: 8px; text-align: center;">
-                    <h3 style="margin: 0 0 10px 0; color: ${percentage >= 70 ? '#155724' : '#856404'};">You got ${result.score}/${result.max}</h3>
-                    <p style="margin: 0; color: ${percentage >= 70 ? '#155724' : '#856404'}; font-size: 14px;">Score: ${percentage}%</p>
+                const message = `<div class="task-result" role="status">
+                    <h3>You got ${result.score}/${result.max}</h3>
+                    <p>Score: ${percentage}%</p>
                 </div>`;
 
                 document.getElementById('taskContent').innerHTML = message;
@@ -704,12 +734,12 @@
                             .from('user_task_progress')
                             .select('id')
                             .eq('user_id', user.id)
-                            .eq('task_id', this.currentTask)
+                            .eq('task_id', taskId)
                             .single();
 
                         const taskData = {
                             user_id: user.id,
-                            task_id: this.currentTask,
+                            task_id: taskId,
                             score: result.score,
                             max_score: result.max,
                             is_completed: percentage >= 70,
@@ -738,17 +768,7 @@
                     console.error('Error saving task progress:', error);
                 }
 
-                // Add close button
-                setTimeout(() => {
-                    const newBtn = document.createElement('button');
-                    newBtn.className = 'btn-cancel';
-                    newBtn.textContent = 'Close';
-                    newBtn.onclick = () => {
-                        document.getElementById('taskModal').style.display = 'none';
-                        document.getElementById('submitTaskBtn').style.display = 'block';
-                    };
-                    document.querySelector('.modal-footer').insertBefore(newBtn, document.getElementById('submitTaskBtn'));
-                }, 100);
+                // The existing dialog Close control remains available after submission.
             }
         };
 
@@ -756,9 +776,11 @@
         let timelineSelectionOrder = [];
 
         // Helper function for timeline selection
-        function selectTimelineItem(element) {
+        function selectTimelineItem(element, event) {
             const checkbox = element.querySelector('.timeline-check');
             const orderBadge = element.querySelector('.order-badge');
+            // A checkbox click has already toggled its native state before bubbling.
+            if (event?.target === checkbox) checkbox.checked = !checkbox.checked;
 
             if (!checkbox.checked) {
                 // Adding to selection
@@ -918,40 +940,6 @@
         }
 
         // Setup modal event listeners
-        document.addEventListener('DOMContentLoaded', () => {
-            const taskModal = document.getElementById('taskModal');
-            const closeTaskModal = document.getElementById('closeTaskModal');
-            const cancelTaskBtn = document.getElementById('cancelTaskBtn');
-            const submitTaskBtn = document.getElementById('submitTaskBtn');
-            const taskContent = document.getElementById('taskContent');
-
-            if (closeTaskModal) {
-                closeTaskModal.addEventListener('click', () => {
-                    taskModal.style.display = 'none';
-                });
-            }
-
-            if (cancelTaskBtn) {
-                cancelTaskBtn.addEventListener('click', () => {
-                    taskModal.style.display = 'none';
-                });
-            }
-
-            if (submitTaskBtn) {
-                submitTaskBtn.addEventListener('click', () => {
-                    // Check which task is active by looking for specific elements
-                    if (taskContent.querySelector('.timeline-item')) {
-                        submitTimelineTask();
-                    } else if (taskContent.querySelector('.match-answer')) {
-                        submitMatchingTask();
-                    } else if (taskContent.querySelector('.blank-input')) {
-                        submitFillBlanksTask();
-                    }
-                });
-                submitTaskBtn.style.display = 'block';
-            }
-        });
-
         // Initialize on page load
         document.addEventListener('DOMContentLoaded', () => {
             TaskManager.init();
@@ -1007,34 +995,21 @@
         function initializeTopicSections() {
             const topicHeaders = document.querySelectorAll('.topic-header');
             
+            const sections = [...document.querySelectorAll('.topic-section')];
+            const update = () => sections.forEach(section => {
+                section.querySelector('.topic-header').setAttribute('aria-expanded', String(!section.classList.contains('collapsed')));
+            });
             topicHeaders.forEach(header => {
                 header.addEventListener('click', () => {
-                    const topicSection = header.parentElement;
-                    const wasCollapsed = topicSection.classList.contains('collapsed');
-                    
-                    // Close all other sections
-                    const allSections = document.querySelectorAll('.topic-section');
-                    allSections.forEach(section => {
-                        if (section !== topicSection) {
-                            section.classList.add('collapsed');
-                        }
-                    });
-                    
-                    // Toggle the clicked section
-                    topicSection.classList.toggle('collapsed');
-                    
-                    // Re-initialize Lucide icons after DOM changes
-                    if (window.lucide && wasCollapsed) {
-                        setTimeout(() => lucide.createIcons(), 100);
-                    }
+                    const section = header.parentElement;
+                    const wasCollapsed = section.classList.contains('collapsed');
+                    sections.forEach(item => item.classList.add('collapsed'));
+                    section.classList.toggle('collapsed', !wasCollapsed);
+                    update();
                 });
             });
-            
-            // Close all sections by default
-            const allSections = document.querySelectorAll('.topic-section');
-            allSections.forEach(section => {
-                section.classList.add('collapsed');
-            });
+            sections.forEach((section,index) => section.classList.toggle('collapsed', index !== 0));
+            update();
         }
 
         // ==================== LOAD TASK STATS ====================
