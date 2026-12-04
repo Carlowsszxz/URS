@@ -47,7 +47,10 @@ async function run() {
         await page.waitForSelector('.fact.active');
         await page.evaluate(() => document.fonts.ready);
         assert.ok(page.url().endsWith('/home.html'), 'Authenticated visitor stays on homepage');
-        assert.equal(await page.locator('#pauseFacts').getAttribute('aria-pressed'), 'true', 'Reduced motion starts facts paused');
+        await page.clock.install();
+        assert.equal(await page.locator('.facts-section button, .fact-dot, #factCounter').count(), 0, 'No controls, progress dots, or numbering');
+        assert.equal(await page.locator('.fact').count(), 9, 'All nine original facts are present');
+        assert.equal(await page.locator('.fact.active').evaluate(e => getComputedStyle(e).transitionDuration), '0s', 'Reduced motion disables fading');
         await page.keyboard.press('Tab');
         await page.keyboard.press('Enter');
         assert.equal(await page.evaluate(() => document.activeElement.id), 'mainContent', 'Keyboard skip link reaches main content');
@@ -56,23 +59,21 @@ async function run() {
             await page.setViewportSize({ width, height: 900 });
             const carousel = page.locator('#factsCarousel');
             const height = await carousel.evaluate(e => e.clientHeight);
-            for (let i = 0; i < 4; i++) {
+            for (let i = 0; i < 9; i++) {
                 assert.equal(await page.locator('.fact.active').count(), 1);
                 assert.equal(await page.locator('.fact[aria-hidden="false"]').count(), 1);
                 const clipped = await page.locator('.fact.active').evaluate(e => e.scrollHeight > e.clientHeight + 1 || e.scrollWidth > e.clientWidth + 1);
                 assert.equal(clipped, false, `Fact ${i+1} fits at ${width}px`);
                 assert.equal(await carousel.evaluate(e => e.clientHeight), height, 'Fact changes do not shift the layout');
-                await page.locator('#nextFact').click();
+                await page.clock.fastForward(6000);
+                await page.waitForFunction(() => document.querySelectorAll('.fact.active').length === 1);
             }
-            assert.equal(await page.locator('#factCounter').innerText(), '1 of 4');
-            await page.locator('#previousFact').click();
-            assert.equal(await page.locator('#factCounter').innerText(), '4 of 4');
-            await page.locator('#nextFact').click();
+            assert.match(await page.locator('.fact.active h2').innerText(), /A man of many talents/, 'The loop returns to the first of nine facts');
             assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
             if ([375,768,1024,1440].includes(width)) {
                 await page.evaluate(() => window.scrollTo(0,0));
                 assert.ok(await page.locator('.skip-link').evaluate(e => e.getBoundingClientRect().bottom <= 0), 'Skip link stays offscreen until focused');
-                await page.screenshot({ path: path.join(output, `home-${width}-full.png`), fullPage: true });
+                await page.screenshot({ path: path.join(output, `home-${width}-full.png`), fullPage: true, animations: 'disabled' });
             }
         }
         // Sweep intermediate browser sizes, including both sides of each breakpoint.
@@ -80,12 +81,6 @@ async function run() {
             await page.setViewportSize({ width, height: 700 });
             assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, `${width}px: no overflow`);
         }
-        assert.equal(await page.locator('.fact-dot').count(), 4, 'Four direct-access progress buttons');
-        await page.locator('.fact-dot').nth(2).click();
-        assert.equal(await page.locator('#factCounter').innerText(), '3 of 4');
-        assert.equal(await page.locator('.fact-dot').nth(2).getAttribute('aria-current'), 'true');
-        assert.match(await page.locator('[role="status"]').innerText(), /Fact 3 of 4/, 'Manual changes reach the live region');
-        await page.locator('.fact-dot').first().click();
         const design = await page.evaluate(() => {
             const body = getComputedStyle(document.body);
             const heading = getComputedStyle(document.querySelector('.hero-title'));
@@ -134,25 +129,18 @@ async function run() {
         const rotating = await contextFor('authenticated', 'no-preference');
         const reading = await rotating.newPage();
         await reading.goto(base + '/home.html');
-        await reading.waitForFunction(() => document.getElementById('factCounter').textContent === '2 of 4');
-        await reading.locator('#pauseFacts').click();
-        await reading.mouse.move(0,0);
-        await reading.locator('.header-logo').focus();
-        const paused = await reading.locator('#factCounter').innerText();
-        await reading.waitForTimeout(6200);
-        assert.equal(await reading.locator('#factCounter').innerText(), paused, 'Pause stops automatic rotation');
-        await reading.locator('#pauseFacts').click();
-        await reading.mouse.move(0,0);
-        await reading.locator('.header-logo').focus();
-        await reading.waitForFunction(value => document.getElementById('factCounter').textContent !== value, paused);
-        await reading.locator('#nextFact').focus();
-        const focused = await reading.locator('#factCounter').innerText();
-        await reading.waitForTimeout(6200);
-        assert.equal(await reading.locator('#factCounter').innerText(), focused, 'Keyboard reading pauses automatic rotation');
-        await reading.keyboard.press('Enter');
-        assert.notEqual(await reading.locator('#factCounter').innerText(), focused, 'Keyboard activates fact navigation');
+        await reading.waitForSelector('.fact.active');
+        await reading.locator('.facts-section').hover();
+        await reading.waitForFunction(() => document.querySelector('.fact.active h2').textContent === 'The Cavite Mutiny');
+        await reading.waitForTimeout(180);
+        const fading = await reading.locator('.fact').evaluateAll(slides => slides.slice(0, 2).map(e => Number(getComputedStyle(e).opacity)));
+        assert.ok(fading.every(opacity => opacity > 0 && opacity < 1), 'Outgoing and incoming facts crossfade');
+        await reading.waitForTimeout(700);
+        assert.equal(await reading.locator('.fact.active').evaluate(e => getComputedStyle(e).opacity), '1', 'New fact finishes fading in');
+        assert.equal(await reading.locator('.fact').first().evaluate(e => getComputedStyle(e).visibility), 'hidden', 'Outgoing fact finishes fading out');
+        assert.equal(await reading.locator('.facts-section button, .fact-dot, #factCounter').count(), 0);
         await rotating.close();
-        console.log('PASS homepage: four facts at 11 widths, 41 intermediate widths, links, anchor/keyboard navigation, rotation/pause, auth redirects and logout.');
+        console.log('PASS homepage: nine facts loop at 11 widths, no controls or numbering, crossfade, reduced motion, 41 intermediate widths, links, keyboard access, auth redirects and logout.');
         console.log('Screenshots: ' + output);
     } finally {
         await browser.close();

@@ -62,3 +62,20 @@ Checkpoint: 1b9d24d
   41 intermediate widths, all carousel controls, scroll links, keyboard access,
   reduced motion, mocked authentication redirects, and sign-out.
 - Desktop and mobile screenshots inspected; encoding and whitespace checked.
+
+Continuous facts follow-up
+Checkpoint: 6103aac
+
+- Restore all nine original fact descriptions in their original order.
+- Remove fact numbering, progress dots, previous/next, and pause/resume controls.
+- Rotate continuously every six seconds, including during pointer hover.
+- Crossfade outgoing/incoming facts over 650ms; reserve the tallest slide height.
+- Reduced-motion settings suppress fades while retaining automatic rotation.
+- Keep the automatic region quiet for screen readers with aria-live off and
+  expose only the active fact through aria-hidden.
+- Browser checks: complete nine-fact loops at 11 widths from 320 to 1920px,
+  41 intermediate widths without overflow, no clipped facts or height changes,
+  real crossfade opacity and completion, reduced motion, absent controls,
+  destinations, keyboard skip link, mocked auth redirects, and global logout.
+- Compare restored descriptions with the original checkpoint and confirm
+  authentication code is unchanged. Inspect desktop/mobile screenshots.

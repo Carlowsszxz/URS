@@ -1,76 +1,61 @@
 // A small React island keeps the existing static site and session flow intact.
-// React 18.3.1 and both typefaces are served locally; no build step is required.
+// All nine original facts rotate continuously; CSS handles the crossfade.
 (() => {
     const h = React.createElement;
     const facts = [
-        { era: 'Before the colonizers', title: 'A thriving archipelago', description: 'Early communities traded gold, ceramics, and ideas with neighbors across Southeast and East Asia.' },
-        { era: 'The power of the written word', title: 'A novel that stirred a nation', description: 'Published in 1887, Noli Me Tangere challenged colonial society and helped awaken a sense of Filipino identity.' },
-        { era: 'A nation declares its freedom', title: 'A day to remember', description: 'On June 12, 1898, Philippine independence was proclaimed in Kawit, Cavite. The date lives on as Independence Day.' },
-        { era: 'Our living heritage', title: 'Stories beyond the page', description: 'Languages, traditions, and everyday acts of community keep our history alive. Your own story is part of it, too.' }
+        {
+            "title": "A man of many talents",
+            "description": "Jose Rizal was a true polymath, speaking 22 languages fluently and earning degrees in medicine, philosophy, and letters across Europe"
+        },
+        {
+            "title": "The Cavite Mutiny",
+            "description": "The Cavite Mutiny of 1872 sparked by just 200 soldiers shook Spanish colonial rule and led to executions that ignited the revolution"
+        },
+        {
+            "title": "The declaration of independence",
+            "description": "Emilio Aguinaldo declared Philippine independence on June 12, 1898, establishing Asia's first democratic republic"
+        },
+        {
+            "title": "The Katipunan",
+            "description": "Andres Bonifacio, a humble typesetter, founded the secret Katipunan society that became a revolutionary force"
+        },
+        {
+            "title": "The Philippine Revolution",
+            "description": "The Philippine Revolution (1896-1898) lasted only 2 years but fundamentally transformed Asian history forever"
+        },
+        {
+            "title": "Apolinario Mabini",
+            "description": "Apolinario Mabini, paralyzed yet unbreakable, served as Prime Minister and architect of independence while confined to a wheelchair"
+        },
+        {
+            "title": "The Boy General",
+            "description": "Gregorio del Pilar, the 'Boy General,' heroically died at just 26 years old defending the Republic at Tirad Pass"
+        },
+        {
+            "title": "Noli Me T\u00e1ngere",
+            "description": "Jose Rizal's groundbreaking novel Noli Me T\u00e1ngere was so revolutionary that Spanish authorities banned it immediately upon publication"
+        },
+        {
+            "title": "Mi \u00daltimo Adi\u00f3s",
+            "description": "Rizal's final masterpiece Mi \u00daltimo Adi\u00f3s, written the night before his execution, remains one of literature's most powerful farewell poems"
+        }
     ];
-    function Icon({ name }) {
-        return h('svg', { className: 'icon', 'aria-hidden': true }, h('use', { href: '#icon-' + name }));
-    }
     function FactsCarousel() {
         const [index, setIndex] = React.useState(0);
-        const [paused, setPaused] = React.useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
-        const [reading, setReading] = React.useState(false);
-        const [hidden, setHidden] = React.useState(document.hidden);
-        const [announcement, setAnnouncement] = React.useState('');
-        const pointerInside = React.useRef(false);
-        const focusInside = React.useRef(false);
-        const isReading = () => setReading(pointerInside.current || focusInside.current);
         React.useEffect(() => {
-            const media = matchMedia('(prefers-reduced-motion: reduce)');
-            const onPreference = event => { if (event.matches) setPaused(true); };
-            const onVisibility = () => setHidden(document.hidden);
-            media.addEventListener('change', onPreference);
-            document.addEventListener('visibilitychange', onVisibility);
-            return () => {
-                media.removeEventListener('change', onPreference);
-                document.removeEventListener('visibilitychange', onVisibility);
-            };
-        }, []);
-        React.useEffect(() => {
-            if (paused || reading || hidden) return;
             const timer = setInterval(() => setIndex(value => (value + 1) % facts.length), 6000);
             return () => clearInterval(timer);
-        }, [paused, reading, hidden, index]);
-        function selectFact(value) {
-            const next = (value + facts.length) % facts.length;
-            setIndex(next);
-            setAnnouncement(`Fact ${next + 1} of ${facts.length}: ${facts[next].title}. ${facts[next].description}`);
-        }
-        function control(id, label, icon, action, pressed) {
-            return h('button', { id, type: 'button', className: 'home-icon-button', 'aria-label': label, 'aria-controls': 'factsCarousel', 'aria-pressed': pressed, onClick: action }, h(Icon, { name: icon }));
-        }
-        return h('div', {
-            className: 'facts-layout',
-            onMouseEnter: () => { pointerInside.current = true; isReading(); },
-            onMouseLeave: () => { pointerInside.current = false; isReading(); },
-            onFocus: () => { focusInside.current = true; isReading(); },
-            onBlur: event => { if (!event.currentTarget.contains(event.relatedTarget)) { focusInside.current = false; isReading(); } }
-        },
-            h('span', { className: 'home-icon', 'aria-hidden': true }, h(Icon, { name: 'sparkles' })),
-            h('div', { className: 'facts-body' },
-                h('div', { id: 'factsCarousel', className: 'facts-carousel', 'aria-live': 'off' },
-                    facts.map((fact, i) => h('div', {
-                        key: fact.title, className: 'fact' + (i === index ? ' active' : ''),
-                        role: 'group', 'aria-roledescription': 'slide', 'aria-label': `${i + 1} of ${facts.length}`, 'aria-hidden': i !== index
-                    }, h('p', { className: 'home-eyebrow' }, fact.era), h('h2', null, fact.title), h('p', { className: 'fact-description' }, fact.description)))
-                ),
-                h('div', { className: 'facts-controls' },
-                    h('div', { className: 'fact-progress', role: 'group', 'aria-label': 'Choose a historical fact' }, facts.map((fact, i) =>
-                        h('button', { key: fact.title, type: 'button', className: 'fact-dot', 'aria-label': `Show fact ${i + 1}: ${fact.title}`, 'aria-current': i === index ? 'true' : 'false', 'aria-controls': 'factsCarousel', onClick: () => selectFact(i) })
-                    )),
-                    h('span', { id: 'factCounter', className: 'sr-only' }, `${index + 1} of ${facts.length}`),
-                    h('div', { className: 'fact-buttons' },
-                        control('previousFact', 'Previous fact', 'chevron-left', () => selectFact(index - 1)),
-                        control('pauseFacts', paused ? 'Resume facts' : 'Pause facts', paused ? 'play' : 'pause', () => setPaused(value => !value), paused),
-                        control('nextFact', 'Next fact', 'chevron-right', () => selectFact(index + 1))
-                    )
-                ),
-                h('p', { className: 'sr-only', role: 'status', 'aria-live': 'polite', 'aria-atomic': true }, announcement)
+        }, []);
+        return h('div', { className: 'facts-layout' },
+            h('span', { className: 'home-icon', 'aria-hidden': true },
+                h('svg', { className: 'icon' }, h('use', { href: '#icon-sparkles' }))
+            ),
+            h('div', { id: 'factsCarousel', className: 'facts-carousel', 'aria-live': 'off' },
+                facts.map((fact, i) => h('div', {
+                    key: fact.title, className: 'fact' + (i === index ? ' active' : ''),
+                    'aria-hidden': i !== index
+                }, h('p', { className: 'home-eyebrow' }, 'Did you know?'),
+                h('h2', null, fact.title), h('p', { className: 'fact-description' }, fact.description)))
             )
         );
     }
