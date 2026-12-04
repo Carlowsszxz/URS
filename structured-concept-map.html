@@ -3,131 +3,71 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Interactive Concept Map - RPH Learning Hub</title>
+    <meta name="description" content="Build a shared concept map of Philippine history. Add your contribution and explain how ideas connect.">
+    <title>Concept Map - RPH Interactive Learning Hub</title>
     <link rel="icon" href="Images/favicon.png" type="image/png">
-    <link rel="stylesheet" href="Styles/structured-concept-map.css">
-    <!-- Supabase CDN -->
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link rel="stylesheet" href="Styles/shared-app.css?v=6">
     <link rel="stylesheet" href="Styles/typography.css?v=4">
+    <link rel="stylesheet" href="Styles/structured-concept-map.css?v=2">
 </head>
-<body>
-    <div class="header">
-        <div class="header-content">
-            <div>
-                <h1>Interactive Concept Map</h1>
-                <p>Build connections and explore relationships</p>
-            </div>
-            <div class="header-actions">
-                <span id="userDisplay" class="user-display"></span>
-                <button class="btn-logout" onclick="logout()" title="Sign out">
-                    Logout
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <div class="container">
-        <!-- Map Selector Section -->
-        <div class="map-selector-section">
-            <label for="mapSelector">Choose a Topic:</label>
-            <select id="mapSelector" onchange="switchMap()">
-                <option value="">Loading topics...</option>
-            </select>
-            <span class="map-description" id="mapDescription"></span>
-        </div>
-
-        <div class="instructions">
-            <h3>Instructions:</h3>
-            <p><strong>Add one word</strong> related to the root concept. <strong>Choose which node to connect to</strong> for hierarchy. <strong>Add relationship labels</strong> to describe connections. <strong>Drag your node</strong> to organize. <strong>Right-click your word</strong> to edit/delete. You can only add <strong>ONE word per map</strong>!</p>
-        </div>
-
-        <div class="controls">
-            <button class="btn-back" onclick="window.location.href='interactive-tasks.html'">← Back</button>
-            <button class="btn-primary" onclick="openAddWordModal()">Add Related Word</button>
-            <button class="btn-refresh" onclick="refreshMapData()">Refresh</button>
-            <button class="btn-clear" onclick="clearAllNodes()">Delete My Word</button>
-            <div class="export-menu">
-                <button class="btn-export" onclick="toggleExportMenu()">Export ▼</button>
-                <div id="exportDropdown" class="export-dropdown">
-                    <button onclick="exportAsImage()">Export as Image (PNG)</button>
-                    <button onclick="exportAsJSON()">Export as JSON</button>
+<body class="concept-page">
+    <svg class="icon-definitions" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+        <symbol id="icon-exit" viewBox="0 0 24 24"><path d="M14 4h5v16h-5M3 12h12m-5-5 5 5-5 5"/></symbol>
+        <symbol id="icon-back" viewBox="0 0 24 24"><path d="M20 12H4m6-6-6 6 6 6"/></symbol>
+        <symbol id="icon-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+        <symbol id="icon-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+        <symbol id="icon-refresh" viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5M19 8a8 8 0 0 0-13-2l-2 3m1 7a8 8 0 0 0 13 2l2-3"/></symbol>
+        <symbol id="icon-fit" viewBox="0 0 24 24"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6"/></symbol>
+        <symbol id="icon-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></symbol>
+        <symbol id="icon-edit" viewBox="0 0 24 24"><path d="m15 4 5 5M4 20l5-1L21 7a2 2 0 0 0-5-5L4 14Z"/></symbol>
+        <symbol id="icon-trash" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></symbol>
+    </defs></svg>
+    <a class="skip-link" href="#mainContent">Skip to content</a>
+    <header class="header"><div class="header-container">
+        <a class="header-logo" href="home.html" aria-label="RPH Interactive Learning Hub home"><img class="header-logo-img" src="Images/favicon.png" width="40" height="40" alt=""><span class="header-title">RPH Interactive Learning Hub</span></a>
+        <button class="header-logout-btn icon-button" id="signOut" type="button" aria-label="Sign out" title="Sign out"><svg class="icon" aria-hidden="true"><use href="#icon-exit"/></svg></button>
+    </div></header>
+    <main id="mainContent" class="container" tabindex="-1">
+        <a class="back-link" href="interactive-tasks.html"><svg class="icon" aria-hidden="true"><use href="#icon-back"/></svg>Interactive tasks</a>
+        <div class="page-heading"><div><p class="eyebrow">Learn through connections</p><h1>Interactive concept map</h1><p>One idea from each learner. A bigger picture built together.</p></div><span class="activity-badge">Collaborative activity</span></div>
+        <section class="topic-panel" aria-label="Choose a concept map">
+            <div class="topic-select"><label for="mapSelector">Choose a topic</label><select id="mapSelector" disabled><option value="">Loading topics...</option></select></div>
+            <p id="mapDescription">Loading the available concept maps.</p>
+        </section>
+        <details class="instructions"><summary>How this activity works</summary><p>Add one word or short phrase per topic, connect it to the topic or another word, and explain the relationship. Select any word to learn more. You can edit, move, or delete only your own contribution. Each word can have up to 15 direct connections. Drag the empty canvas to pan, or use the zoom controls.</p></details>
+        <div class="error-banner" id="mapError" role="alert" hidden><span id="mapErrorText"></span><button id="retryLoad" type="button">Try again</button></div>
+        <div class="workspace">
+            <section class="map-panel" aria-labelledby="mapTitle">
+                <div class="map-toolbar"><div><h2 id="mapTitle">Concept map</h2><p><span id="nodeCount">0</span> contributions <span aria-hidden="true">&middot;</span> <span id="lastUpdated">Not yet loaded</span></p></div>
+                    <div class="toolbar-actions"><button class="secondary-button" id="refreshMap" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#icon-refresh"/></svg>Refresh</button><details class="export-menu" id="exportMenu"><summary class="secondary-button"><svg class="icon" aria-hidden="true"><use href="#icon-download"/></svg>Export</summary><div class="export-dropdown"><button id="exportPNG" type="button" disabled>Save as image (PNG)</button><button id="exportJSON" type="button" disabled>Save as data (JSON)</button></div></details></div>
                 </div>
-            </div>
-            <div class="node-count">
-                <span id="nodeCount">0</span> related words
-            </div>
-            <div class="last-updated">
-                <span id="lastUpdated">Last updated: Never</span>
-            </div>
+                <div class="map-container" id="mapViewport" aria-busy="true"><svg id="conceptMap" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 600" aria-label="Concept map. Select a word to see its details." role="group"></svg><div class="map-overlay" id="mapOverlay">Loading your map...</div></div>
+                <div class="map-bottom"><span id="mapHint">Select a word to view its connections.</span><div class="zoom-controls" role="group" aria-label="Map view"><button class="icon-button" id="zoomOut" type="button" aria-label="Zoom out" title="Zoom out"><svg class="icon" aria-hidden="true"><use href="#icon-minus"/></svg></button><button class="icon-button" id="fitMap" type="button" aria-label="Fit map to view" title="Fit map to view"><svg class="icon" aria-hidden="true"><use href="#icon-fit"/></svg></button><button class="icon-button" id="zoomIn" type="button" aria-label="Zoom in" title="Zoom in"><svg class="icon" aria-hidden="true"><use href="#icon-plus"/></svg></button></div></div>
+            </section>
+            <aside class="map-sidebar" aria-label="Contributions and word details">
+                <section class="sidebar-card contribution-card"><p class="eyebrow">Your contribution</p><h2 id="contributionTitle">Make a connection</h2><p id="contributionDescription">Add your idea to this topic. You can update it as your understanding grows.</p><button class="primary-button" id="addWord" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#icon-plus"/></svg><span id="addWordLabel">Add your word</span></button></section>
+                <section class="sidebar-card" id="nodeDetails" aria-labelledby="detailTitle"><p class="eyebrow">Selected idea</p><h2 id="detailTitle">The starting point</h2><p id="detailDescription">Select a word on the map or in the list below to explore its connection.</p><dl id="detailFields"></dl><div class="detail-actions" id="detailActions" hidden><button class="secondary-button" id="editWord" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-edit"/></svg>Edit</button><button class="secondary-button danger-button" id="deleteWord" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-trash"/></svg>Delete</button><button class="text-button" id="resetPosition" type="button">Reset position</button></div></section>
+                <details class="sidebar-card word-list-panel" open><summary>All contributions <span id="listCount">0</span></summary><p class="list-empty" id="listEmpty">No contributions yet. Start the conversation.</p><ul id="wordList" aria-label="Select a contribution"></ul></details>
+            </aside>
         </div>
-
-        <div class="map-container">
-            <svg id="conceptMap" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid meet">
-                <!-- SVG content will be generated by JavaScript -->
-            </svg>
-        </div>
-    </div>
-
-    <!-- Add Word Modal -->
-    <div id="addWordModal" class="modal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h2>Add Related Word</h2>
-                <button class="close-btn" onclick="closeAddWordModal()">&times;</button>
-            </div>
-            <div class="modal-body">
-                <div class="modal-guidance">
-                    <div class="info-banner">
-                        <span class="info-icon">💡</span>
-                        <div class="info-text">
-                            <strong>Choose wisely!</strong> Each node can connect to a maximum of <strong>15 words</strong>. 
-                            Building hierarchical connections (connecting to related words rather than just the root) creates a richer, more organized concept map.
-                        </div>
-                    </div>
-                </div>
-                
-                <label for="relatedWord">Enter a word related to "<span id="modalRootWord">Philippine History</span>":</label>
-                <input type="text" id="relatedWord" placeholder="e.g., Revolution, Heroes, Independence" autofocus>
-                
-                <div class="connection-select">
-                    <label for="parentNode">Connect to:</label>
-                    <select id="parentNode" onchange="updateParentCapacityInfo()">
-                        <option value="root">Root (Center)</option>
-                    </select>
-                    <div id="capacityInfo" class="capacity-info"></div>
-                </div>
-
-                <div class="relationship-input">
-                    <label for="relationshipLabel">Relationship label (optional):</label>
-                    <input type="text" id="relationshipLabel" placeholder="e.g., caused by, led to, part of">
-                </div>
-                
-                <div class="color-options">
-                    <div>
-                        <label>Choose a color (optional):</label>
-                        <div style="display: flex; gap: 10px;">
-                            <div class="color-option selected" data-color="#4A90E2" style="background: #4A90E2;" onclick="selectColor(this)"></div>
-                            <div class="color-option" data-color="#2E7D32" style="background: #2E7D32;" onclick="selectColor(this)"></div>
-                            <div class="color-option" data-color="#E53935" style="background: #E53935;" onclick="selectColor(this)"></div>
-                            <div class="color-option" data-color="#F57C00" style="background: #F57C00;" onclick="selectColor(this)"></div>
-                            <div class="color-option" data-color="#5E35B1" style="background: #5E35B1;" onclick="selectColor(this)"></div>
-                            <div class="color-option" data-color="#00897B" style="background: #00897B;" onclick="selectColor(this)"></div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="modal-footer">
-                <button class="btn-cancel" onclick="closeAddWordModal()">Cancel</button>
-                <button class="btn-add" onclick="addRelatedWord()">Add Word</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Supabase Configuration -->
+        <p class="page-note">Explore the relationships. Question the connections. Build your understanding.</p>
+    </main>
+    <p id="mapStatus" class="map-status" role="status" aria-live="polite" aria-atomic="true"></p>
+    <dialog id="addWordModal" aria-labelledby="wordDialogTitle"><form id="wordForm">
+        <div class="modal-header"><div><p class="eyebrow" id="modalRootWord">Your idea</p><h2 id="wordDialogTitle">Add your word</h2></div><button class="icon-button close-btn" id="closeWordDialog" type="button" aria-label="Close dialog">&times;</button></div>
+        <div class="modal-body"><p class="form-guidance">One contribution per topic. Choose a meaningful connection and tell us how the ideas relate.</p><p class="form-error" id="formError" role="alert" hidden></p>
+            <label for="relatedWord">Word or short phrase</label><input id="relatedWord" name="word" type="text" maxlength="100" required placeholder="e.g., Independence" autocomplete="off">
+            <label for="parentNode">Connect to</label><select id="parentNode" required></select><p id="capacityInfo" class="field-help"></p>
+            <label for="relationshipLabel">Relationship <span class="optional">(optional)</span></label><input id="relationshipLabel" name="relationship" maxlength="100" placeholder="e.g., led to, inspired, part of" autocomplete="off">
+            <fieldset class="color-options"><legend>Node color</legend><div class="color-swatches">
+                <button type="button" class="color-option selected" data-color="#7d3537" style="--swatch:#7d3537" aria-label="Burgundy" aria-pressed="true"></button><button type="button" class="color-option" data-color="#193f68" style="--swatch:#193f68" aria-label="Navy" aria-pressed="false"></button><button type="button" class="color-option" data-color="#52735b" style="--swatch:#52735b" aria-label="Forest green" aria-pressed="false"></button><button type="button" class="color-option" data-color="#86612d" style="--swatch:#86612d" aria-label="Ochre" aria-pressed="false"></button><button type="button" class="color-option" data-color="#685675" style="--swatch:#685675" aria-label="Plum" aria-pressed="false"></button>
+            </div></fieldset>
+        </div><div class="modal-footer"><button class="secondary-button" id="cancelWordDialog" type="button">Cancel</button><button class="primary-button" id="saveWord" type="submit">Add word</button></div>
+    </form></dialog>
+    <dialog id="deleteWordModal" aria-labelledby="deleteDialogTitle"><form id="deleteForm"><div class="modal-header"><h2 id="deleteDialogTitle">Delete your contribution?</h2></div><div class="modal-body"><p id="deleteDescription"></p><p class="form-error" id="deleteError" role="alert" hidden></p></div><div class="modal-footer"><button class="secondary-button" id="cancelDelete" type="button">Keep word</button><button class="primary-button" id="confirmDelete" type="submit">Delete word</button></div></form></dialog>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="JS/supabase-config.js"></script>
-    <!-- Database Helper -->
-    <script src="JS/concept-map-db.js"></script>
-    <!-- Main Script -->
-    <script src="JS/structured-concept-map.js"></script>
+    <script src="JS/concept-map-db.js?v=2"></script>
+    <script src="JS/structured-concept-map.js?v=2"></script>
 </body>
 </html>

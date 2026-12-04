@@ -1,0 +1,68 @@
+Structured concept map: logic and system design repair
+Date: 2026-12-05 (Asia/Manila)
+Checkpoint: 9e23785
+
+Problems found
+- Delayed topic requests could overwrite the newly selected topic.
+- Failed node reads replaced the loaded map with an empty array.
+- Root coordinates were captured before the SVG size/center was updated.
+- All nodes could be dragged locally, although only owned moves were persisted.
+- A right-click confirmation mapped Cancel to Delete.
+- Refresh depended on an implicit global event; repeated submissions were unlocked.
+- Parent edits could create cycles; malformed saved graphs recursed indefinitely.
+- Zero positions were treated as missing. Position-only updates could reset links.
+- JSON omitted node IDs; PNG lost styles and clipped the bottom after its heading.
+- Legacy gradients, oversized controls, emojis, and separate header diverged from
+  the shared system typography and palette.
+
+Implemented behavior
+- Keep the existing Supabase tables, view, unique user/topic constraint, and RLS.
+  No database schema or production data was changed.
+- Load topics with visible loading, empty, error, and retry states. Retain the last
+  loaded map when refresh fails. Request generations reject stale topic responses.
+- Preserve one contribution per user/topic. An existing contribution changes the
+  add action to Edit your word. Use a normal form for words, connections, labels,
+  and colors, and a separate explicit delete confirmation with Keep word.
+- Validate fresh data before writes: ownership, normalized duplicate/root words,
+  parent availability, self/descendant cycles, and 15 direct connections. Exclude
+  the current edge when editing at capacity. Lock repeated saves and topic changes.
+- Normalize legacy cycles/orphans for display without rewriting saved rows. Check
+  original saved links when validating descendants so repaired display links do
+  not allow a new cycle.
+- Lay out a stable hierarchy with directional connectors, wrapped words, readable
+  attribution, selectable details, a word list, fit/zoom, and canvas panning.
+- Only owned words can be moved. Mouse, touch, and arrow-key movement use owner
+  filters. Failed moves roll back; cancel/reset preserves existing connections.
+- Preserve numeric zero coordinates. Partial updates send only supplied fields.
+  Returning writes detect missing/denied rows instead of reporting false success.
+- Refresh every 30 seconds while visible and idle. Never replace an open edit form,
+  an in-progress move, or an in-progress save.
+- Export full maps with IDs and parent references in JSON. PNG snapshots inline
+  computed SVG styles, fit all nodes, reserve heading space, and release URLs.
+- Reuse shared-app.css and typography.css. Scope the standalone editor styles;
+  use the compact brand header, local SVG icons, burgundy controls, ivory surfaces,
+  restrained borders, native dialogs, keyboard focus, and responsive panels.
+
+Verification
+- tests/concept-map.cjs runs the real page and database helper with mocked data.
+- Eight widths: 320, 375, 600, 768, 1024, 1280, 1440, 1920px; no page overflow,
+  fit view contains all nodes; inspect desktop, tablet, and mobile screenshots.
+- Add/edit/delete, ownership guards, one contribution, duplicate/root words,
+  descendant/cycle validation, full connections, failed reads/writes, cancellation,
+  duplicate submit locking, retained positions/connections, zero coordinates.
+- Mouse and real browser touch events, failed-move rollback, keyboard selection,
+  word-list focus, readable selected-word view, and auto-refresh/edit protection.
+- Download/parse JSON and validate references; download and visually inspect PNG.
+- Stale topic responses, root-only maps, missing topics, node-read/topic-read errors,
+  retries, signed-out redirect, JavaScript syntax, UTF-8, and whitespace checks.
+- Existing local URL responds HTTP 200 and serves the updated workspace.
+- Production identities, database policies, and concurrent cross-client writes
+  were not exercised; persisted-data verification uses fixtures.
+
+Manual review
+1. Open structured-concept-map.html while signed in and choose a topic.
+2. Add your word and relationship; edit it, then refresh to check persistence.
+3. Select another learner's word: edit/delete must be absent and movement blocked.
+4. Move your word, use zoom/fit, and inspect the selected details and word list.
+5. Cancel a deletion, then confirm one if desired. Other contributions remain.
+6. Download JSON/PNG and resize through mobile and desktop layouts.

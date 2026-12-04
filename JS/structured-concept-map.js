@@ -1,1109 +1,555 @@
-// Global variables
+// Concept-map state, ownership, and asynchronous topic loading.
+'use strict';
+const MAX_CHILDREN_PER_PARENT = 15;
+const SVG_NS = 'http://www.w3.org/2000/svg';
 let currentUser = null;
 let currentUserName = '';
 let currentMapId = null;
 let availableMaps = [];
-let autoRefreshInterval = null;
-let lastNodeCount = 0;
-
-// Configuration
-const MAX_CHILDREN_PER_PARENT = 15;
-
-let conceptMapData = {
-    rootWord: "Philippine History",
-    nodes: [],
-    centerX: 500,
-    centerY: 300,
-    rootRadius: 80,
-    nodeRadius: 60
+let conceptMapData = { rootWord: 'Concept map', nodes: [] };
+const mapState = {
+    loadedMapId: null, loading: false, saving: false, request: 0,
+    selectedId: 'root', positions: new Map(), bounds: null, camera: null,
+    drag: null, editId: null, deleteId: null, noticeTimer: null, autoRefresh: null
 };
-
-let selectedColor = '#4A90E2';
-let draggedNode = null;
-let isDragging = false;
-let dragOffset = { x: 0, y: 0 };
-
-// ==================== AUTHENTICATION ====================
-
-// Check authentication on page load
+const byId = id => document.getElementById(id);
+const ownNode = () => conceptMapData.nodes.find(node => node.userId === currentUser?.id);
+const owns = node => Boolean(node && currentUser?.id && node.userId === currentUser.id);
+const ready = () => Boolean(currentUser && currentMapId && mapState.loadedMapId === currentMapId);
+const blocked = () => mapState.loading || mapState.saving || Boolean(mapState.drag);
+const safeColor = color => /^#[0-9a-f]{6}$/i.test(color || '') ? color : '#7d3537';
+const cleanWord = value => String(value || '').trim().replace(/\s+/g, ' ');
+const sameWord = value => cleanWord(value).normalize('NFKC').toLocaleLowerCase();
+function notify(message) {
+    clearTimeout(mapState.noticeTimer);
+    byId('mapStatus').textContent = message;
+    mapState.noticeTimer = setTimeout(() => { byId('mapStatus').textContent = ''; }, 6000);
+}
+function showError(message) {
+    byId('mapErrorText').textContent = message;
+    byId('mapError').hidden = !message;
+}
+function formError(message, id = 'formError') {
+    byId(id).textContent = message;
+    byId(id).hidden = !message;
+}
+function syncControls() {
+    const unavailable = !ready() || blocked();
+    const mine = ready() ? ownNode() : null;
+    byId('addWord').disabled = unavailable;
+    byId('addWordLabel').textContent = mine ? 'Edit your word' : 'Add your word';
+    byId('contributionTitle').textContent = mine ? mine.word : 'Make a connection';
+    byId('contributionDescription').textContent = mine ? 'Your idea is on the map. Select it to see its connection, or edit it here.' : 'Add your idea to this topic. You can update it as your understanding grows.';
+    byId('mapSelector').disabled = mapState.saving || Boolean(mapState.drag) || !availableMaps.length;
+    byId('refreshMap').disabled = !currentMapId || blocked();
+    ['exportJSON', 'exportPNG', 'fitMap', 'zoomIn', 'zoomOut', 'editWord', 'deleteWord', 'resetPosition'].forEach(id => { byId(id).disabled = unavailable; });
+    ['saveWord', 'confirmDelete', 'closeWordDialog', 'cancelWordDialog', 'cancelDelete', 'relatedWord', 'parentNode', 'relationshipLabel'].forEach(id => { byId(id).disabled = mapState.saving; });
+    byId('wordForm').querySelectorAll('.color-option').forEach(button => { button.disabled = mapState.saving; });
+    byId('saveWord').textContent = mapState.saving ? 'Saving...' : (mapState.editId ? 'Save changes' : 'Add word');
+    byId('confirmDelete').textContent = mapState.saving ? 'Deleting...' : 'Delete word';
+    byId('mapViewport').setAttribute('aria-busy', String(mapState.loading));
+}
 async function checkAuthentication() {
     try {
-        const { data: { user }, error } = await window.supabaseClient.auth.getUser();
-        
-        if (error || !user) {
-            // Not authenticated, redirect to login
-            window.location.href = 'index.html';
-            return false;
+        const { data, error } = await window.supabaseClient.auth.getUser();
+        if (error || !data?.user) throw new Error('Sign in required');
+        currentUser = data.user;
+        currentUserName = currentUser.user_metadata?.full_name || currentUser.email || 'Learner';
+        return true;
+    } catch (error) { window.location.href = 'index.html'; return false; }
+}
+async function logout() {
+    byId('signOut').disabled = true;
+    try {
+        localStorage.clear(); sessionStorage.clear();
+        await window.supabaseClient.auth.signOut({ scope: 'global' });
+    } catch { console.warn('Sign-out could not reach the server. Local session data was cleared.'); } finally { window.location.href = 'index.html'; }
+}
+function readSavedTopic() {
+    try { return localStorage.getItem('currentMapId'); } catch { return null; }
+}
+async function loadAvailableMaps() {
+    byId('mapOverlay').hidden = false;
+    byId('mapOverlay').textContent = 'Loading your map...';
+    const result = await ConceptMapDB.getConceptMaps();
+    if (!result.success) {
+        showError('Topics could not be loaded. Please try again.');
+        byId('mapSelector').replaceChildren(new Option('Unable to load topics', ''));
+        byId('mapOverlay').textContent = 'Your map will appear here when the connection is restored.';
+        syncControls(); return;
+    }
+    availableMaps = (result.data || []).filter(map => map.id && map.root_word);
+    byId('mapSelector').replaceChildren(...availableMaps.map(map => new Option(map.root_word, String(map.id))));
+    if (!availableMaps.length) {
+        currentMapId = null; showError('');
+        byId('mapSelector').append(new Option('No topics available', ''));
+        byId('mapDescription').textContent = 'No active concept maps are available yet.';
+        byId('mapOverlay').textContent = 'There are no active topics yet. Please check back later.';
+        syncControls(); return;
+    }
+    const saved = readSavedTopic();
+    byId('mapSelector').value = availableMaps.some(map => String(map.id) === saved) ? saved : String(availableMaps[0].id);
+    await switchMap();
+}
+async function switchMap() {
+    if (mapState.saving || mapState.drag) return;
+    byId('addWordModal').close(); byId('deleteWordModal').close();
+    currentMapId = byId('mapSelector').value;
+    mapState.request++; mapState.loadedMapId = null; mapState.selectedId = 'root'; mapState.camera = null;
+    conceptMapData.nodes = [];
+    const topic = availableMaps.find(map => String(map.id) === currentMapId);
+    conceptMapData.rootWord = topic?.root_word || 'Concept map';
+    byId('mapTitle').textContent = conceptMapData.rootWord;
+    byId('mapDescription').textContent = topic?.description || 'Connect ideas and explore this topic together.';
+    byId('lastUpdated').textContent = 'Not yet loaded';
+    byId('conceptMap').replaceChildren();
+    byId('mapOverlay').hidden = false; byId('mapOverlay').textContent = 'Loading this topic...';
+    showError(''); updateSidebar();
+    try { localStorage.setItem('currentMapId', currentMapId); } catch { /* Selection works without storage. */ }
+    await loadMapData(false, true);
+}
+// Repair invalid legacy links for display only; never rewrite other learners' rows.
+function normaliseNodes(rows) {
+    const nodes = []; const ids = new Set();
+    for (const row of rows || []) {
+        if (!row.id || ids.has(String(row.id))) continue;
+        ids.add(String(row.id));
+        const x = row.position_x == null ? NaN : Number(row.position_x);
+        const y = row.position_y == null ? NaN : Number(row.position_y);
+        nodes.push({
+            id: String(row.id), word: cleanWord(row.word) || 'Untitled idea', color: safeColor(row.color),
+            parentId: row.parent_id ? String(row.parent_id) : 'root', savedParentId: row.parent_id ? String(row.parent_id) : 'root', relationship: String(row.relationship_label || ''),
+            addedBy: row.user_name || (row.user_id === currentUser?.id ? currentUserName : 'Learner'),
+            userId: row.user_id, createdAt: row.created_at,
+            customPosition: Number.isFinite(x) && Number.isFinite(y) && Math.abs(x) <= 20000 && Math.abs(y) <= 20000 ? { x, y } : null
+        });
+    }
+    const lookup = new Map(nodes.map(node => [node.id, node])); let repaired = false;
+    for (const node of nodes) {
+        const seen = new Set([node.id]); let parent = node.parentId;
+        while (parent !== 'root') {
+            if (seen.has(parent) || !lookup.has(parent)) { node.parentId = 'root'; repaired = true; break; }
+            seen.add(parent); parent = lookup.get(parent).parentId;
         }
-        
-        currentUser = user;
-        currentUserName = user.user_metadata?.full_name || user.email || 'Student';
-        
-        // Display user info in header
-        const userDisplay = document.getElementById('userDisplay');
-        if (userDisplay) {
-            userDisplay.textContent = `👤 ${currentUserName}`;
-        }
-        
+    }
+    return { nodes, repaired };
+}
+async function loadMapData(isRefresh = false, force = false) {
+    if (!currentMapId || (!force && (mapState.loading || mapState.drag))) return false;
+    const mapId = currentMapId; const request = ++mapState.request;
+    mapState.loading = true; syncControls();
+    try {
+        const result = await ConceptMapDB.getMapNodes(mapId);
+        if (request !== mapState.request || mapId !== currentMapId) return false;
+        if (!result.success) throw new Error(result.error || 'Unable to load words');
+        const data = normaliseNodes(result.data);
+        conceptMapData.nodes = data.nodes; mapState.loadedMapId = mapId;
+        if (!data.nodes.some(node => node.id === mapState.selectedId)) mapState.selectedId = 'root';
+        byId('mapOverlay').hidden = true;
+        byId('lastUpdated').textContent = 'Updated ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        showError(''); renderMap(!isRefresh || !mapState.camera); updateSidebar();
+        if (data.repaired) notify('Some disconnected words are shown under the topic so you can still explore them.');
         return true;
     } catch (error) {
-        console.error('Authentication error:', error);
-        window.location.href = 'index.html';
+        if (request === mapState.request && mapId === currentMapId) {
+            showError(ready() ? 'The map could not be refreshed. Your last loaded map is still shown.' : 'This map could not be loaded. Please try again.');
+            if (!ready()) byId('mapOverlay').textContent = 'Unable to load this map. Use Try again above.';
+        }
         return false;
-    }
+    } finally { if (request === mapState.request) { mapState.loading = false; syncControls(); } }
+}
+function getChildrenCount(parentId, excludeId = null, nodes = conceptMapData.nodes) {
+    return nodes.filter(node => node.parentId === parentId && node.id !== excludeId).length;
+}
+function descendants(id, nodes = conceptMapData.nodes) {
+    const found = new Set(); const queue = [id];
+    for (let i = 0; i < queue.length; i++) for (const node of nodes) if ((node.savedParentId ?? node.parentId) === queue[i] && !found.has(node.id)) { found.add(node.id); queue.push(node.id); }
+    return found;
 }
 
-// Logout function
-async function logout() {
-    try {
-        await window.supabaseClient.auth.signOut();
-        localStorage.removeItem('userEmail');
-        localStorage.removeItem('conceptMapData');
-        window.location.href = 'index.html';
-    } catch (error) {
-        console.error('Logout error:', error);
-        window.location.href = 'index.html';
-    }
-}
-
-// ==================== MAP MANAGEMENT ====================
-
-// Load available concept maps from database
-async function loadAvailableMaps() {
-    try {
-        const result = await ConceptMapDB.getConceptMaps();
-        
-        if (!result.success) {
-            throw new Error(result.error || 'Failed to load maps');
-        }
-        
-        availableMaps = result.data || [];
-        
-        const selector = document.getElementById('mapSelector');
-        selector.innerHTML = '';
-        
-        if (availableMaps.length === 0) {
-            selector.innerHTML = '<option value="">No topics available</option>';
-            return;
-        }
-        
-        // Populate dropdown
-        availableMaps.forEach(map => {
-            const option = document.createElement('option');
-            option.value = map.id;
-            option.textContent = map.root_word;
-            option.dataset.description = map.description || '';
-            selector.appendChild(option);
-        });
-        
-        // Select first map by default or last selected
-        const savedMapId = localStorage.getItem('currentMapId');
-        if (savedMapId && availableMaps.some(m => m.id === savedMapId)) {
-            currentMapId = savedMapId;
-            selector.value = savedMapId;
+// Stable tree layout: children occupy separate rows and parents sit between them.
+function calculateLayout() {
+    const children = new Map([['root', []]]);
+    conceptMapData.nodes.forEach(node => { children.set(node.id, []); });
+    conceptMapData.nodes.forEach(node => { children.get(node.parentId)?.push(node.id); });
+    const positions = new Map(); const stack = [{ id: 'root', depth: 0, visited: false }]; let leaf = 0;
+    while (stack.length) {
+        const item = stack.pop(); const branch = children.get(item.id) || [];
+        if (!item.visited && branch.length) {
+            stack.push({ ...item, visited: true });
+            for (let i = branch.length - 1; i >= 0; i--) stack.push({ id: branch[i], depth: item.depth + 1, visited: false });
         } else {
-            currentMapId = availableMaps[0].id;
-            selector.value = currentMapId;
+            const y = branch.length ? (positions.get(branch[0]).y + positions.get(branch[branch.length - 1]).y) / 2 : 110 + leaf++ * 150;
+            positions.set(item.id, { x: 150 + item.depth * 320, y });
         }
-        
-        // Update description
-        updateMapDescription();
-        
-        // Load the selected map
-        await loadMapData();
-        
-    } catch (error) {
-        console.error('Error loading maps:', error);
-        const selector = document.getElementById('mapSelector');
-        selector.innerHTML = '<option value="">Error loading topics</option>';
     }
+    conceptMapData.nodes.forEach(node => { if (node.customPosition) positions.set(node.id, { ...node.customPosition }); });
+    mapState.positions = positions;
+    const points = [...positions.values()];
+    const left = Math.min(...points.map(p => p.x)) - 160; const top = Math.min(...points.map(p => p.y)) - 100;
+    const right = Math.max(...points.map(p => p.x)) + 160; const bottom = Math.max(...points.map(p => p.y)) + 100;
+    mapState.bounds = { x: left, y: top, width: Math.max(500, right - left), height: Math.max(300, bottom - top) };
 }
-
-// Update map description display
-function updateMapDescription() {
-    const selector = document.getElementById('mapSelector');
-    const selectedOption = selector.options[selector.selectedIndex];
-    const description = selectedOption?.dataset.description || '';
-    
-    document.getElementById('mapDescription').textContent = description;
+function svgElement(tag, attrs = {}, text) {
+    const element = document.createElementNS(SVG_NS, tag);
+    for (const [key, value] of Object.entries(attrs)) element.setAttribute(key, String(value));
+    if (text != null) element.textContent = text;
+    return element;
 }
-
-// Switch to a different map
-async function switchMap() {
-    const selector = document.getElementById('mapSelector');
-    currentMapId = selector.value;
-    
-    if (!currentMapId) return;
-    
-    // Save selection
-    localStorage.setItem('currentMapId', currentMapId);
-    
-    // Update description
-    updateMapDescription();
-    
-    // Load the new map data
-    await loadMapData();
+function wrapText(value, length = 22, maximum = 3) {
+    const words = String(value).split(/\s+/); const lines = []; let line = '';
+    for (let word of words) {
+        while (word.length > length) {
+            if (line) { lines.push(line); line = ''; }
+            lines.push(word.slice(0, length)); word = word.slice(length);
+        }
+        if (line && line.length + word.length + 1 > length) { lines.push(line); line = ''; }
+        line += (line ? ' ' : '') + word;
+    }
+    if (line) lines.push(line);
+    if (lines.length > maximum) { lines.length = maximum; lines[maximum - 1] = lines[maximum - 1].slice(0, length - 3) + '...'; }
+    return lines;
 }
-
-// Load data for the current map
-async function loadMapData(isRefresh = false) {
-    if (!currentMapId) return;
-    
-    try {
-        // Find the selected map
-        const selectedMap = availableMaps.find(m => m.id === currentMapId);
-        if (!selectedMap) return;
-        
-        // Update root word
-        conceptMapData.rootWord = selectedMap.root_word;
-        document.getElementById('modalRootWord').textContent = conceptMapData.rootWord;
-        
-        // Load nodes from database
-        const result = await ConceptMapDB.getMapNodes(currentMapId);
-        
-        if (!result.success) {
-            console.error('Error loading nodes:', result.error);
-            conceptMapData.nodes = [];
+function drawNode(id, word, person, color, position, root = false) {
+    const own = !root && owns(conceptMapData.nodes.find(node => node.id === id));
+    const group = svgElement('g', { class: 'map-node' + (own ? ' own-node' : '') + (id === mapState.selectedId ? ' selected' : ''), 'data-node-id': id, tabindex: '0', role: 'button', 'aria-label': root ? word + ', topic' : word + ', ' + (own ? 'your contribution' : 'by ' + person), 'aria-pressed': id === mapState.selectedId });
+    const { x, y } = position; const width = root ? 220 : 210;
+    group.append(svgElement('title', {}, word + (root ? '' : ' - ' + person)));
+    group.append(svgElement('rect', { class: 'node-shape', x: x - width / 2, y: y - 54, width, height: 108, rx: 7, fill: root ? '#7d3537' : '#fffdf9', stroke: root ? '#603033' : '#ded2c5' }));
+    if (!root) group.append(svgElement('rect', { x: x - width / 2 + 10, y: y - 38, width: 4, height: 76, rx: 2, fill: color }));
+    const lines = wrapText(word, root ? 23 : 21, 3);
+    const text = svgElement('text', { x, y: y - (lines.length - 1) * 9 - (root ? 0 : 8), 'text-anchor': 'middle', 'dominant-baseline': 'middle', fill: root ? '#fffdf9' : '#3e2118', 'font-size': 16, 'font-weight': 600 });
+    lines.forEach((line, i) => text.append(svgElement('tspan', { x, dy: i ? 19 : 0 }, line)));
+    group.append(text);
+    if (!root) {
+        const byline = own ? 'Your contribution' : person;
+        group.append(svgElement('text', { x, y: y + 36, 'text-anchor': 'middle', fill: '#756860', 'font-size': 12 }, byline.length > 25 ? byline.slice(0, 22) + '...' : byline));
+    }
+    return group;
+}
+function renderMap(fit = false) {
+    calculateLayout(); const svg = byId('conceptMap'); const defs = svgElement('defs');
+    const marker = svgElement('marker', { id: 'edge-arrow', viewBox: '0 0 10 10', refX: 8, refY: 5, markerWidth: 6, markerHeight: 6, orient: 'auto-start-reverse' });
+    marker.append(svgElement('path', { d: 'M 0 0 L 10 5 L 0 10 z', fill: '#b2a08f' })); defs.append(marker);
+    const fragment = document.createDocumentFragment(); fragment.append(defs);
+    const edges = svgElement('g', { 'aria-hidden': 'true' });
+    for (const node of conceptMapData.nodes) {
+        const parent = mapState.positions.get(node.parentId) || mapState.positions.get('root');
+        const position = mapState.positions.get(node.id);
+        const dx = position.x - parent.x; const dy = position.y - parent.y;
+        let path;
+        if (Math.abs(dx) >= 260 || Math.abs(dy) < 115) {
+            const direction = dx >= 0 ? 1 : -1;
+            const startX = parent.x + (node.parentId === 'root' ? 110 : 105) * direction;
+            const endX = position.x - 112 * direction; const middle = (startX + endX) / 2;
+            path = `M${startX},${parent.y} C${middle},${parent.y} ${middle},${position.y} ${endX},${position.y}`;
         } else {
-            const previousCount = conceptMapData.nodes.length;
-            
-            // Convert database format to app format
-            conceptMapData.nodes = (result.data || []).map(dbNode => ({
-                id: dbNode.id,
-                word: dbNode.word,
-                color: dbNode.color || '#4A90E2',
-                parentId: dbNode.parent_id || 'root',
-                relationship: dbNode.relationship_label || '',
-                addedBy: dbNode.user_name || 'Unknown',
-                userId: dbNode.user_id,
-                createdAt: dbNode.created_at,
-                customPosition: dbNode.position_x && dbNode.position_y ? {
-                    x: parseFloat(dbNode.position_x),
-                    y: parseFloat(dbNode.position_y)
-                } : null
-            }));
-            
-            // Show notification if new nodes added during refresh
-            if (isRefresh && conceptMapData.nodes.length > previousCount) {
-                const newCount = conceptMapData.nodes.length - previousCount;
-                showRefreshNotification(`${newCount} new word${newCount > 1 ? 's' : ''} added!`);
-            }
+            const direction = dy >= 0 ? 1 : -1;
+            const startY = parent.y + 54 * direction; const endY = position.y - 62 * direction;
+            const middle = (startY + endY) / 2;
+            path = `M${parent.x},${startY} C${parent.x},${middle} ${position.x},${middle} ${position.x},${endY}`;
         }
-        
-        // Update last updated timestamp
-        updateLastUpdatedTime();
-        
-        // Redraw the map
-        initMap();
-        
-    } catch (error) {
-        console.error('Error loading map data:', error);
-        if (!isRefresh) {
-            alert('Failed to load map data. Please try again.');
-        }
-    }
-}
-
-// ==================== REFRESH FUNCTIONALITY ====================
-
-// Update the last updated timestamp display
-function updateLastUpdatedTime() {
-    const now = new Date();
-    const timeString = now.toLocaleTimeString('en-US', { 
-        hour: '2-digit', 
-        minute: '2-digit',
-        second: '2-digit'
-    });
-    document.getElementById('lastUpdated').textContent = `Last updated: ${timeString}`;
-}
-
-// Show refresh notification
-function showRefreshNotification(message) {
-    // Create temporary notification element
-    const notification = document.createElement('div');
-    notification.className = 'refresh-notification';
-    notification.textContent = message;
-    document.body.appendChild(notification);
-    
-    // Show with animation
-    setTimeout(() => notification.classList.add('show'), 10);
-    
-    // Hide and remove after 3 seconds
-    setTimeout(() => {
-        notification.classList.remove('show');
-        setTimeout(() => notification.remove(), 300);
-    }, 3000);
-}
-
-// Manual refresh function
-async function refreshMapData() {
-    const btn = event?.target;
-    if (btn) {
-        btn.disabled = true;
-        btn.innerHTML = 'Refreshing...';
-    }
-    
-    await loadMapData(true);
-    
-    if (btn) {
-        btn.disabled = false;
-        btn.innerHTML = 'Refresh';
-    }
-}
-
-// Start auto-refresh every 30 seconds
-function startAutoRefresh() {
-    // Clear any existing interval
-    if (autoRefreshInterval) {
-        clearInterval(autoRefreshInterval);
-    }
-    
-    // Set up new interval
-    autoRefreshInterval = setInterval(async () => {
-        await loadMapData(true);
-    }, 30000); // 30 seconds
-}
-
-// Stop auto-refresh
-function stopAutoRefresh() {
-    if (autoRefreshInterval) {
-        clearInterval(autoRefreshInterval);
-        autoRefreshInterval = null;
-    }
-}
-// ==================== NODE LIMIT MANAGEMENT ====================
-
-// Get count of children for a specific parent node
-function getChildrenCount(parentId) {
-    if (parentId === 'root') {
-        // Count nodes directly connected to root
-        return conceptMapData.nodes.filter(node => 
-            !node.parentId || node.parentId === 'root'
-        ).length;
-    } else {
-        // Count nodes connected to this specific parent
-        return conceptMapData.nodes.filter(node => 
-            node.parentId === parentId
-        ).length;
-    }
-}
-// Initialize the concept map
-function initMap() {
-    const svg = document.getElementById('conceptMap');
-    const { centerX, centerY, rootRadius, nodes } = conceptMapData;
-
-    // Dynamically adjust SVG viewBox based on number of nodes
-    let viewBoxWidth = 1000;
-    let viewBoxHeight = 600;
-    
-    if (nodes.length > 8) {
-        viewBoxWidth = 1200;
-        viewBoxHeight = 800;
-    }
-    if (nodes.length > 12) {
-        viewBoxWidth = 1400;
-        viewBoxHeight = 1000;
-    }
-    
-    svg.setAttribute('viewBox', `0 0 ${viewBoxWidth} ${viewBoxHeight}`);
-    
-    // Adjust center position for larger viewBox
-    conceptMapData.centerX = viewBoxWidth / 2;
-    conceptMapData.centerY = viewBoxHeight / 2;
-
-    // Clear existing content
-    svg.innerHTML = '';
-
-    // Draw connection lines first (so they appear behind nodes)
-    drawConnections(svg);
-
-    // Draw child nodes
-    drawChildNodes(svg);
-
-    // Create root node group
-    const rootGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-    rootGroup.classList.add('node');
-
-    // Create root circle
-    const rootCircle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-    rootCircle.setAttribute('cx', centerX);
-    rootCircle.setAttribute('cy', centerY);
-    rootCircle.setAttribute('r', rootRadius);
-    rootCircle.classList.add('root-node');
-    
-    // Add capacity indicator for root node
-    const rootChildCount = getChildrenCount('root');
-    if (rootChildCount >= MAX_CHILDREN_PER_PARENT) {
-        // Full capacity - red border
-        rootCircle.setAttribute('stroke', '#D32F2F');
-        rootCircle.setAttribute('stroke-width', '4');
-    } else if (rootChildCount >= 12) {
-        // Approaching capacity - orange border
-        rootCircle.setAttribute('stroke', '#F57C00');
-        rootCircle.setAttribute('stroke-width', '4');
-    }
-
-    // Create root text
-    const rootText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-    rootText.setAttribute('x', centerX);
-    rootText.setAttribute('y', centerY);
-    rootText.classList.add('node-text');
-    
-    // Split text into multiple lines if too long
-    const words = conceptMapData.rootWord.split(' ');
-    if (words.length > 2) {
-        const line1 = document.createElementNS('http://www.w3.org/2000/svg', 'tspan');
-        line1.setAttribute('x', centerX);
-        line1.setAttribute('dy', '-0.3em');
-        line1.textContent = words.slice(0, Math.ceil(words.length / 2)).join(' ');
-        
-        const line2 = document.createElementNS('http://www.w3.org/2000/svg', 'tspan');
-        line2.setAttribute('x', centerX);
-        line2.setAttribute('dy', '1.2em');
-        line2.textContent = words.slice(Math.ceil(words.length / 2)).join(' ');
-        
-        rootText.appendChild(line1);
-        rootText.appendChild(line2);
-    } else {
-        rootText.textContent = conceptMapData.rootWord;
-        rootText.setAttribute('dy', '0.35em');
-    }
-
-    // Append elements to group
-    rootGroup.appendChild(rootCircle);
-    rootGroup.appendChild(rootText);
-
-    // Append group to SVG
-    svg.appendChild(rootGroup);
-    
-    // Add capacity badge for root if it has children (reuse rootChildCount from above)
-    if (rootChildCount > 0) {
-        addCapacityBadge(svg, centerX + rootRadius - 15, centerY - rootRadius + 15, rootChildCount);
-    }
-
-    // Add decorative elements (corner accents)
-    addDecorativeElements(svg);
-
-    // Update node count
-    updateNodeCount();
-}
-
-function drawConnections(svg) {
-    const { centerX, centerY, nodes } = conceptMapData;
-
-    nodes.forEach((node, index) => {
-        const position = node.customPosition || calculateNodePosition(index, nodes.length);
-        
-        // Find parent position
-        let parentPos = { x: centerX, y: centerY };
-        if (node.parentId && node.parentId !== 'root') {
-            const parentNode = nodes.find(n => n.id === node.parentId);
-            if (parentNode) {
-                const parentIndex = nodes.indexOf(parentNode);
-                parentPos = parentNode.customPosition || calculateNodePosition(parentIndex, nodes.length);
-            }
-        }
-        
-        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-        line.setAttribute('x1', parentPos.x);
-        line.setAttribute('y1', parentPos.y);
-        line.setAttribute('x2', position.x);
-        line.setAttribute('y2', position.y);
-        line.classList.add('connection-line');
-        
-        svg.appendChild(line);
-        
-        // Add relationship label if exists
+        edges.append(svgElement('path', { class: 'connection-line', 'data-parent-id': node.parentId, 'data-child-id': node.id, d: path, fill: 'none', stroke: '#b9a998', 'stroke-width': 1.8, 'marker-end': 'url(#edge-arrow)' }));
         if (node.relationship) {
-            const midX = (parentPos.x + position.x) / 2;
-            const midY = (parentPos.y + position.y) / 2;
-            
-            // Background rect for better readability
-            const textBg = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-            const textWidth = node.relationship.length * 6;
-            textBg.setAttribute('x', midX - textWidth / 2 - 3);
-            textBg.setAttribute('y', midY - 10);
-            textBg.setAttribute('width', textWidth + 6);
-            textBg.setAttribute('height', 16);
-            textBg.setAttribute('fill', 'white');
-            textBg.setAttribute('opacity', '0.9');
-            textBg.setAttribute('rx', '3');
-            svg.appendChild(textBg);
-            
-            const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-            label.setAttribute('x', midX);
-            label.setAttribute('y', midY);
-            label.classList.add('relationship-label');
-            label.textContent = node.relationship;
-            label.setAttribute('dy', '0.35em');
-            svg.appendChild(label);
+            const label = node.relationship.length > 28 ? node.relationship.slice(0, 25) + '...' : node.relationship;
+            const x = (parent.x + position.x) / 2; const y = (parent.y + position.y) / 2;
+            edges.append(svgElement('rect', { x: x - label.length * 3.4 - 5, y: y - 12, width: label.length * 6.8 + 10, height: 22, rx: 3, fill: '#f8f5ef' }));
+            const text = svgElement('text', { x, y, fill: '#756860', 'font-size': 12, 'text-anchor': 'middle', 'dominant-baseline': 'middle' }, label);
+            text.append(svgElement('title', {}, node.relationship)); edges.append(text);
         }
-    });
-}
-
-function drawChildNodes(svg) {
-    const { nodes, nodeRadius } = conceptMapData;
-    const now = new Date();
-
-    nodes.forEach((node, index) => {
-        const position = node.customPosition || calculateNodePosition(index, nodes.length);
-        
-        // Check if node is recently added (within last 5 minutes)
-        const isRecent = node.createdAt && (now - new Date(node.createdAt)) < (5 * 60 * 1000);
-        
-        // Create node group
-        const nodeGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-        nodeGroup.classList.add('node');
-        nodeGroup.setAttribute('data-index', index);
-        if (isRecent) {
-            nodeGroup.classList.add('recent-node');
-        }
-        
-        // Create circle
-        const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-        circle.setAttribute('cx', position.x);
-        circle.setAttribute('cy', position.y);
-        circle.setAttribute('r', nodeRadius);
-        circle.classList.add('child-node', 'draggable');
-        
-        // Determine node level and apply styling
-        const level = getNodeLevel(index);
-        if (level === 2) {
-            circle.classList.add('second-level-node');
-        } else if (level >= 3) {
-            circle.classList.add('third-level-node');
-        }
-        
-        circle.style.fill = node.color || '#4A90E2';
-        
-        // Add capacity indicator for nodes with children
-        const childCount = getChildrenCount(node.id);
-        if (childCount >= MAX_CHILDREN_PER_PARENT) {
-            // Full capacity - red border
-            circle.setAttribute('stroke', '#D32F2F');
-            circle.setAttribute('stroke-width', '3');
-        } else if (childCount >= 12) {
-            // Approaching capacity - orange border  
-            circle.setAttribute('stroke', '#F57C00');
-            circle.setAttribute('stroke-width', '3');
-        }
-        
-        // Add drag events
-        circle.addEventListener('mousedown', (e) => startDrag(e, index, position));
-        circle.addEventListener('contextmenu', (e) => showNodeMenu(e, index));
-        
-        // Create text
-        const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-        text.setAttribute('x', position.x);
-        text.setAttribute('y', position.y);
-        text.classList.add('node-text');
-        text.style.fontSize = '14px';
-        
-        // Split text into multiple lines if needed
-        const words = node.word.split(' ');
-        if (words.length > 2 || node.word.length > 12) {
-            const midPoint = Math.ceil(words.length / 2);
-            const line1 = document.createElementNS('http://www.w3.org/2000/svg', 'tspan');
-            line1.setAttribute('x', position.x);
-            line1.setAttribute('dy', '-0.3em');
-            line1.textContent = words.slice(0, midPoint).join(' ');
-            
-            const line2 = document.createElementNS('http://www.w3.org/2000/svg', 'tspan');
-            line2.setAttribute('x', position.x);
-            line2.setAttribute('dy', '1.2em');
-            line2.textContent = words.slice(midPoint).join(' ');
-            
-            text.appendChild(line1);
-            text.appendChild(line2);
-        } else {
-            text.textContent = node.word;
-            text.setAttribute('dy', '0.35em');
-        }
-        
-        nodeGroup.appendChild(circle);
-        nodeGroup.appendChild(text);
-        
-        // Add capacity badge if node has children
-        if (childCount > 0) {
-            addCapacityBadge(svg, position.x + nodeRadius - 12, position.y - nodeRadius + 12, childCount);
-        }
-        
-        svg.appendChild(nodeGroup);
-    });
-}
-
-// Add capacity badge to show child count
-function addCapacityBadge(svg, x, y, count) {
-    // Badge background circle
-    const badge = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-    badge.setAttribute('cx', x);
-    badge.setAttribute('cy', y);
-    badge.setAttribute('r', '12');
-    
-    // Color based on capacity
-    if (count >= MAX_CHILDREN_PER_PARENT) {
-        badge.setAttribute('fill', '#D32F2F'); // Red for full
-    } else if (count >= 12) {
-        badge.setAttribute('fill', '#F57C00'); // Orange for warning
-    } else {
-        badge.setAttribute('fill', '#1976D2'); // Blue for normal
     }
-    
-    badge.setAttribute('stroke', 'white');
-    badge.setAttribute('stroke-width', '2');
-    badge.classList.add('capacity-badge');
-    
-    // Badge text showing count
-    const badgeText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-    badgeText.setAttribute('x', x);
-    badgeText.setAttribute('y', y);
-    badgeText.setAttribute('dy', '0.35em');
-    badgeText.setAttribute('fill', 'white');
-    badgeText.setAttribute('font-size', '11');
-    badgeText.setAttribute('font-weight', 'bold');
-    badgeText.setAttribute('text-anchor', 'middle');
-    badgeText.textContent = count;
-    badgeText.classList.add('capacity-badge-text');
-    
-    // Add title for tooltip
-    const title = document.createElementNS('http://www.w3.org/2000/svg', 'title');
-    title.textContent = `${count}/${MAX_CHILDREN_PER_PARENT} connections`;
-    badge.appendChild(title);
-    
-    svg.appendChild(badge);
-    svg.appendChild(badgeText);
+    fragment.append(edges, drawNode('root', conceptMapData.rootWord, '', '#7d3537', mapState.positions.get('root'), true));
+    for (const node of conceptMapData.nodes) fragment.append(drawNode(node.id, node.word, node.addedBy, node.color, mapState.positions.get(node.id)));
+    svg.replaceChildren(fragment);
+    if (fit || !mapState.camera) fitMap(); else applyCamera();
 }
-
-function getNodeLevel(index) {
-    const node = conceptMapData.nodes[index];
-    if (!node.parentId || node.parentId === 'root') {
-        return 1;
+function applyCamera() {
+    const view = mapState.camera;
+    if (view) byId('conceptMap').setAttribute('viewBox', `${view.x} ${view.y} ${view.width} ${view.height}`);
+}
+function fitMap() {
+    if (!mapState.bounds) return;
+    const bounds = mapState.bounds;
+    const ratio = byId('conceptMap').clientWidth / Math.max(1, byId('conceptMap').clientHeight);
+    const width = Math.max(bounds.width, bounds.height * ratio); const height = width / ratio;
+    mapState.camera = { x: bounds.x + bounds.width / 2 - width / 2, y: bounds.y + bounds.height / 2 - height / 2, width, height }; applyCamera();
+}
+function zoomMap(factor) {
+    if (!ready() || blocked() || !mapState.camera) return;
+    const view = mapState.camera;
+    const width = Math.max(250, Math.min(30000, view.width * factor)); const height = width * view.height / view.width;
+    mapState.camera = { x: view.x + (view.width - width) / 2, y: view.y + (view.height - height) / 2, width, height }; applyCamera();
+}
+function selectNode(id, focusView = false) {
+    if (!ready() || mapState.saving) return;
+    mapState.selectedId = id;
+    if (focusView && mapState.positions.has(id) && mapState.camera) {
+        const position = mapState.positions.get(id);
+        const ratio = mapState.camera.height / mapState.camera.width;
+        const width = Math.min(mapState.camera.width, Math.max(320, byId('conceptMap').clientWidth));
+        const height = width * ratio;
+        mapState.camera = { x: position.x - width / 2, y: position.y - height / 2, width, height };
+        applyCamera();
     }
-    const parentNode = conceptMapData.nodes.find(n => n.id === node.parentId);
-    if (!parentNode) {
-        return 1;
+    byId('conceptMap').querySelectorAll('.map-node').forEach(node => { node.classList.toggle('selected', node.dataset.nodeId === id); node.setAttribute('aria-pressed', String(node.dataset.nodeId === id)); });
+    updateSidebar();
+}
+function updateSidebar() {
+    const focusedWord = document.activeElement?.closest('#wordList [data-node-id]')?.dataset.nodeId;
+    const nodes = conceptMapData.nodes;
+    byId('nodeCount').textContent = nodes.length; byId('listCount').textContent = nodes.length;
+    byId('listEmpty').hidden = nodes.length > 0;
+    const list = byId('wordList'); list.replaceChildren();
+    for (const node of nodes) {
+        const li = document.createElement('li'); const button = document.createElement('button');
+        button.type = 'button'; button.className = 'word-list-button'; button.dataset.nodeId = node.id;
+        button.setAttribute('aria-pressed', String(node.id === mapState.selectedId)); button.append(document.createTextNode(node.word));
+        if (owns(node)) { const label = document.createElement('span'); label.textContent = 'Yours'; button.append(label); }
+        li.append(button); list.append(li);
     }
-    const parentIndex = conceptMapData.nodes.indexOf(parentNode);
-    return 1 + getNodeLevel(parentIndex);
+    const selected = nodes.find(node => node.id === mapState.selectedId);
+    byId('detailTitle').textContent = selected?.word || conceptMapData.rootWord;
+    byId('detailDescription').textContent = selected ? (owns(selected) ? 'Your contribution. Edit its word, connection, or color below.' : 'A contribution from another learner. Explore its relationship below.') : 'The topic is the starting point for this shared map.';
+    const fields = byId('detailFields'); fields.replaceChildren();
+    const entries = selected ? [['Added by', selected.addedBy], ['Connected to', selected.parentId === 'root' ? conceptMapData.rootWord : nodes.find(node => node.id === selected.parentId)?.word || conceptMapData.rootWord], ['Relationship', selected.relationship || 'Not specified'], ['Direct connections', getChildrenCount(selected.id) + ' of ' + MAX_CHILDREN_PER_PARENT]] : [['Direct connections', getChildrenCount('root') + ' of ' + MAX_CHILDREN_PER_PARENT]];
+    for (const [label, value] of entries) { const dt = document.createElement('dt'); const dd = document.createElement('dd'); dt.textContent = label; dd.textContent = value; fields.append(dt, dd); }
+    byId('detailActions').hidden = !owns(selected); byId('resetPosition').hidden = !selected?.customPosition;
+    byId('mapHint').textContent = !nodes.length ? 'Be the first to connect an idea to this topic.' : 'Select a word, or choose one from the list. Use zoom for a closer look.';
+    syncControls();
+    if (focusedWord) [...list.querySelectorAll('button')].find(button => button.dataset.nodeId === focusedWord)?.focus({ preventScroll: true });
 }
 
-function calculateNodePosition(index, total) {
-    const { centerX, centerY, rootRadius, nodeRadius } = conceptMapData;
-    // Dynamic radius based on number of nodes - more nodes = larger circle
-    let radius = 220;
-    if (total > 8) {
-        radius = 280; // Expand for more nodes
+// Explicit forms replace the old right-click confirm/prompt actions.
+function setColor(color) {
+    const selected = safeColor(color); byId('wordForm').dataset.color = selected;
+    byId('wordForm').querySelectorAll('.color-option').forEach(button => { const active = button.dataset.color.toLowerCase() === selected.toLowerCase(); button.classList.toggle('selected', active); button.setAttribute('aria-pressed', String(active)); });
+}
+function openWordDialog(node = null) {
+    if (!ready() || blocked() || (node && !owns(node))) return;
+    if (!node && ownNode()) node = ownNode();
+    mapState.editId = node?.id || null;
+    byId('wordForm').reset(); formError('');
+    byId('wordDialogTitle').textContent = node ? 'Edit your word' : 'Add your word';
+    byId('saveWord').textContent = node ? 'Save changes' : 'Add word';
+    byId('modalRootWord').textContent = conceptMapData.rootWord;
+    byId('relatedWord').value = node?.word || ''; byId('relationshipLabel').value = node?.relationship || '';
+    byId('wordForm').querySelector('[data-custom-color]')?.remove();
+    if (node && ![...byId('wordForm').querySelectorAll('.color-option')].some(button => button.dataset.color.toLowerCase() === node.color.toLowerCase())) {
+        const swatch = document.createElement('button'); swatch.type = 'button'; swatch.className = 'color-option'; swatch.dataset.color = node.color; swatch.dataset.customColor = 'true'; swatch.style.setProperty('--swatch', node.color); swatch.setAttribute('aria-label', 'Saved node color'); byId('wordForm').querySelector('.color-swatches').append(swatch);
     }
-    if (total > 12) {
-        radius = 340; // Even larger for many nodes
-    }
-    const angle = (index * 2 * Math.PI / total) - (Math.PI / 2); // Start from top
-    
-    return {
-        x: centerX + radius * Math.cos(angle),
-        y: centerY + radius * Math.sin(angle)
-    };
+    setColor(node?.color || '#7d3537');
+    const excluded = node ? descendants(node.id) : new Set(); if (node) excluded.add(node.id);
+    const options = [{ id: 'root', word: conceptMapData.rootWord }, ...conceptMapData.nodes.filter(item => !excluded.has(item.id))];
+    byId('parentNode').replaceChildren(...options.map(parent => {
+        const count = getChildrenCount(parent.id, node?.id);
+        const option = new Option(`${parent.word} (${count}/${MAX_CHILDREN_PER_PARENT} connections)`, parent.id);
+        option.disabled = count >= MAX_CHILDREN_PER_PARENT; return option;
+    }));
+    const desired = node?.parentId || 'root';
+    const available = [...byId('parentNode').options].find(option => option.value === desired && !option.disabled) || [...byId('parentNode').options].find(option => !option.disabled);
+    byId('parentNode').value = available?.value || ''; updateParentCapacityInfo();
+    byId('addWordModal').showModal(); byId('relatedWord').focus();
 }
-
-function addDecorativeElements(svg) {
-    const decorativeColor = '#D4C4B0';
-    
-    // Top-left corner
-    const topLeft = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-    topLeft.setAttribute('cx', '50');
-    topLeft.setAttribute('cy', '50');
-    topLeft.setAttribute('r', '20');
-    topLeft.setAttribute('fill', decorativeColor);
-    topLeft.setAttribute('opacity', '0.3');
-    svg.appendChild(topLeft);
-
-    // Top-right corner
-    const topRight = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-    topRight.setAttribute('cx', '950');
-    topRight.setAttribute('cy', '50');
-    topRight.setAttribute('r', '20');
-    topRight.setAttribute('fill', decorativeColor);
-    topRight.setAttribute('opacity', '0.3');
-    svg.appendChild(topRight);
-
-    // Bottom-left corner
-    const bottomLeft = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-    bottomLeft.setAttribute('cx', '50');
-    bottomLeft.setAttribute('cy', '550');
-    bottomLeft.setAttribute('r', '20');
-    bottomLeft.setAttribute('fill', decorativeColor);
-    bottomLeft.setAttribute('opacity', '0.3');
-    svg.appendChild(bottomLeft);
-
-    // Bottom-right corner
-    const bottomRight = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-    bottomRight.setAttribute('cx', '950');
-    bottomRight.setAttribute('cy', '550');
-    bottomRight.setAttribute('r', '20');
-    bottomRight.setAttribute('fill', decorativeColor);
-    bottomRight.setAttribute('opacity', '0.3');
-    svg.appendChild(bottomRight);
-}
-
-// Modal functions
-function openAddWordModal() {
-    const modal = document.getElementById('addWordModal');
-    const input = document.getElementById('relatedWord');
-    const relationshipInput = document.getElementById('relationshipLabel');
-    const parentSelect = document.getElementById('parentNode');
-    
-    modal.classList.add('show');
-    input.value = '';
-    relationshipInput.value = '';
-    
-    // Populate parent node options with child counts
-    parentSelect.innerHTML = '';
-    
-    // Add root option with count
-    const rootCount = getChildrenCount('root');
-    const rootOption = document.createElement('option');
-    rootOption.value = 'root';
-    
-    // Format root option text with count and warnings
-    let rootText = `Root (Center) - ${rootCount}/${MAX_CHILDREN_PER_PARENT} words`;
-    if (rootCount >= MAX_CHILDREN_PER_PARENT) {
-        rootText += ' [FULL]';
-        rootOption.disabled = true;
-        rootOption.style.color = '#999';
-    } else if (rootCount >= 12) {
-        rootText = `⚠️ ${rootText}`;
-        rootOption.style.color = '#F57C00';
-    }
-    rootOption.textContent = rootText;
-    parentSelect.appendChild(rootOption);
-    
-    // Add each node as a parent option with count
-    conceptMapData.nodes.forEach((node) => {
-        const childCount = getChildrenCount(node.id);
-        const option = document.createElement('option');
-        option.value = node.id;
-        
-        // Format option text with count and warnings
-        let optionText = `${node.word} (by ${node.addedBy}) - ${childCount}/${MAX_CHILDREN_PER_PARENT}`;
-        if (childCount >= MAX_CHILDREN_PER_PARENT) {
-            optionText += ' [FULL]';
-            option.disabled = true;
-            option.style.color = '#999';
-        } else if (childCount >= 12) {
-            optionText = `⚠️ ${optionText}`;
-            option.style.color = '#F57C00';
-        }
-        option.textContent = optionText;
-        parentSelect.appendChild(option);
-    });
-    
-    // Reset color selection to first color
-    document.querySelectorAll('.color-option').forEach(opt => opt.classList.remove('selected'));
-    document.querySelector('.color-option').classList.add('selected');
-    selectedColor = '#4A90E2';
-    
-    // Show initial capacity info for root
-    updateParentCapacityInfo();
-    
-    setTimeout(() => input.focus(), 100);
-}
-
-function closeAddWordModal() {
-    const modal = document.getElementById('addWordModal');
-    modal.classList.remove('show');
-}
-
-// Update parent capacity information display
 function updateParentCapacityInfo() {
-    const parentSelect = document.getElementById('parentNode');
-    const capacityInfo = document.getElementById('capacityInfo');
-    const selectedValue = parentSelect.value;
-    
-    if (!capacityInfo) return;
-    
-    const childCount = getChildrenCount(selectedValue);
-    const spotsLeft = MAX_CHILDREN_PER_PARENT - childCount;
-    
-    let infoHTML = '';
-    let infoClass = '';
-    
-    if (childCount >= MAX_CHILDREN_PER_PARENT) {
-        // Full
-        infoHTML = `<span class="capacity-full">🚫 This node is FULL (${childCount}/${MAX_CHILDREN_PER_PARENT}). Please choose another parent.</span>`;
-        infoClass = 'capacity-full';
-    } else if (childCount >= 12) {
-        // Warning
-        infoHTML = `<span class="capacity-warning">⚠️ Only ${spotsLeft} spot${spotsLeft !== 1 ? 's' : ''} left on this node (${childCount}/${MAX_CHILDREN_PER_PARENT})</span>`;
-        infoClass = 'capacity-warning';
-    } else if (childCount >= 8) {
-        // Getting busy
-        infoHTML = `<span class="capacity-busy">📊 ${childCount} words already connected. ${spotsLeft} spots remaining.</span>`;
-        infoClass = 'capacity-busy';
-    } else {
-        // Available
-        infoHTML = `<span class="capacity-available">✅ Plenty of space - ${childCount} words connected, ${spotsLeft} spots available</span>`;
-        infoClass = 'capacity-available';
-    }
-    
-    capacityInfo.innerHTML = infoHTML;
-    capacityInfo.className = `capacity-info ${infoClass}`;
+    const value = byId('parentNode').value;
+    byId('capacityInfo').textContent = value ? `${MAX_CHILDREN_PER_PARENT - getChildrenCount(value, mapState.editId)} direct connections available.` : 'Every available connection is full. Refresh to check for changes.';
+    byId('saveWord').disabled = !value || mapState.saving;
 }
-
-async function addRelatedWord() {
-    const input = document.getElementById('relatedWord');
-    const relationshipInput = document.getElementById('relationshipLabel');
-    const parentSelect = document.getElementById('parentNode');
-    const word = input.value.trim();
-    const relationship = relationshipInput.value.trim();
-    const parentId = parentSelect.value;
-    
-    if (!word) {
-        alert('Please enter a word');
-        return;
-    }
-    
-    if (!currentUser || !currentMapId) {
-        alert('Session error. Please refresh the page.');
-        return;
-    }
-    
-    // Check for duplicates in current display
-    if (conceptMapData.nodes.some(node => node.word.toLowerCase() === word.toLowerCase())) {
-        alert('This word already exists in the concept map');
-        return;
-    }
-    
-    // Check if user already has a word for this map
-    const userNodeCheck = await ConceptMapDB.getUserNodeForMap(currentMapId, currentUser.id);
-    if (userNodeCheck.success && userNodeCheck.data) {
-        alert('You have already added a word to this concept map. You can only add ONE word per map.');
-        return;
-    }
-    
-    // Check if parent node has reached maximum children
-    const childrenCount = getChildrenCount(parentId);
-    if (childrenCount >= MAX_CHILDREN_PER_PARENT) {
-        const parentName = parentId === 'root' ? 'the root node' : 'this parent node';
-        alert(`Cannot add word. ${parentName} has reached its maximum capacity of ${MAX_CHILDREN_PER_PARENT} connections. Please choose a different parent node to connect to.`);
-        return;
-    }
-    
-    // Add node to database
-    const result = await ConceptMapDB.addNode(currentMapId, currentUser.id, {
-        word: word,
-        color: selectedColor,
-        parentId: parentId,
-        relationship: relationship
-    });
-    
-    if (!result.success) {
-        alert(result.error || 'Failed to add word. Please try again.');
-        return;
-    }
-    
-    // Reload map data to show the new node
-    await loadMapData();
-    
-    // Close modal
-    closeAddWordModal();
+async function saveWord(event) {
+    event.preventDefault(); if (!ready() || blocked()) return;
+    const mapId = currentMapId; const editId = mapState.editId;
+    const word = cleanWord(byId('relatedWord').value); const relationship = cleanWord(byId('relationshipLabel').value);
+    const parentId = byId('parentNode').value; const color = safeColor(byId('wordForm').dataset.color);
+    if (!word || word.length > 100 || relationship.length > 100) { formError('Use a word or phrase of up to 100 characters. Relationship labels can also use up to 100 characters.'); return; }
+    formError(''); mapState.saving = true; syncControls();
+    try {
+        // A failed validation read must never be treated as an empty map.
+        const latest = await ConceptMapDB.getMapNodes(mapId);
+        if (!latest.success) throw new Error('We could not check the latest contributions. Please try again.');
+        const nodes = normaliseNodes(latest.data).nodes;
+        const existing = nodes.find(node => node.userId === currentUser.id); const edited = nodes.find(node => node.id === editId);
+        if (editId && !owns(edited)) throw new Error('Your word is no longer available. Close this dialog and refresh the map.');
+        if (!editId && existing) throw new Error('You already have a contribution on this topic. Close this dialog and refresh to edit it.');
+        if (sameWord(word) === sameWord(conceptMapData.rootWord) || nodes.some(node => node.id !== editId && sameWord(node.word) === sameWord(word))) throw new Error('This word is already on the map. Choose a different idea.');
+        if (!parentId || (parentId !== 'root' && !nodes.some(node => node.id === parentId))) throw new Error('That connection is no longer available. Close this dialog and refresh the map.');
+        if (editId && (parentId === editId || descendants(editId, nodes).has(parentId))) throw new Error('A word cannot connect to itself or to one of its descendants.');
+        if (getChildrenCount(parentId, editId, nodes.map(node => ({ ...node, parentId: node.savedParentId }))) >= MAX_CHILDREN_PER_PARENT) throw new Error('That word already has 15 connections. Choose another connection.');
+        const payload = { word, color, parentId, relationship };
+        const result = editId ? await ConceptMapDB.updateNode(editId, currentUser.id, payload) : await ConceptMapDB.addNode(mapId, currentUser.id, payload);
+        if (!result.success) throw new Error(result.error || 'Your word could not be saved. Please try again.');
+        mapState.selectedId = String(result.data?.id || editId || 'root'); byId('addWordModal').close();
+        const refreshed = await loadMapData(true);
+        notify(refreshed ? (editId ? 'Your changes are saved.' : 'Your word is now on the map.') : 'Your word was saved. Refresh to see the latest map.');
+    } catch (error) { formError(error.message); }
+    finally { mapState.saving = false; syncControls(); if (byId('addWordModal').open) updateParentCapacityInfo(); }
 }
-
-function updateNodeCount() {
-    document.getElementById('nodeCount').textContent = conceptMapData.nodes.length;
+function openDeleteDialog() {
+    if (!ready() || blocked()) return;
+    const node = conceptMapData.nodes.find(item => item.id === mapState.selectedId); if (!owns(node)) return;
+    mapState.deleteId = node.id;
+    const count = getChildrenCount(node.id);
+    byId('deleteDescription').textContent = `Delete "${node.word}"?` + (count ? ' Its connected words will stay on the map and connect directly to the topic.' : ' You can add a new contribution afterward.');
+    formError('', 'deleteError'); byId('deleteWordModal').showModal();
 }
-
-// Color selection
-function selectColor(element) {
-    document.querySelectorAll('.color-option').forEach(opt => opt.classList.remove('selected'));
-    element.classList.add('selected');
-    selectedColor = element.getAttribute('data-color');
-}
-
-// Drag and drop functions
-function startDrag(e, index, position) {
-    if (e.button !== 0) return; // Only left mouse button
-    e.preventDefault();
-    e.stopPropagation();
-    
-    draggedNode = index;
-    isDragging = true;
-    
-    const svg = document.getElementById('conceptMap');
-    const pt = svg.createSVGPoint();
-    pt.x = e.clientX;
-    pt.y = e.clientY;
-    const svgP = pt.matrixTransform(svg.getScreenCTM().inverse());
-    
-    dragOffset.x = svgP.x - position.x;
-    dragOffset.y = svgP.y - position.y;
-    
-    document.addEventListener('mousemove', drag);
-    document.addEventListener('mouseup', stopDrag);
-}
-
-function drag(e) {
-    if (!isDragging || draggedNode === null) return;
-    
-    const svg = document.getElementById('conceptMap');
-    const pt = svg.createSVGPoint();
-    pt.x = e.clientX;
-    pt.y = e.clientY;
-    const svgP = pt.matrixTransform(svg.getScreenCTM().inverse());
-    
-    conceptMapData.nodes[draggedNode].customPosition = {
-        x: svgP.x - dragOffset.x,
-        y: svgP.y - dragOffset.y
-    };
-    
-    initMap();
-}
-
-async function stopDrag() {
-    if (isDragging && draggedNode !== null) {
-        const node = conceptMapData.nodes[draggedNode];
-        
-        // Only save position if this is the current user's node
-        if (node && node.userId === currentUser.id && node.customPosition) {
-            await ConceptMapDB.updateNodePosition(
-                node.id,
-                currentUser.id,
-                node.customPosition.x,
-                node.customPosition.y
-            );
-        }
-    }
-    isDragging = false;
-    draggedNode = null;
-    document.removeEventListener('mousemove', drag);
-    document.removeEventListener('mouseup', stopDrag);
-}
-
-// Right-click menu
-function showNodeMenu(e, index) {
-    e.preventDefault();
-    
-    const node = conceptMapData.nodes[index];
-    let info = `"${node.word}"`;
-    if (node.addedBy && node.addedBy !== 'Anonymous') {
-        info += `\nAdded by: ${node.addedBy}`;
-    }
-    if (node.relationship) {
-        info += `\nRelationship: ${node.relationship}`;
-    }
-    
-    // Check if this is the current user's node
-    if (node.userId !== currentUser.id) {
-        alert(`${info}\n\nYou can only edit or delete your own words.`);
-        return;
-    }
-    
-    const action = confirm(`${info}\n\nClick OK to Edit, Cancel to Delete`);
-    
-    if (action) {
-        editNode(index);
-    } else {
-        deleteNode(index);
-    }
-}
-
-async function editNode(index) {
-    const node = conceptMapData.nodes[index];
-    
-    // Check if this is the current user's node
-    if (node.userId !== currentUser.id) {
-        alert('You can only edit your own words!');
-        return;
-    }
-    
-    const newWord = prompt(`Edit word:`, node.word);
-    
-    if (newWord && newWord.trim() && newWord.trim() !== node.word) {
-        const result = await ConceptMapDB.updateNode(node.id, currentUser.id, {
-            word: newWord.trim(),
-            color: node.color,
-            parentId: node.parentId,
-            relationship: node.relationship,
-            position_x: node.customPosition?.x,
-            position_y: node.customPosition?.y
-        });
-        
-        if (!result.success) {
-            alert('Failed to update word. Please try again.');
-            return;
-        }
-        
-        // Reload map data
-        await loadMapData();
-    }
-}
-
-async function deleteNode(index) {
-    const node = conceptMapData.nodes[index];
-    
-    // Check if this is the current user's node
-    if (node.userId !== currentUser.id) {
-        alert('You can only delete your own words!');
-        return;
-    }
-    
-    if (confirm(`Delete "${node.word}"?`)) {
+async function deleteWord(event) {
+    event.preventDefault(); if (!ready() || blocked()) return;
+    const node = conceptMapData.nodes.find(item => item.id === mapState.deleteId); if (!owns(node)) return;
+    mapState.saving = true; syncControls(); formError('', 'deleteError');
+    try {
         const result = await ConceptMapDB.deleteNode(node.id, currentUser.id);
-        
-        if (!result.success) {
-            alert('Failed to delete word. Please try again.');
-            return;
-        }
-        
-        // Reload map data
-        await loadMapData();
+        if (!result.success) throw new Error(result.error || 'Your word could not be deleted. Please try again.');
+        byId('deleteWordModal').close(); mapState.selectedId = 'root';
+        const refreshed = await loadMapData(true);
+        notify(refreshed ? 'Your word was deleted. Other contributions are unchanged.' : 'Your word was deleted. Refresh to see the latest map.');
+    } catch (error) { formError(error.message, 'deleteError'); }
+    finally { mapState.saving = false; syncControls(); }
+}
+function pointerPosition(event) {
+    const matrix = byId('conceptMap').getScreenCTM();
+    return matrix ? new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse()) : { x: 0, y: 0 };
+}
+function startPointer(event) {
+    if (!ready() || blocked() || (event.button !== 0 && event.pointerType !== 'touch')) return;
+    const id = event.target.closest('.map-node')?.dataset.nodeId; if (id) selectNode(id);
+    const node = conceptMapData.nodes.find(item => item.id === id); if (id && !owns(node)) return;
+    const point = pointerPosition(event);
+    mapState.drag = { pointerId: event.pointerId, id: node?.id || null, mapId: currentMapId, start: point, clientX: event.clientX, clientY: event.clientY, moved: false, original: node?.customPosition ? { ...node.customPosition } : null, position: node ? { ...mapState.positions.get(node.id) } : null, camera: { ...mapState.camera } };
+    byId('conceptMap').setPointerCapture(event.pointerId); syncControls(); event.preventDefault();
+}
+function movePointer(event) {
+    const drag = mapState.drag; if (!drag || drag.pointerId !== event.pointerId) return;
+    if (Math.hypot(event.clientX - drag.clientX, event.clientY - drag.clientY) < 4 && !drag.moved) return;
+    drag.moved = true; const point = pointerPosition(event);
+    if (drag.id) {
+        const node = conceptMapData.nodes.find(item => item.id === drag.id); if (!owns(node)) return;
+        node.customPosition = { x: Math.max(-20000, Math.min(20000, point.x - drag.start.x + drag.position.x)), y: Math.max(-20000, Math.min(20000, point.y - drag.start.y + drag.position.y)) }; renderMap(false);
+    } else {
+        const rect = byId('conceptMap').getBoundingClientRect();
+        mapState.camera = { ...drag.camera, x: drag.camera.x - (event.clientX - drag.clientX) * drag.camera.width / rect.width, y: drag.camera.y - (event.clientY - drag.clientY) * drag.camera.height / rect.height }; applyCamera();
     }
 }
-
-// Clear current user's node (they can only have one per map)
-async function clearAllNodes() {
-    // Find the current user's node
-    const userNode = conceptMapData.nodes.find(n => n.userId === currentUser.id);
-    
-    if (!userNode) {
-        alert('You have not added any word to this concept map yet.');
-        return;
+async function finishPointer(event, cancel = false) {
+    const drag = mapState.drag; if (!drag || event.pointerId !== drag.pointerId) return;
+    mapState.drag = null;
+    if (byId('conceptMap').hasPointerCapture(event.pointerId)) byId('conceptMap').releasePointerCapture(event.pointerId);
+    const node = conceptMapData.nodes.find(item => item.id === drag.id);
+    if (drag.id && drag.moved && owns(node) && drag.mapId === currentMapId) {
+        if (cancel) { node.customPosition = drag.original; renderMap(false); }
+        else await persistPosition(node, drag.original);
     }
-    
-    if (confirm(`Delete your word "${userNode.word}"? This will remove your contribution from this concept map.`)) {
-        const result = await ConceptMapDB.deleteNode(userNode.id, currentUser.id);
-        
-        if (!result.success) {
-            alert('Failed to delete word. Please try again.');
-            return;
-        }
-        
-        // Reload map data
-        await loadMapData();
-    }
+    syncControls();
+}
+async function persistPosition(node, previous) {
+    if (!ready() || !owns(node) || mapState.saving) return;
+    mapState.saving = true; syncControls();
+    try {
+        const result = node.customPosition ? await ConceptMapDB.updateNodePosition(node.id, currentUser.id, node.customPosition.x, node.customPosition.y) : await ConceptMapDB.updateNode(node.id, currentUser.id, { position_x: null, position_y: null });
+        if (!result.success) throw new Error('Your position could not be saved. The word has been returned to its previous position.');
+        notify('Your word position is saved.');
+    } catch (error) { node.customPosition = previous; renderMap(false); notify(error.message); }
+    finally { mapState.saving = false; updateSidebar(); }
+}
+async function resetPosition() {
+    if (!ready() || blocked()) return;
+    const node = conceptMapData.nodes.find(item => item.id === mapState.selectedId); if (!owns(node)) return;
+    const previous = node.customPosition; node.customPosition = null; renderMap(false); await persistPosition(node, previous);
+}
+async function nodeKeydown(event) {
+    const id = event.target.closest('.map-node')?.dataset.nodeId; if (!id || !ready() || blocked()) return;
+    if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); selectNode(id); return; }
+    const delta = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key];
+    const node = conceptMapData.nodes.find(item => item.id === id); if (!delta || !owns(node)) return;
+    event.preventDefault();
+    const previous = node.customPosition ? { ...node.customPosition } : null; const position = node.customPosition || mapState.positions.get(id); const amount = event.shiftKey ? 30 : 10;
+    node.customPosition = { x: position.x + delta[0] * amount, y: position.y + delta[1] * amount };
+    renderMap(false); [...byId('conceptMap').querySelectorAll('.map-node')].find(group => group.dataset.nodeId === id)?.focus();
+    await persistPosition(node, previous);
 }
 
-// Export functionality
-function toggleExportMenu() {
-    const dropdown = document.getElementById('exportDropdown');
-    dropdown.classList.toggle('show');
+// Exports preserve node IDs and render the entire map, including off-screen words.
+function downloadBlob(blob, filename) {
+    const url = URL.createObjectURL(blob); const link = document.createElement('a');
+    link.href = url; link.download = filename; document.body.append(link); link.click(); link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
-
+function exportFilename(extension) {
+    return 'concept-map-' + conceptMapData.rootWord.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').toLowerCase() + '.' + extension;
+}
 function exportAsJSON() {
-    const data = {
-        rootWord: conceptMapData.rootWord,
-        studentName: currentUserName,
-        nodes: conceptMapData.nodes.map(n => ({
-            word: n.word,
-            color: n.color,
-            parentId: n.parentId,
-            relationship: n.relationship,
-            addedBy: n.addedBy,
-            customPosition: n.customPosition
-        })),
-        exportedAt: new Date().toISOString()
-    };
-    
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `concept-map-${conceptMapData.rootWord.replace(/\s+/g, '-')}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
-    
-    toggleExportMenu();
-    alert('Concept map exported as JSON successfully!');
+    if (!ready() || blocked()) return;
+    const data = { version: 2, mapId: currentMapId, rootWord: conceptMapData.rootWord, exportedBy: currentUserName, exportedAt: new Date().toISOString(), nodes: conceptMapData.nodes.map(node => ({ id: node.id, word: node.word, color: node.color, parentId: node.parentId, relationship: node.relationship, addedBy: node.addedBy, customPosition: node.customPosition })) };
+    downloadBlob(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }), exportFilename('json'));
+    byId('exportMenu').open = false;
 }
-
-function exportAsImage() {
-    const svg = document.getElementById('conceptMap');
-    const svgData = new XMLSerializer().serializeToString(svg);
-    const canvas = document.createElement('canvas');
-    const ctx = canvas.getContext('2d');
-    const img = new Image();
-    
-    // Get SVG dimensions
-    const viewBox = svg.getAttribute('viewBox').split(' ');
-    canvas.width = parseInt(viewBox[2]);
-    canvas.height = parseInt(viewBox[3]);
-    
-    // Fill white background
-    ctx.fillStyle = 'white';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    
-    // Add student name and title
-    if (currentUserName) {
-        ctx.fillStyle = '#8B4513';
-        ctx.font = 'bold 24px Arial';
-        ctx.fillText(`Student: ${currentUserName}`, 20, 30);
-    }
-    
-    const svgBlob = new Blob([svgData], { type: 'image/svg+xml;charset=utf-8' });
-    const url = URL.createObjectURL(svgBlob);
-    
-    img.onload = function() {
-        ctx.drawImage(img, 0, currentUserName ? 50 : 0);
-        canvas.toBlob(function(blob) {
-            const link = document.createElement('a');
-            link.download = `concept-map-${conceptMapData.rootWord.replace(/\s+/g, '-')}.png`;
-            link.href = URL.createObjectURL(blob);
-            link.click();
-            toggleExportMenu();
-            alert('Concept map exported as image successfully!');
-        });
-        URL.revokeObjectURL(url);
-    };
-    
-    img.src = url;
+async function exportAsImage() {
+    if (!ready() || blocked()) return;
+    const original = byId('conceptMap'); const clone = original.cloneNode(true); const bounds = mapState.bounds;
+    const scale = Math.min(2, 4096 / Math.max(bounds.width, bounds.height));
+    const width = Math.ceil(bounds.width * scale); const height = Math.ceil(bounds.height * scale);
+    clone.setAttribute('width', width); clone.setAttribute('height', height);
+    clone.setAttribute('viewBox', `${bounds.x} ${bounds.y} ${bounds.width} ${bounds.height}`);
+    const originals = [original, ...original.querySelectorAll('*')]; const copies = [clone, ...clone.querySelectorAll('*')];
+    originals.forEach((element, i) => {
+        const computed = getComputedStyle(element);
+        for (const property of ['fill', 'stroke', 'stroke-width', 'font-family', 'font-size', 'font-weight', 'text-anchor', 'dominant-baseline', 'opacity']) copies[i].style.setProperty(property, computed.getPropertyValue(property));
+    });
+    const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(clone)], { type: 'image/svg+xml;charset=utf-8' }));
+    try {
+        const image = new Image();
+        await new Promise((resolve, reject) => { image.onload = resolve; image.onerror = () => reject(new Error('The map image could not be generated. Please try again.')); image.src = url; });
+        const canvas = document.createElement('canvas'); canvas.width = width; canvas.height = height + 90;
+        const context = canvas.getContext('2d');
+        context.fillStyle = '#f8f5ef'; context.fillRect(0, 0, canvas.width, canvas.height);
+        context.fillStyle = '#3e2118'; context.font = 'bold 22px sans-serif'; context.fillText(conceptMapData.rootWord, 22, 32);
+        context.font = '14px sans-serif'; context.fillText('RPH Interactive Learning Hub | ' + currentUserName, 22, 58);
+        context.drawImage(image, 0, 90, width, height);
+        const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+        if (!blob) throw new Error('The image could not be saved. Please try again.');
+        downloadBlob(blob, exportFilename('png')); byId('exportMenu').open = false;
+    } catch (error) { notify(error.message); }
+    finally { URL.revokeObjectURL(url); }
 }
-
-// Close modal on outside click
-window.onclick = function(event) {
-    const modal = document.getElementById('addWordModal');
-    if (event.target === modal) {
-        closeAddWordModal();
-    }
-    
-    // Close export dropdown if clicking outside
-    const dropdown = document.getElementById('exportDropdown');
-    if (!event.target.closest('.export-menu') && dropdown.classList.contains('show')) {
-        dropdown.classList.remove('show');
-    }
+function setupEvents() {
+    byId('signOut').addEventListener('click', logout);
+    byId('mapSelector').addEventListener('change', switchMap);
+    byId('refreshMap').addEventListener('click', () => loadMapData(true));
+    byId('retryLoad').addEventListener('click', () => availableMaps.length ? loadMapData() : loadAvailableMaps());
+    byId('addWord').addEventListener('click', () => openWordDialog());
+    byId('editWord').addEventListener('click', () => openWordDialog(conceptMapData.nodes.find(node => node.id === mapState.selectedId)));
+    byId('deleteWord').addEventListener('click', openDeleteDialog);
+    byId('resetPosition').addEventListener('click', resetPosition);
+    byId('wordForm').addEventListener('submit', saveWord);
+    byId('deleteForm').addEventListener('submit', deleteWord);
+    byId('parentNode').addEventListener('change', updateParentCapacityInfo);
+    byId('wordForm').addEventListener('click', event => { const color = event.target.closest('.color-option'); if (color && !mapState.saving) setColor(color.dataset.color); });
+    byId('wordList').addEventListener('click', event => { const button = event.target.closest('[data-node-id]'); if (button) selectNode(button.dataset.nodeId, true); });
+    for (const [button, dialog] of [['closeWordDialog', 'addWordModal'], ['cancelWordDialog', 'addWordModal'], ['cancelDelete', 'deleteWordModal']]) byId(button).addEventListener('click', () => { if (!mapState.saving) byId(dialog).close(); });
+    for (const id of ['addWordModal', 'deleteWordModal']) byId(id).addEventListener('cancel', event => { if (mapState.saving) event.preventDefault(); });
+    byId('fitMap').addEventListener('click', fitMap);
+    byId('zoomIn').addEventListener('click', () => zoomMap(.8));
+    byId('zoomOut').addEventListener('click', () => zoomMap(1.25));
+    byId('exportJSON').addEventListener('click', exportAsJSON);
+    byId('exportPNG').addEventListener('click', exportAsImage);
+    const svg = byId('conceptMap');
+    svg.addEventListener('pointerdown', startPointer); svg.addEventListener('pointermove', movePointer);
+    svg.addEventListener('pointerup', event => finishPointer(event));
+    svg.addEventListener('pointercancel', event => finishPointer(event, true));
+    svg.addEventListener('keydown', nodeKeydown);
+    svg.addEventListener('click', event => { const node = event.target.closest('.map-node'); if (node) selectNode(node.dataset.nodeId); });
+    svg.addEventListener('wheel', event => { if (event.ctrlKey || event.metaKey) { event.preventDefault(); zoomMap(event.deltaY > 0 ? 1.15 : .85); } }, { passive: false });
+    document.addEventListener('click', event => { if (!event.target.closest('.export-menu')) byId('exportMenu').open = false; });
+    window.addEventListener('resize', () => { if (ready() && !mapState.drag) fitMap(); });
+    window.addEventListener('pagehide', () => clearInterval(mapState.autoRefresh));
+    window.addEventListener('pageshow', () => { if (currentUser) startAutoRefresh(); });
 }
-
-// Handle Enter key in modal
-document.addEventListener('DOMContentLoaded', function() {
-    const relatedWordInput = document.getElementById('relatedWord');
-    if (relatedWordInput) {
-        relatedWordInput.addEventListener('keypress', function(e) {
-            if (e.key === 'Enter') {
-                addRelatedWord();
-            }
-        });
-    }
-});
-
-// Initialize on load
-window.addEventListener('load', async () => {
-    // Check authentication first
-    const isAuthenticated = await checkAuthentication();
-    if (!isAuthenticated) {
-        return; // Will redirect to login
-    }
-    
-    // Load available maps and initialize
-    await loadAvailableMaps();
-    
-    // Start auto-refresh
-    startAutoRefresh();
-});
-
-// Clean up on page unload
-window.addEventListener('beforeunload', () => {
-    stopAutoRefresh();
-});
-
-// Handle window resize
-window.addEventListener('resize', () => {
-    initMap();
+function startAutoRefresh() {
+    clearInterval(mapState.autoRefresh);
+    mapState.autoRefresh = setInterval(() => {
+        if (ready() && !blocked() && !document.hidden && !byId('addWordModal').open && !byId('deleteWordModal').open) loadMapData(true);
+    }, 30000);
+}
+document.addEventListener('DOMContentLoaded', async () => {
+    setupEvents(); syncControls();
+    if (!await checkAuthentication()) return;
+    await loadAvailableMaps(); startAutoRefresh();
 });

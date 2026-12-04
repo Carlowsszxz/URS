@@ -32,7 +32,8 @@ const ConceptMapDB = {
                 .from('concept_nodes_with_users')
                 .select('*')
                 .eq('map_id', mapId)
-                .order('created_at', { ascending: true });
+                .order('created_at', { ascending: true })
+                .order('id', { ascending: true });
 
             if (error) throw error;
             return { success: true, data };
@@ -52,9 +53,9 @@ const ConceptMapDB = {
                 .select('*')
                 .eq('map_id', mapId)
                 .eq('user_id', userId)
-                .single();
+                .maybeSingle();
 
-            if (error && error.code !== 'PGRST116') { // PGRST116 = no rows returned
+            if (error) {
                 throw error;
             }
             
@@ -76,11 +77,11 @@ const ConceptMapDB = {
                     map_id: mapId,
                     user_id: userId,
                     word: nodeData.word,
-                    color: nodeData.color || '#4A90E2',
+                    color: nodeData.color || '#7d3537',
                     parent_id: nodeData.parentId === 'root' ? null : nodeData.parentId,
                     relationship_label: nodeData.relationship || null,
-                    position_x: nodeData.position_x || null,
-                    position_y: nodeData.position_y || null
+                    position_x: nodeData.position_x ?? null,
+                    position_y: nodeData.position_y ?? null
                 }])
                 .select()
                 .single();
@@ -109,14 +110,14 @@ const ConceptMapDB = {
         try {
             const { data, error } = await window.supabaseClient
                 .from('concept_nodes')
-                .update({
+                .update(Object.fromEntries(Object.entries({
                     word: updates.word,
                     color: updates.color,
-                    parent_id: updates.parentId === 'root' ? null : updates.parentId,
+                    parent_id: updates.parentId === undefined ? undefined : (updates.parentId === 'root' ? null : updates.parentId),
                     relationship_label: updates.relationship,
                     position_x: updates.position_x,
                     position_y: updates.position_y
-                })
+                }).filter(([, value]) => value !== undefined)))
                 .eq('id', nodeId)
                 .eq('user_id', userId) // Ensure user owns this node
                 .select()
@@ -142,7 +143,9 @@ const ConceptMapDB = {
                     position_y: positionY
                 })
                 .eq('id', nodeId)
-                .eq('user_id', userId);
+                .eq('user_id', userId)
+                .select('id')
+                .single();
 
             if (error) throw error;
             return { success: true };
@@ -161,7 +164,9 @@ const ConceptMapDB = {
                 .from('concept_nodes')
                 .delete()
                 .eq('id', nodeId)
-                .eq('user_id', userId);
+                .eq('user_id', userId)
+                .select('id')
+                .single();
 
             if (error) throw error;
             return { success: true };
