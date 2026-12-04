@@ -1,77 +1,43 @@
-Homepage alignment with the approved course design
+RPH editorial landing page recreation
 Date: 2026-12-04 (Asia/Manila)
-Checkpoint: 1e36637
+Checkpoint: 9888d25
 
-Scope and findings
+Recreated home.html from the supplied desktop references using the existing
+static HTML/CSS/JavaScript site and its original Supabase session flow.
 
-home.html was compared with course.html at 375, 768, 1024, 1280 and 1440px.
-The homepage retained a separate beige/brown palette, a tall dark hero,
-gradient treatments, large centered headings, looping decorative icons and
-835 lines of CSS, including unused feature/stat/navigation variants.
-Its absolutely positioned facts were limited to four or five lines, which
-could truncate educational copy. Authentication and the three destination
-links already worked and are retained.
-
-Changes
-
-- Reuse the existing app palette from shared-app.css and the system font,
-  brand typography and heading rules from typography.css. Neither shared
-  stylesheet was modified. Homepage rules are scoped to .home-page.
-- Match the course brand header, outlined sign-out control, thin warm borders,
-  small corner radii, ivory surfaces, muted text and burgundy action treatment.
-- Use an introductory hero with clear feed/navigation actions and an adjacent
-  facts panel. Stack the sections when there is insufficient horizontal space.
-- Keep Feed, Topics and Learning Hub as the three homepage destinations with
-  their original descriptions and links. Use the course navigation's Lucide
-  icon vocabulary, replacing decorative Lottie loops and obsolete dependencies.
-- Preserve every historical fact and its original markup. Grid-stacked facts
-  reserve the tallest entry's height, avoiding truncation and layout shifts.
-  Add previous/next/pause controls, a counter and accessible slide labels.
-  Retain four-second automatic rotation; pause it while reading with pointer
-  or keyboard, when the tab is hidden, and initially for reduced motion.
-- Keep the original Supabase session checks, redirects and global logout code
-  unchanged. Add a keyboard skip link and anchor offsets for the sticky header.
-- Remove obsolete styles, gradients, entry animations, inline layout overrides
-  and unused icon libraries. No course or unrelated page files were changed.
-
-Affected files
-
-home.html                  Homepage structure, shared assets, semantic navigation
-Styles/home.css            Replace old styles with scoped responsive landing styles
-JS/home.js                 Facts controls; authentication implementation preserved
-tests/homepage.cjs          Browser checks using mocked sessions and destinations
-ops/homepage-redesign.txt   Findings, implementation and verification record
+Implementation
+- Local Manrope variable headings and DM Sans body fonts, warm ivory/parchment,
+  dark brown, burgundy, navy, and gold. Shared stylesheets are unchanged.
+- Quiet branded header, circular sign-out control, thin heritage color strip.
+- Large editorial hero, gold underline, two explore anchors, identity statistic.
+- Local high-resolution crest in a layered institutional seal with SVG rays,
+  gold stars, concentric borders, orbit lines, and restrained depth.
+- Four-fact React 18.3.1 carousel, locally served production runtime and license.
+  React useState drives previous/next, direct progress buttons, and pause/resume.
+  Six-second rotation stops for pointer/keyboard reading, hidden tabs, and
+  reduced motion. Manual changes announce through a polite live region.
+  Grid-stacked slides preserve the tallest fact height without clipping.
+- Three chapter cards retain course.html, first-mass.html, and games.html.
+  Cards have separate accents, hover lift, top border, and moving SVG arrows.
+- Dark footer, responsive stacked compositions, fluid type, focus rings,
+  skip link, and reduced-motion support. No temporary asset URLs or build step.
+- Authentication checks and global sign-out source preserved exactly.
 
 Verification
+- tests/homepage.cjs: four facts at 320, 375, 600, 601, 768, 900, 901, 1024,
+  1280, 1440, and 1920px; stable slide heights, no clipped fact text.
+- Additional overflow sweep at 41 widths from 320 through 1920px.
+- Direct progress selection, live announcement, local fonts, both explore
+  anchors, keyboard skip link, chapter destinations, rotation/pause/resume,
+  reduced motion, missing-session redirects, and global sign-out.
+- Mocked authentication only; no production account or database changes.
+- Full-page desktop/tablet/mobile screenshots visually inspected.
+- JavaScript syntax, git whitespace checks, and scripts/check_utf8.py.
 
-- Existing responsive-browser.cjs: 11 widths (320, 375, 600, 601, 768, 900,
-  901, 1024, 1280, 1440 and 1920px), no page/content overflow or runtime errors.
-- Homepage browser checks: all nine facts at those 11 widths, fixed carousel
-  height, no clipped facts, 41 intermediate widths from 320 to 1920px, and
-  landscape navigation at 812 x 375.
-- Check navigation destinations, sticky-header anchor placement, keyboard skip
-  link, fact controls, automatic rotation, pause/resume and reduced motion.
-- Check authenticated access, missing login/session and session-error redirects,
-  global sign-out and clearing local/session storage with mocked backend state.
-- Compare original fact markup, page copy and authentication code with the
-  checkpoint. Confirm course.html and its shared/approved CSS are unchanged.
-- Visually inspect desktop, tablet and mobile screenshots. Run JavaScript
-  syntax checks, git diff checks and scripts/check_utf8.py before committing.
+Fact background sources
+- https://www.nationalmuseum.gov.ph/our-collections/archaeology/stoneware-and-porcelainware/
+- https://www.bsp.gov.ph/Pages/AboutTheBank/Facilities/BSP%20Museum%20Collection/Pre-Colonial_Gold_and_Pottery.aspx
+- https://pia.gov.ph/news/nhcp-unveils-jose-rizal-historical-marker/
 
-Manual review steps
-
-1. Sign in and open home.html. Compare the brand header, palette, type, buttons,
-   borders and icons with course.html.
-2. Resize through 375, 768, 1024, 1280 and 1440px, including intermediate sizes
-   near 600 and 900px. Check readable headings, full facts and reachable controls.
-3. Use next/previous to read every fact. Confirm stable panel height and no
-   clipped text. Check automatic rotation, pause/resume, pointer and keyboard
-   reading pauses, and the reduced-motion preference.
-4. Tab from the address bar and use Skip to content. Follow Quick navigation;
-   its heading must remain visible below the header. Open each destination card
-   and Explore the feed to confirm their original destinations.
-5. Sign out with a test account and verify return to index.html. Visit home.html
-   without a session and verify the existing login redirect.
-
-Automated authentication/navigation tests use fixtures, not production accounts.
-Live identity-provider behavior was not exercised or changed.
+Runtime and font licenses are stored beside the locally hosted assets.
+Changes and checkpoint remain local; no remote push or deployment performed.

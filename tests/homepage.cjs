@@ -11,9 +11,6 @@ async function run() {
     await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
     const base = `http://127.0.0.1:${server.address().port}`;
     const browser = await chromium.launch({ headless: true, channel: 'chrome' });
-    const iconResponse = await browser.newContext();
-    const icons = await (await iconResponse.request.get('https://unpkg.com/lucide@0.468.0/dist/umd/lucide.js')).text();
-    await iconResponse.close();
     const signOutCalls = [];
     async function contextFor(mode = 'authenticated', reducedMotion = 'reduce') {
         const context = await browser.newContext({ reducedMotion });
@@ -37,7 +34,6 @@ async function run() {
                 return route.continue();
             }
             if (url.includes('supabase-js')) return route.fulfill({ contentType: 'text/javascript', body: '' });
-            if (url.includes('unpkg.com/lucide')) return route.fulfill({ contentType: 'text/javascript', body: icons });
             return route.abort();
         });
         return context;
@@ -48,7 +44,8 @@ async function run() {
         const errors = [];
         page.on('pageerror', error => errors.push(error.message));
         await page.goto(base + '/home.html');
-        await page.waitForTimeout(150);
+        await page.waitForSelector('.fact.active');
+        await page.evaluate(() => document.fonts.ready);
         assert.ok(page.url().endsWith('/home.html'), 'Authenticated visitor stays on homepage');
         assert.equal(await page.locator('#pauseFacts').getAttribute('aria-pressed'), 'true', 'Reduced motion starts facts paused');
         await page.keyboard.press('Tab');
@@ -59,7 +56,7 @@ async function run() {
             await page.setViewportSize({ width, height: 900 });
             const carousel = page.locator('#factsCarousel');
             const height = await carousel.evaluate(e => e.clientHeight);
-            for (let i = 0; i < 9; i++) {
+            for (let i = 0; i < 4; i++) {
                 assert.equal(await page.locator('.fact.active').count(), 1);
                 assert.equal(await page.locator('.fact[aria-hidden="false"]').count(), 1);
                 const clipped = await page.locator('.fact.active').evaluate(e => e.scrollHeight > e.clientHeight + 1 || e.scrollWidth > e.clientWidth + 1);
@@ -67,9 +64,9 @@ async function run() {
                 assert.equal(await carousel.evaluate(e => e.clientHeight), height, 'Fact changes do not shift the layout');
                 await page.locator('#nextFact').click();
             }
-            assert.equal(await page.locator('#factCounter').innerText(), '1 of 9');
+            assert.equal(await page.locator('#factCounter').innerText(), '1 of 4');
             await page.locator('#previousFact').click();
-            assert.equal(await page.locator('#factCounter').innerText(), '9 of 9');
+            assert.equal(await page.locator('#factCounter').innerText(), '4 of 4');
             await page.locator('#nextFact').click();
             assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
             if ([375,768,1024,1440].includes(width)) {
@@ -83,8 +80,19 @@ async function run() {
             await page.setViewportSize({ width, height: 700 });
             assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, `${width}px: no overflow`);
         }
+        assert.equal(await page.locator('.fact-dot').count(), 4, 'Four direct-access progress buttons');
+        await page.locator('.fact-dot').nth(2).click();
+        assert.equal(await page.locator('#factCounter').innerText(), '3 of 4');
+        assert.equal(await page.locator('.fact-dot').nth(2).getAttribute('aria-current'), 'true');
+        assert.match(await page.locator('[role="status"]').innerText(), /Fact 3 of 4/, 'Manual changes reach the live region');
+        await page.locator('.fact-dot').first().click();
+        assert.equal(await page.evaluate(() => document.fonts.check('800 20px Manrope') && document.fonts.check('400 20px "DM Sans"')), true, 'Local brand fonts load');
         await page.setViewportSize({ width: 812, height: 375 });
-        await page.locator('.hero-actions [href="#topics"]').click();
+        for (const cta of ['.home-button--primary', '.home-button--secondary']) {
+            await page.evaluate(() => window.scrollTo(0, 0));
+            await page.locator(cta).click();
+            assert.ok(page.url().endsWith('#topics'), 'Both hero actions lead to explore');
+        }
         assert.ok(page.url().endsWith('#topics'));
         assert.ok((await page.locator('#navigationTitle').boundingBox()).y >= (await page.locator('.header').boundingBox()).height, 'Sticky header does not cover anchor title');
         for (const destination of ['course.html','first-mass.html','games.html']) {
@@ -110,12 +118,12 @@ async function run() {
         const rotating = await contextFor('authenticated', 'no-preference');
         const reading = await rotating.newPage();
         await reading.goto(base + '/home.html');
-        await reading.waitForFunction(() => document.getElementById('factCounter').textContent === '2 of 9');
+        await reading.waitForFunction(() => document.getElementById('factCounter').textContent === '2 of 4');
         await reading.locator('#pauseFacts').click();
         await reading.mouse.move(0,0);
         await reading.locator('.header-logo').focus();
         const paused = await reading.locator('#factCounter').innerText();
-        await reading.waitForTimeout(4200);
+        await reading.waitForTimeout(6200);
         assert.equal(await reading.locator('#factCounter').innerText(), paused, 'Pause stops automatic rotation');
         await reading.locator('#pauseFacts').click();
         await reading.mouse.move(0,0);
@@ -123,12 +131,12 @@ async function run() {
         await reading.waitForFunction(value => document.getElementById('factCounter').textContent !== value, paused);
         await reading.locator('#nextFact').focus();
         const focused = await reading.locator('#factCounter').innerText();
-        await reading.waitForTimeout(4200);
+        await reading.waitForTimeout(6200);
         assert.equal(await reading.locator('#factCounter').innerText(), focused, 'Keyboard reading pauses automatic rotation');
         await reading.keyboard.press('Enter');
         assert.notEqual(await reading.locator('#factCounter').innerText(), focused, 'Keyboard activates fact navigation');
         await rotating.close();
-        console.log('PASS homepage: all facts at 11 widths, 41 intermediate widths, links, anchor/keyboard navigation, rotation/pause, auth redirects and logout.');
+        console.log('PASS homepage: four facts at 11 widths, 41 intermediate widths, links, anchor/keyboard navigation, rotation/pause, auth redirects and logout.');
         console.log('Screenshots: ' + output);
     } finally {
         await browser.close();

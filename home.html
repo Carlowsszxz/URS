@@ -3,122 +3,112 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Readings in Philippine History</title>
+    <meta name="description" content="Discover the stories, people, and ideas that shaped the Philippines. Your journey through history starts at the RPH Interactive Learning Hub.">
+    <title>RPH Interactive Learning Hub | History lives here</title>
     <link rel="icon" href="Images/favicon.png" type="image/png">
-    <link rel="stylesheet" href="Styles/shared-app.css?v=6">
-    <link rel="stylesheet" href="Styles/typography.css?v=4">
-    <link rel="stylesheet" href="Styles/home.css?v=2">
-    <script src="https://unpkg.com/lucide@latest" defer></script>
+    <link rel="preload" href="Styles/fonts/Manrope-variable.ttf" as="font" type="font/ttf" crossorigin>
+    <link rel="preload" href="Styles/fonts/DM-Sans-variable.ttf" as="font" type="font/ttf" crossorigin>
+    <link rel="stylesheet" href="Styles/home.css?v=3">
 </head>
 <body class="home-page">
+    <svg class="icon-definitions" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+            <symbol id="icon-arrow-right" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+            <symbol id="icon-arrow-down" viewBox="0 0 24 24"><path d="M12 4v15m-6-6 6 6 6-6"/></symbol>
+            <symbol id="icon-log-out" viewBox="0 0 24 24"><path d="M14 4h5v16h-5M3 12h12m-5-5 5 5-5 5"/></symbol>
+            <symbol id="icon-chevron-left" viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></symbol>
+            <symbol id="icon-chevron-right" viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></symbol>
+            <symbol id="icon-pause" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></symbol>
+            <symbol id="icon-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7Z"/></symbol>
+            <symbol id="icon-sparkles" viewBox="0 0 24 24"><path d="m10 2 2.3 6.7L19 11l-6.7 2.3L10 20l-2.3-6.7L1 11l6.7-2.3ZM19 16l1.1 3L23 20l-2.9 1-1.1 3-1-3-3-1 3-1Z"/></symbol>
+            <symbol id="icon-feed" viewBox="0 0 24 24"><path d="M5 4a15 15 0 0 1 15 15M5 10a9 9 0 0 1 9 9M5 16a3 3 0 0 1 3 3"/><circle cx="5" cy="19" r="1"/></symbol>
+            <symbol id="icon-book" viewBox="0 0 24 24"><path d="M12 4v17M3 4h5a4 4 0 0 1 4 2 4 4 0 0 1 4-2h5v17h-5a4 4 0 0 0-4 1 4 4 0 0 0-4-1H3Z"/></symbol>
+            <symbol id="icon-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="1"/><path d="M7 2v6M17 2v6M3 10h18M7 14h.01M12 14h.01M17 14h.01M7 18h.01M12 18h.01"/></symbol>
+        </defs>
+    </svg>
     <a class="skip-link" href="#mainContent">Skip to content</a>
     <header class="header">
         <div class="header-container">
             <a href="home.html" class="header-logo" aria-label="RPH Interactive Learning Hub home">
-                <img src="Images/favicon.png" alt="RPH Logo" class="header-logo-img" width="40" height="40">
-                <span class="header-title">RPH Interactive Learning Hub</span>
+                <img src="Images/favicon.png" alt="" class="header-logo-img" width="58" height="58">
+                <span class="header-brand"><strong>RPH</strong><span>Interactive Learning Hub</span></span>
             </a>
-            <div class="header-actions">
-                <button type="button" class="logout-btn header-logout-btn" onclick="logout()" title="Sign out" aria-label="Sign out">
-                    <i data-lucide="log-out" aria-hidden="true"></i>
-                </button>
-            </div>
+            <p class="header-message">History is closer than you think.</p>
+            <button type="button" class="logout-btn header-logout-btn" onclick="logout()" title="Sign out" aria-label="Sign out">
+                <svg class="icon" aria-hidden="true"><use href="#icon-log-out"/></svg>
+            </button>
         </div>
     </header>
-
     <main id="mainContent" class="main-content" tabindex="-1">
         <section class="hero" aria-labelledby="heroTitle">
-            <div class="hero-content">
-                <p class="home-eyebrow">Your learning space</p>
-                <h1 class="hero-title" id="heroTitle">Readings in Philippine History</h1>
-                <p class="hero-subtitle">Embark on an immersive journey through the rich heritage and pivotal moments that shaped the Philippines</p>
-                <div class="hero-actions">
-                    <a href="course.html" class="home-button home-button--primary">
-                        Explore the feed <i data-lucide="arrow-right" aria-hidden="true"></i>
-                    </a>
-                    <a href="#topics" class="home-button home-button--secondary">
-                        Quick navigation <i data-lucide="arrow-down" aria-hidden="true"></i>
-                    </a>
+            <div class="hero-orbit hero-orbit--one" aria-hidden="true"></div>
+            <div class="hero-orbit hero-orbit--two" aria-hidden="true"></div>
+            <div class="hero-inner page-width">
+                <div class="hero-content">
+                    <p class="home-eyebrow hero-eyebrow"><span aria-hidden="true"></span>Your learning space</p>
+                    <h1 class="hero-title" id="heroTitle">The past isn’t<br>behind us.<br><span>It lives here.</span></h1>
+                    <p class="hero-subtitle">Step inside the stories, choices, and people that made the Philippines. History isn’t a list of dates—it’s your inheritance.</p>
+                    <div class="hero-actions">
+                        <a href="#topics" class="home-button home-button--primary">Start exploring <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"/></svg></a>
+                        <a href="#topics" class="home-button home-button--secondary">Find your next story <svg class="icon" aria-hidden="true"><use href="#icon-arrow-down"/></svg></a>
+                    </div>
+                    <p class="hero-stat"><strong>7000+ islands.</strong> Countless stories. One shared identity.</p>
+                </div>
+                <div class="hero-visual">
+                    <div class="medallion" role="img" aria-label="Readings in Philippine History crest in a navy and gold institutional seal. Mabuhay. Know your roots.">
+                        <svg class="sun-rays" viewBox="0 0 600 600" aria-hidden="true"><defs><rect id="sun-ray" x="293" y="5" width="14" height="58"/></defs><use href="#sun-ray" transform="rotate(0.0 300 300)"/><use href="#sun-ray" transform="rotate(11.25 300 300)"/><use href="#sun-ray" transform="rotate(22.5 300 300)"/><use href="#sun-ray" transform="rotate(33.75 300 300)"/><use href="#sun-ray" transform="rotate(45.0 300 300)"/><use href="#sun-ray" transform="rotate(56.25 300 300)"/><use href="#sun-ray" transform="rotate(67.5 300 300)"/><use href="#sun-ray" transform="rotate(78.75 300 300)"/><use href="#sun-ray" transform="rotate(90.0 300 300)"/><use href="#sun-ray" transform="rotate(101.25 300 300)"/><use href="#sun-ray" transform="rotate(112.5 300 300)"/><use href="#sun-ray" transform="rotate(123.75 300 300)"/><use href="#sun-ray" transform="rotate(135.0 300 300)"/><use href="#sun-ray" transform="rotate(146.25 300 300)"/><use href="#sun-ray" transform="rotate(157.5 300 300)"/><use href="#sun-ray" transform="rotate(168.75 300 300)"/><use href="#sun-ray" transform="rotate(180.0 300 300)"/><use href="#sun-ray" transform="rotate(191.25 300 300)"/><use href="#sun-ray" transform="rotate(202.5 300 300)"/><use href="#sun-ray" transform="rotate(213.75 300 300)"/><use href="#sun-ray" transform="rotate(225.0 300 300)"/><use href="#sun-ray" transform="rotate(236.25 300 300)"/><use href="#sun-ray" transform="rotate(247.5 300 300)"/><use href="#sun-ray" transform="rotate(258.75 300 300)"/><use href="#sun-ray" transform="rotate(270.0 300 300)"/><use href="#sun-ray" transform="rotate(281.25 300 300)"/><use href="#sun-ray" transform="rotate(292.5 300 300)"/><use href="#sun-ray" transform="rotate(303.75 300 300)"/><use href="#sun-ray" transform="rotate(315.0 300 300)"/><use href="#sun-ray" transform="rotate(326.25 300 300)"/><use href="#sun-ray" transform="rotate(337.5 300 300)"/><use href="#sun-ray" transform="rotate(348.75 300 300)"/></svg>
+                        <div class="seal-ring">
+                            <span class="seal-label seal-label--top">Mabuhay</span>
+                            <span class="seal-star seal-star--one" aria-hidden="true"></span>
+                            <span class="seal-star seal-star--two" aria-hidden="true"></span>
+                            <span class="seal-star seal-star--three" aria-hidden="true"></span>
+                            <div class="seal-center"><div class="crest-disc"><img src="Images/favicon.png" width="230" height="230" alt="" fetchpriority="high"></div></div>
+                            <span class="seal-label seal-label--bottom">Know your roots</span>
+                        </div>
+                    </div>
+                    <aside class="facts-section" id="factsRoot" aria-label="Stories from our history" aria-roledescription="carousel">
+                        <noscript><p class="home-eyebrow">Before the colonizers</p><h2>A thriving archipelago</h2><p>Early communities traded gold, ceramics, and ideas with neighbors across Southeast and East Asia.</p></noscript>
+                    </aside>
                 </div>
             </div>
-
-            <aside class="facts-section" aria-labelledby="factsHeading" aria-roledescription="carousel">
-                <div class="facts-header">
-                    <span class="home-icon" aria-hidden="true"><i data-lucide="book-open"></i></span>
-                    <h2 class="facts-heading" id="factsHeading">Did You Know?</h2>
-                </div>
-                <div class="facts-carousel" id="factsCarousel" aria-live="off">
-                    <div class="fact active">Jose Rizal was a true <strong>polymath</strong>, speaking 22 languages fluently and earning degrees in <em>medicine, philosophy, and letters</em> across Europe</div>
-                    <div class="fact">The <strong>Cavite Mutiny of 1872</strong> sparked by just 200 soldiers shook Spanish colonial rule and led to executions that <em>ignited the revolution</em></div>
-                    <div class="fact"><strong>Emilio Aguinaldo</strong> declared Philippine independence on <strong>June 12, 1898</strong>, establishing <em>Asia's first democratic republic</em></div>
-                    <div class="fact"><strong>Andres Bonifacio</strong>, a humble typesetter, founded the secret <strong>Katipunan</strong> society that became a <em>revolutionary force</em></div>
-                    <div class="fact">The <strong>Philippine Revolution</strong> (1896-1898) lasted only <em>2 years</em> but <strong>fundamentally transformed</strong> Asian history forever</div>
-                    <div class="fact"><strong>Apolinario Mabini</strong>, paralyzed yet unbreakable, served as Prime Minister and <em>architect of independence</em> while confined to a wheelchair</div>
-                    <div class="fact"><strong>Gregorio del Pilar</strong>, the 'Boy General,' heroically died at just <strong>26 years old</strong> defending the Republic at <em>Tirad Pass</em></div>
-                    <div class="fact">Jose Rizal's groundbreaking novel <strong>Noli Me Tángere</strong> was so revolutionary that Spanish authorities <em>banned it immediately</em> upon publication</div>
-                    <div class="fact">Rizal's final masterpiece <strong>Mi Último Adiós</strong>, written the night before his execution, remains one of <em>literature's most powerful farewell poems</em></div>
-                </div>
-                <div class="facts-controls">
-                    <span class="fact-counter" id="factCounter">1 of 9</span>
-                    <div class="fact-buttons">
-                        <button type="button" class="home-icon-button" id="previousFact" aria-label="Previous fact" aria-controls="factsCarousel">
-                            <i data-lucide="chevron-left" aria-hidden="true"></i>
-                        </button>
-                        <button type="button" class="home-icon-button" id="pauseFacts" aria-label="Pause facts" aria-pressed="false" aria-controls="factsCarousel">
-                            <i data-lucide="pause" class="fact-pause-icon" aria-hidden="true"></i>
-                            <i data-lucide="play" class="fact-play-icon" aria-hidden="true"></i>
-                        </button>
-                        <button type="button" class="home-icon-button" id="nextFact" aria-label="Next fact" aria-controls="factsCarousel">
-                            <i data-lucide="chevron-right" aria-hidden="true"></i>
-                        </button>
-                    </div>
-                </div>
-            </aside>
         </section>
-
         <section class="home-navigation" id="topics" aria-labelledby="navigationTitle">
-            <div class="section-heading">
-                <p class="home-eyebrow">RPH Interactive Learning Hub</p>
-                <h2 class="content-title" id="navigationTitle">Quick Navigation</h2>
+            <div class="page-width">
+                <div class="section-heading">
+                    <div><p class="home-eyebrow">Choose your path</p><h2 id="navigationTitle">Where will history take you?</h2></div>
+                    <p>Follow your curiosity. Every route leads to a deeper understanding of who we are.</p>
+                </div>
+                <nav class="nav-menu" aria-label="Learning destinations">
+                    <a href="course.html" class="nav-item-card" style="--chapter-accent: var(--burgundy)">
+                        <div class="chapter-top"><span class="home-icon" aria-hidden="true"><svg class="icon"><use href="#icon-feed"/></svg></span><span class="chapter-number" aria-label="Chapter 1">01</span></div>
+                        <div class="nav-copy"><h3>The Feed</h3><p>Timelines, stories, and the latest historical discoveries.</p></div>
+                        <span class="chapter-link">Enter this chapter <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"/></svg></span>
+                    </a>
+                    <a href="first-mass.html" class="nav-item-card" style="--chapter-accent: var(--navy)">
+                        <div class="chapter-top"><span class="home-icon" aria-hidden="true"><svg class="icon"><use href="#icon-book"/></svg></span><span class="chapter-number" aria-label="Chapter 2">02</span></div>
+                        <div class="nav-copy"><h3>Explore Topics</h3><p>Meet the people, places, and ideas that shaped a nation.</p></div>
+                        <span class="chapter-link">Enter this chapter <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"/></svg></span>
+                    </a>
+                    <a href="games.html" class="nav-item-card" style="--chapter-accent: var(--gold-ink)">
+                        <div class="chapter-top"><span class="home-icon" aria-hidden="true"><svg class="icon"><use href="#icon-calendar"/></svg></span><span class="chapter-number" aria-label="Chapter 3">03</span></div>
+                        <div class="nav-copy"><h3>Learning Hub</h3><p>Worksheets, games, and activities that make history click.</p></div>
+                        <span class="chapter-link">Enter this chapter <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"/></svg></span>
+                    </a>
+                </nav>
             </div>
-            <nav class="nav-menu" aria-label="Learning destinations">
-                <a href="course.html" class="nav-item-card">
-                    <span class="home-icon nav-icon" aria-hidden="true"><i data-lucide="radio"></i></span>
-                    <div class="nav-copy">
-                        <h3>Feed</h3>
-                        <p>Latest historical updates and news</p>
-                    </div>
-                    <i data-lucide="arrow-up-right" class="nav-card-arrow" aria-hidden="true"></i>
-                </a>
-                <a href="first-mass.html" class="nav-item-card">
-                    <span class="home-icon nav-icon" aria-hidden="true"><i data-lucide="book-open"></i></span>
-                    <div class="nav-copy">
-                        <h3>Topics</h3>
-                        <p>Explore Philippine history subjects</p>
-                    </div>
-                    <i data-lucide="arrow-up-right" class="nav-card-arrow" aria-hidden="true"></i>
-                </a>
-                <a href="games.html" class="nav-item-card">
-                    <span class="home-icon nav-icon" aria-hidden="true"><i data-lucide="calendar-days"></i></span>
-                    <div class="nav-copy">
-                        <h3>Learning Hub</h3>
-                        <p>Access worksheets, games, and activities</p>
-                    </div>
-                    <i data-lucide="arrow-up-right" class="nav-card-arrow" aria-hidden="true"></i>
-                </a>
-            </nav>
         </section>
     </main>
-
     <footer class="footer">
-        <div class="footer-content">
-            <p>&copy; 2026 Readings in Philippine History. All rights reserved.</p>
-            <p>Immerse yourself in the legacy that shaped a nation</p>
+        <div class="footer-content page-width">
+            <a class="footer-brand" href="home.html"><img src="Images/favicon.png" width="40" height="40" alt=""><span>Readings in Philippine History</span></a>
+            <p class="footer-statement">Remember the past. Question the present. Shape what comes next.</p>
+            <p class="copyright">© 2026 RPH Learning Hub</p>
         </div>
     </footer>
-
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="JS/supabase-config.js"></script>
-    <script src="JS/home.js?v=2" defer></script>
+    <script src="JS/vendor/react.production.min.js" defer></script>
+    <script src="JS/vendor/react-dom.production.min.js" defer></script>
+    <script src="JS/home.js?v=3" defer></script>
 </body>
 </html>
