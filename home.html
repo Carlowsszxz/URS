@@ -6,9 +6,9 @@
     <meta name="description" content="Discover the stories, people, and ideas that shaped the Philippines. Your journey through history starts at the RPH Interactive Learning Hub.">
     <title>RPH Interactive Learning Hub | History lives here</title>
     <link rel="icon" href="Images/favicon.png" type="image/png">
-    <link rel="preload" href="Styles/fonts/Manrope-variable.ttf" as="font" type="font/ttf" crossorigin>
-    <link rel="preload" href="Styles/fonts/DM-Sans-variable.ttf" as="font" type="font/ttf" crossorigin>
-    <link rel="stylesheet" href="Styles/home.css?v=3">
+    <link rel="stylesheet" href="Styles/shared-app.css?v=6">
+    <link rel="stylesheet" href="Styles/typography.css?v=4">
+    <link rel="stylesheet" href="Styles/home.css?v=4">
 </head>
 <body class="home-page">
     <svg class="icon-definitions" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -30,13 +30,14 @@
     <header class="header">
         <div class="header-container">
             <a href="home.html" class="header-logo" aria-label="RPH Interactive Learning Hub home">
-                <img src="Images/favicon.png" alt="" class="header-logo-img" width="58" height="58">
-                <span class="header-brand"><strong>RPH</strong><span>Interactive Learning Hub</span></span>
+                <img src="Images/favicon.png" alt="" class="header-logo-img" width="40" height="40">
+                <span class="header-title">RPH Interactive Learning Hub</span>
             </a>
-            <p class="header-message">History is closer than you think.</p>
-            <button type="button" class="logout-btn header-logout-btn" onclick="logout()" title="Sign out" aria-label="Sign out">
-                <svg class="icon" aria-hidden="true"><use href="#icon-log-out"/></svg>
-            </button>
+            <div class="header-actions">
+                <button type="button" class="logout-btn header-logout-btn" onclick="logout()" title="Sign out" aria-label="Sign out">
+                    <svg class="icon" aria-hidden="true"><use href="#icon-log-out"/></svg>
+                </button>
+            </div>
         </div>
     </header>
     <main id="mainContent" class="main-content" tabindex="-1">
@@ -55,15 +56,13 @@
                     <p class="hero-stat"><strong>7000+ islands.</strong> Countless stories. One shared identity.</p>
                 </div>
                 <div class="hero-visual">
-                    <div class="medallion" role="img" aria-label="Readings in Philippine History crest in a navy and gold institutional seal. Mabuhay. Know your roots.">
+                    <div class="medallion" role="img" aria-label="Readings in Philippine History crest in a navy and gold institutional seal.">
                         <svg class="sun-rays" viewBox="0 0 600 600" aria-hidden="true"><defs><rect id="sun-ray" x="293" y="5" width="14" height="58"/></defs><use href="#sun-ray" transform="rotate(0.0 300 300)"/><use href="#sun-ray" transform="rotate(11.25 300 300)"/><use href="#sun-ray" transform="rotate(22.5 300 300)"/><use href="#sun-ray" transform="rotate(33.75 300 300)"/><use href="#sun-ray" transform="rotate(45.0 300 300)"/><use href="#sun-ray" transform="rotate(56.25 300 300)"/><use href="#sun-ray" transform="rotate(67.5 300 300)"/><use href="#sun-ray" transform="rotate(78.75 300 300)"/><use href="#sun-ray" transform="rotate(90.0 300 300)"/><use href="#sun-ray" transform="rotate(101.25 300 300)"/><use href="#sun-ray" transform="rotate(112.5 300 300)"/><use href="#sun-ray" transform="rotate(123.75 300 300)"/><use href="#sun-ray" transform="rotate(135.0 300 300)"/><use href="#sun-ray" transform="rotate(146.25 300 300)"/><use href="#sun-ray" transform="rotate(157.5 300 300)"/><use href="#sun-ray" transform="rotate(168.75 300 300)"/><use href="#sun-ray" transform="rotate(180.0 300 300)"/><use href="#sun-ray" transform="rotate(191.25 300 300)"/><use href="#sun-ray" transform="rotate(202.5 300 300)"/><use href="#sun-ray" transform="rotate(213.75 300 300)"/><use href="#sun-ray" transform="rotate(225.0 300 300)"/><use href="#sun-ray" transform="rotate(236.25 300 300)"/><use href="#sun-ray" transform="rotate(247.5 300 300)"/><use href="#sun-ray" transform="rotate(258.75 300 300)"/><use href="#sun-ray" transform="rotate(270.0 300 300)"/><use href="#sun-ray" transform="rotate(281.25 300 300)"/><use href="#sun-ray" transform="rotate(292.5 300 300)"/><use href="#sun-ray" transform="rotate(303.75 300 300)"/><use href="#sun-ray" transform="rotate(315.0 300 300)"/><use href="#sun-ray" transform="rotate(326.25 300 300)"/><use href="#sun-ray" transform="rotate(337.5 300 300)"/><use href="#sun-ray" transform="rotate(348.75 300 300)"/></svg>
                         <div class="seal-ring">
-                            <span class="seal-label seal-label--top">Mabuhay</span>
                             <span class="seal-star seal-star--one" aria-hidden="true"></span>
                             <span class="seal-star seal-star--two" aria-hidden="true"></span>
                             <span class="seal-star seal-star--three" aria-hidden="true"></span>
                             <div class="seal-center"><div class="crest-disc"><img src="Images/favicon.png" width="230" height="230" alt="" fetchpriority="high"></div></div>
-                            <span class="seal-label seal-label--bottom">Know your roots</span>
                         </div>
                     </div>
                     <aside class="facts-section" id="factsRoot" aria-label="Stories from our history" aria-roledescription="carousel">

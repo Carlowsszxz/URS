@@ -41,3 +41,24 @@ Fact background sources
 
 Runtime and font licenses are stored beside the locally hosted assets.
 Changes and checkpoint remain local; no remote push or deployment performed.
+
+System design alignment follow-up
+Date: 2026-12-04 (Asia/Manila)
+Checkpoint: 1b9d24d
+
+- Load shared-app.css and typography.css. Use the same system font stack,
+  body/heading weights, content sizing, ivory/card surfaces, muted text,
+  burgundy action colors, and border tokens as the rest of the application.
+- Replace the separate two-line brand and slogan with the system's compact
+  72px top bar, 40px crest, full brand title, and outlined sign-out button.
+- Scale hero headings, spacing, chapter cards, controls, icons, and shadows
+  toward existing app proportions while retaining the landing composition.
+- Use a lighter bordered footer and smaller shared-style primary/secondary
+  controls. Stop loading the earlier custom font assets.
+- Remove Mabuhay and Know your roots from the seal and its accessible name.
+  Recenter concentric crest layers, enlarge the crest, and balance the stars.
+- Carousel behavior, destinations, and authentication code remain unchanged.
+- Browser checks cover shared font/palette/header alignment, 11 full sizes,
+  41 intermediate widths, all carousel controls, scroll links, keyboard access,
+  reduced motion, mocked authentication redirects, and sign-out.
+- Desktop and mobile screenshots inspected; encoding and whitespace checked.

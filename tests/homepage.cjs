@@ -86,7 +86,23 @@ async function run() {
         assert.equal(await page.locator('.fact-dot').nth(2).getAttribute('aria-current'), 'true');
         assert.match(await page.locator('[role="status"]').innerText(), /Fact 3 of 4/, 'Manual changes reach the live region');
         await page.locator('.fact-dot').first().click();
-        assert.equal(await page.evaluate(() => document.fonts.check('800 20px Manrope') && document.fonts.check('400 20px "DM Sans"')), true, 'Local brand fonts load');
+        const design = await page.evaluate(() => {
+            const body = getComputedStyle(document.body);
+            const heading = getComputedStyle(document.querySelector('.hero-title'));
+            const root = getComputedStyle(document.documentElement);
+            return {
+                bodyFont: body.fontFamily, headingFont: heading.fontFamily,
+                burgundy: body.getPropertyValue('--burgundy').trim(),
+                appBurgundy: root.getPropertyValue('--app-burgundy').trim(),
+                headerHeight: document.querySelector('.header-container').clientHeight,
+                labels: document.querySelectorAll('.seal-label').length
+            };
+        });
+        assert.equal(design.headingFont, design.bodyFont, 'Landing page uses the shared system font');
+        assert.match(design.bodyFont, /Segoe UI/, 'Shared typography stylesheet is active');
+        assert.equal(design.burgundy, design.appBurgundy, 'Landing palette follows shared app tokens');
+        assert.equal(design.headerHeight, 72, 'Compact system header');
+        assert.equal(design.labels, 0, 'Decorative seal labels removed');
         await page.setViewportSize({ width: 812, height: 375 });
         for (const cta of ['.home-button--primary', '.home-button--secondary']) {
             await page.evaluate(() => window.scrollTo(0, 0));
