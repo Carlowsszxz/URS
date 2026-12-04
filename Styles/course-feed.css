@@ -1796,6 +1796,16 @@ button[type="submit"]:active:not(.search-btn) {
     stroke-width: 2;
 }
 
+.course-feed-page .delete-post-btn:focus-visible {
+    outline: 2px solid var(--feed-burgundy);
+    outline-offset: 3px;
+}
+
+.course-feed-page .delete-post-btn:disabled {
+    opacity: 0.5;
+    cursor: wait;
+}
+
 .course-feed-page .post-content {
     min-height: 0;
     margin: 12px 0 6px 47px;

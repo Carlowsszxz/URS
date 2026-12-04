@@ -1632,6 +1632,18 @@ class CourseInterface {
         }
     }
 
+    canDeletePost(postData) {
+        return Boolean(this.currentUser?.id && this.currentUser.id !== 'guest' &&
+            postData.author_id === this.currentUser.id);
+    }
+
+    renderDeletePostButton(postData) {
+        if (!this.canDeletePost(postData)) return '';
+        return `<button class="delete-post-btn" type="button" data-post-id="${this.escapeHtml(String(postData.id))}" title="Delete post" aria-label="Delete post">
+            <i data-lucide="trash-2" aria-hidden="true"></i>
+        </button>`;
+    }
+
     createPostElement(postData, isLiked = false, profileMap = new Map(), pollVoteCounts = null) {
         const postCard = document.createElement('div');
         postCard.className = 'post-card';
@@ -1666,12 +1678,13 @@ class CourseInterface {
             const sharerName = postData.author_name || postData.shared_by_name || 'Someone';
 
             postCard.innerHTML = `
-                <div class="share-header" style="padding: 12px 16px; background: #f8f9fa; border-bottom: 1px solid #ecf0f1;">
+                <div class="share-header" style="padding: 12px 16px; background: #f8f9fa; border-bottom: 1px solid #ecf0f1; display: flex; align-items: center; justify-content: space-between; gap: 12px;">
                     <div style="font-size: 12px; color: #65676b; display: flex; align-items: center; gap: 8px;">
                         <span>↗️</span>
                         <strong>${this.escapeHtml(sharerName)}</strong>
                         <span>shared</span>
                     </div>
+                    ${this.renderDeletePostButton(postData)}
                 </div>
                 <div class="shared-post-content" style="margin: 12px; padding: 12px; border: 1px solid #ecf0f1; border-radius: 8px;">
                     ${originalPostHtml}
@@ -1687,7 +1700,6 @@ class CourseInterface {
             const authorEmail = postData.author_email || 'user@example.com';
             const authorHandle = authorEmail.split('@')[0];
             const postTime = this.formatTimeAgo(postData.created_at);
-            const isAuthor = postData.author_id === this.currentUser.id;
 
             postCard.innerHTML = `
                 <div class="post-header">
@@ -1696,9 +1708,7 @@ class CourseInterface {
                         <strong>${authorName}</strong>
                         <span class="post-time">${postTime}</span>
                     </div>
-                    ${isAuthor ? `<button class="delete-post-btn post-menu-btn" data-post-id="${postData.id}" title="Post options" aria-label="Post options">
-                        <i data-lucide="more-horizontal" aria-hidden="true"></i>
-                    </button>` : `<button class="post-menu-btn" type="button" title="Post options" aria-label="Post options"><i data-lucide="more-horizontal" aria-hidden="true"></i></button>`}
+                    ${this.renderDeletePostButton(postData)}
                 </div>
 
                 <div class="post-content"><p>${this.escapeHtml(postData.content)}</p></div>
@@ -1773,12 +1783,6 @@ class CourseInterface {
             deleteBtn.addEventListener('click', (e) => this.handleDeletePost(e, postData));
         }
 
-        // Also find delete buttons in shared post content (nested)
-        const nestedDeleteBtn = postCard.querySelector('.shared-post-content .delete-post-btn');
-        if (nestedDeleteBtn) {
-            nestedDeleteBtn.addEventListener('click', (e) => this.handleDeletePost(e, postData));
-        }
-
         // Add poll voting listeners
         const pollOptions = postCard.querySelectorAll('.poll-option');
         pollOptions.forEach(option => {
@@ -1811,7 +1815,6 @@ class CourseInterface {
         const authorEmail = postData.author_email || 'user@example.com';
         const authorHandle = authorEmail.split('@')[0];
         const postTime = this.formatTimeAgo(postData.created_at);
-        const isAuthor = postData.author_id === this.currentUser.id;
 
         return `
             <div class="post-header">
@@ -1821,9 +1824,7 @@ class CourseInterface {
                     <span class="post-handle">@${authorHandle}</span>
                     <span class="post-time">${postTime}</span>
                 </div>
-                ${isAuthor ? `<button class="delete-post-btn post-menu-btn" data-post-id="${postData.id}" title="Post options" aria-label="Post options">
-                    <i data-lucide="more-horizontal" aria-hidden="true"></i>
-                </button>` : `<button class="post-menu-btn" type="button" title="Post options" aria-label="Post options"><i data-lucide="more-horizontal" aria-hidden="true"></i></button>`}
+
             </div>
 
             <div class="post-content"><p>${this.escapeHtml(postData.content)}</p></div>
@@ -1859,8 +1860,9 @@ class CourseInterface {
         this.openCommentsModal(postData);
     }
 
-    handleDeletePost(e, postData) {
+    async handleDeletePost(e, postData) {
         e.preventDefault();
+        if (!this.canDeletePost(postData) || e.currentTarget.disabled) return;
         const confirmed = confirm('Are you sure you want to delete this post?');
         if (!confirmed) return;
 
@@ -1868,7 +1870,11 @@ class CourseInterface {
         btn.disabled = true;
         this.showNotification('Deleting post...', 'info');
 
-        this.deletePostFromDatabase(postData.id);
+        try {
+            await this.deletePostFromDatabase(postData.id);
+        } finally {
+            btn.disabled = false;
+        }
     }
 
     async handlePollVote(e, postId) {
@@ -1907,12 +1913,14 @@ class CourseInterface {
     }
 
     async deletePostFromDatabase(postId) {
+        if (!this.currentUser?.id || this.currentUser.id === 'guest') return;
         try {
             // Delete the post
             const { error } = await window.supabaseClient
                 .from('posts')
                 .delete()
-                .eq('id', postId);
+                .eq('id', postId)
+                .eq('author_id', this.currentUser.id);
 
             if (error) {
                 throw error;
