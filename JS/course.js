@@ -1724,10 +1724,6 @@ class CourseInterface {
                         </svg>
                         <span>${postData.comments_count || 0}</span>
                     </button>
-                    <button class="action-btn share-btn" data-post-id="${postData.id}">
-                        <i data-lucide="bookmark" aria-hidden="true"></i>
-                        <span>${postData.shares_count || 0}</span>
-                    </button>
                     <button class="action-btn like-btn ${isLiked ? 'liked' : ''}" data-post-id="${postData.id}">
                         <i data-lucide="arrow-up" aria-hidden="true"></i>
                         <span>${postData.likes_count || 0}</span>
@@ -1738,7 +1734,6 @@ class CourseInterface {
 
         // Add event listeners for buttons
         const commentBtn = postCard.querySelector('.comment-btn');
-        const shareBtn = postCard.querySelector('.share-btn');
         const likeBtn = postCard.querySelector('.like-btn');
         const deleteBtn = postCard.querySelector('.delete-post-btn');
 
@@ -1746,13 +1741,6 @@ class CourseInterface {
             commentBtn.setAttribute('aria-label', 'Show comments');
             commentBtn.setAttribute('aria-expanded', 'false');
             commentBtn.addEventListener('click', (e) => this.handleCommentClick(e, postData));
-        }
-
-        if (shareBtn) {
-            // Sharing disabled: make button inert (no click handler)
-            try { shareBtn.disabled = true; } catch (e) {}
-            shareBtn.classList.add('disabled');
-            shareBtn.setAttribute('aria-disabled', 'true');
         }
 
         if (likeBtn) {
@@ -1841,10 +1829,6 @@ class CourseInterface {
                         <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
                     </svg>
                     <span>${postData.comments_count || 0}</span>
-                </button>
-                <button class="action-btn share-btn" data-post-id="${postData.id}">
-                    <i data-lucide="bookmark" aria-hidden="true"></i>
-                    <span>${postData.shares_count || 0}</span>
                 </button>
                 <button class="action-btn like-btn ${isLiked ? 'liked' : ''}" data-post-id="${postData.id}">
                     <i data-lucide="arrow-up" aria-hidden="true"></i>
