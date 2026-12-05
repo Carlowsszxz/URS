@@ -6747,6 +6747,429 @@ body.profile-editor-open {
     stroke-width: 1.8;
 }
 
+/* Inline course discussion, matching the warm paper cards in the feed. */
+.course-feed-page .post-comments {
+    margin-top: 2px;
+    padding: 0 0 14px;
+    border-top: 1px solid var(--feed-border);
+    color: var(--feed-brown);
+    text-align: left;
+}
+
+.course-feed-page .post-comments [hidden] {
+    display: none !important;
+}
+
+.course-feed-page .post-comments button,
+.course-feed-page .post-comments textarea,
+.course-feed-page .post-comments input {
+    font-family: inherit;
+}
+
+.course-feed-page .post-comments button {
+    cursor: pointer;
+}
+
+.course-feed-page .post-comments button:disabled {
+    cursor: default;
+    opacity: .55;
+}
+
+.course-feed-page .post-comments svg {
+    width: 15px;
+    height: 15px;
+    flex: 0 0 15px;
+}
+
+.course-feed-page .feed-comments-toolbar {
+    display: flex;
+    justify-content: flex-end;
+    padding: 6px 0 9px;
+}
+
+.course-feed-page .feed-comments-toggle,
+.course-feed-page .feed-replies-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 26px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--feed-burgundy);
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.4;
+    box-shadow: none;
+}
+
+.course-feed-page .feed-comment-composer {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    margin: 0 0 12px;
+}
+
+.course-feed-page .feed-comment-avatar {
+    display: block;
+    width: 32px;
+    height: 32px;
+    flex: 0 0 32px;
+    margin-top: 3px;
+    border: 1px solid var(--feed-border-light);
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.course-feed-page .feed-composer-avatar {
+    margin-top: 0;
+}
+
+.course-feed-page .feed-comment-fields {
+    flex: 1;
+    min-width: 0;
+}
+
+.course-feed-page .feed-comment-input-wrap {
+    display: flex;
+    align-items: flex-end;
+    min-height: 34px;
+    border: 1px solid var(--feed-border);
+    border-radius: 5px;
+    background: rgba(255, 255, 255, .45);
+}
+
+.course-feed-page .feed-comment-input-wrap:focus-within {
+    border-color: var(--feed-burgundy);
+    box-shadow: 0 0 0 2px rgba(111, 29, 33, .07);
+}
+
+.course-feed-page .feed-comment-input-wrap textarea {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    min-height: 32px;
+    max-height: 120px;
+    margin: 0;
+    padding: 8px 10px;
+    resize: none;
+    border: 0 !important;
+    border-radius: 5px;
+    outline: none !important;
+    background: transparent !important;
+    color: var(--feed-brown);
+    font-size: 12px !important;
+    line-height: 16px;
+    box-shadow: none;
+}
+
+.course-feed-page .feed-comment-input-wrap textarea::placeholder {
+    color: var(--feed-muted);
+    opacity: 1;
+}
+
+.course-feed-page .feed-comment-image-picker {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    flex: 0 0 32px;
+    overflow: hidden;
+    border-radius: 4px;
+    color: var(--feed-brown);
+    cursor: pointer;
+}
+
+.course-feed-page .feed-comment-image-picker input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.course-feed-page .post-comments .feed-comment-submit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 78px;
+    min-height: 34px;
+    margin: 0;
+    padding: 7px 12px;
+    border: 1px solid var(--feed-burgundy);
+    border-radius: 4px;
+    background: var(--feed-burgundy);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 18px;
+    box-shadow: none;
+}
+
+.course-feed-page .post-comments .feed-comment-submit:hover:not(:disabled) {
+    background: var(--feed-burgundy-dark);
+    transform: none;
+    box-shadow: none;
+}
+
+.course-feed-page .feed-comments-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.course-feed-page .feed-comment-row {
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr);
+    align-items: start;
+    gap: 0 9px;
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+}
+
+.course-feed-page .feed-comment-bubble {
+    min-width: 0;
+    padding: 9px 11px 7px;
+    border-radius: 6px;
+    background: #f2efea;
+}
+
+.course-feed-page .feed-comment-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 3px 6px;
+    min-width: 0;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.course-feed-page .feed-comment-meta strong {
+    color: var(--feed-brown);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 650;
+}
+
+.course-feed-page .feed-comment-meta time {
+    color: var(--feed-muted);
+    font-size: 10px !important;
+    font-weight: 400;
+}
+
+.course-feed-page .feed-comment-text {
+    margin: 5px 0 7px;
+    color: var(--feed-brown);
+    font-size: 13px !important;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.course-feed-page .feed-comment-text:empty {
+    display: none;
+}
+
+.course-feed-page .feed-comment-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0;
+    min-height: 22px;
+}
+
+.course-feed-page .feed-comment-actions:empty {
+    display: none;
+}
+
+.course-feed-page .feed-comment-actions button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 5px;
+    min-height: 22px;
+    margin: 0;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--feed-brown);
+    font-size: 11px;
+    font-weight: 400;
+    line-height: 1.2;
+    box-shadow: none;
+}
+
+.course-feed-page .feed-comment-actions button + button {
+    border-left: 1px solid #cfc5ba;
+}
+
+.course-feed-page .feed-comment-actions button:first-child {
+    padding-left: 0;
+}
+
+.course-feed-page .feed-comment-actions button:hover,
+.course-feed-page .feed-comment-actions .is-liked {
+    color: var(--feed-burgundy);
+}
+
+.course-feed-page .feed-comment-actions .is-liked svg {
+    fill: rgba(111, 29, 33, .1);
+}
+
+.course-feed-page .feed-comment-replies {
+    position: relative;
+    grid-column: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 11px 0 0 10px;
+    padding-left: 14px;
+    border-left: 1px solid var(--feed-burgundy);
+}
+
+.course-feed-page .feed-comment-replies > .feed-comment-row {
+    position: relative;
+    grid-template-columns: 28px minmax(0, 1fr);
+    column-gap: 8px;
+}
+
+.course-feed-page .feed-comment-replies > .feed-comment-row::before {
+    position: absolute;
+    top: 18px;
+    left: -14px;
+    width: 9px;
+    border-top: 1px solid var(--feed-burgundy);
+    content: '';
+}
+
+.course-feed-page .is-reply > .feed-comment-avatar {
+    width: 28px;
+    height: 28px;
+}
+
+.course-feed-page .feed-replies-toggle {
+    grid-column: 2;
+    justify-self: start;
+    margin: 3px 0 0 6px;
+}
+
+.course-feed-page .feed-reply-context {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 0 0 6px;
+    color: var(--feed-burgundy);
+    font-size: 11px;
+}
+
+.course-feed-page .feed-reply-context button,
+.course-feed-page .feed-comment-image-preview button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    flex: 0 0 24px;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: var(--feed-card);
+    color: var(--feed-burgundy);
+    box-shadow: none;
+}
+
+.course-feed-page .feed-comment-image-preview {
+    position: relative;
+    width: fit-content;
+    max-width: 100%;
+    margin-top: 8px;
+}
+
+.course-feed-page .feed-comment-image-preview img {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    max-height: 110px;
+    border: 1px solid var(--feed-border);
+    border-radius: 4px;
+}
+
+.course-feed-page .feed-comment-image-preview button {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+}
+
+.course-feed-page .feed-comment-attachment {
+    display: block;
+    width: fit-content;
+    max-width: 100%;
+    margin: 7px 0;
+}
+
+.course-feed-page .feed-comment-attachment img {
+    display: block;
+    max-width: 100%;
+    max-height: 240px;
+    border: 1px solid var(--feed-border);
+    border-radius: 4px;
+    object-fit: contain;
+}
+
+.course-feed-page .feed-comment-status,
+.course-feed-page .feed-comments-empty {
+    margin: 0 0 12px 41px;
+    color: var(--feed-muted);
+    font-size: 12px !important;
+    line-height: 1.5;
+}
+
+.course-feed-page .feed-comment-status:empty {
+    display: none;
+}
+
+.course-feed-page .feed-comment-status button {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--feed-burgundy);
+    font-size: inherit;
+    text-decoration: underline;
+}
+
+.course-feed-page .post-comments button:focus-visible,
+.course-feed-page .feed-comment-image-picker:focus-within,
+.course-feed-page .feed-comment-attachment:focus-visible {
+    outline: 2px solid var(--feed-burgundy);
+    outline-offset: 3px;
+}
+
+@media (max-width: 480px) {
+    .course-feed-page .feed-comment-composer {
+        gap: 7px;
+        flex-wrap: wrap;
+    }
+
+    .course-feed-page .post-comments .feed-comment-submit {
+        margin-left: auto;
+        min-height: 34px;
+    }
+
+    .course-feed-page .feed-comment-composer .feed-comment-fields {
+        flex-basis: calc(100% - 41px);
+    }
+
+    .course-feed-page .feed-comment-actions button {
+        min-height: 30px;
+    }
+}
+
 @media (max-width: 720px) {
     .course-feed-page .header-logout-btn {
         width: 36px;

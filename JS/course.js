@@ -1743,6 +1743,8 @@ class CourseInterface {
         const deleteBtn = postCard.querySelector('.delete-post-btn');
 
         if (commentBtn) {
+            commentBtn.setAttribute('aria-label', 'Show comments');
+            commentBtn.setAttribute('aria-expanded', 'false');
             commentBtn.addEventListener('click', (e) => this.handleCommentClick(e, postData));
         }
 
@@ -1854,10 +1856,11 @@ class CourseInterface {
 
     handleCommentClick(e, postData) {
         e.preventDefault();
-        const btn = e.currentTarget;
-        btn.style.transform = 'scale(1.1)';
-        setTimeout(() => btn.style.transform = 'scale(1)', 200);
-        this.openCommentsModal(postData);
+        if (typeof this.togglePostComments === 'function') {
+            this.togglePostComments(postData, e.currentTarget.closest('.post-card'));
+        } else {
+            this.openCommentsModal(postData);
+        }
     }
 
     async handleDeletePost(e, postData) {
