@@ -1,4 +1,10 @@
 /* One full-width viewing area, with the collection beneath it. */
+.videos-page .main-content {
+    /* Keep absolutely positioned accessible text inside this scroll container. */
+    position: relative;
+    overscroll-behavior-y: contain;
+}
+
 .videos-page .video-watch-section { padding-top: 12px; margin-bottom: 34px; scroll-margin-top: 20px; }
 .videos-page .video-watch-stage {
     position: relative;
