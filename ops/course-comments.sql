@@ -10,6 +10,14 @@ ALTER TABLE public.comments
 -- Activating them makes authenticated ownership checks effective for new comments.
 ALTER TABLE public.comments ENABLE ROW LEVEL SECURITY;
 
+-- A table DELETE grant alone is insufficient while RLS is enabled.
+-- Keep this in sync with the focused repair in course-comment-delete-policy.sql.
+GRANT DELETE ON public.comments TO authenticated;
+DROP POLICY IF EXISTS course_comments_delete_own ON public.comments;
+CREATE POLICY course_comments_delete_own ON public.comments
+    FOR DELETE TO authenticated
+    USING ((SELECT auth.uid()) = author_id);
+
 CREATE INDEX IF NOT EXISTS course_comments_parent_comment_idx ON public.comments(parent_comment_id);
 CREATE INDEX IF NOT EXISTS course_comments_post_created_idx ON public.comments(post_id, created_at);
 

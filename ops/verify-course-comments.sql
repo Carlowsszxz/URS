@@ -4,6 +4,11 @@ SELECT jsonb_build_object(
         WHERE table_schema = 'public' AND table_name = 'comments'
           AND column_name IN ('parent_comment_id', 'image_url')),
     'comments_rls_enabled', (SELECT relrowsecurity FROM pg_class WHERE oid = 'public.comments'::regclass),
+    'comments_delete_grant_ready', has_table_privilege('authenticated', 'public.comments', 'DELETE'),
+    'comments_delete_policy_ready', EXISTS (SELECT 1 FROM pg_policies
+        WHERE schemaname = 'public' AND tablename = 'comments'
+          AND policyname = 'course_comments_delete_own' AND cmd = 'DELETE'
+          AND roles = ARRAY['authenticated']::name[]),
     'likes_rls_enabled', (SELECT relrowsecurity FROM pg_class WHERE oid = 'public.comment_likes'::regclass),
     'image_bucket_ready', EXISTS (SELECT 1 FROM storage.buckets
         WHERE id = 'comment-images' AND public AND file_size_limit = 5242880
