@@ -14,7 +14,7 @@
     <script src="JS/db-helpers.js"></script>
     <link rel="stylesheet" href="Styles/quizzes.css">
     <link rel="stylesheet" href="Styles/course-feed.css?v=33">
-    <link rel="stylesheet" href="Styles/shared-app.css?v=6">
+    <link rel="stylesheet" href="Styles/shared-app.css?v=7">
     <link rel="stylesheet" href="Styles/typography.css?v=4">
     <link rel="stylesheet" href="Styles/responsive-layout.css?v=2">
 </head>
@@ -38,9 +38,7 @@
                 <button class="sidebar-toggle-right" id="sidebarToggleRight" title="Show more">
                     <i data-lucide="layout-grid" style="width: 20px; height: 20px;"></i>
                 </button>
-                <button class="logout-btn" title="Logout">
-                    <i data-lucide="log-out" style="width: 20px; height: 20px;"></i>
-                </button>
+                <button class="header-logout-btn logout-btn" title="Sign out" aria-label="Sign out" type="button"><svg class="app-navigation-icon" data-nav-icon="log-out" width="20" height="20" aria-hidden="true"><use href="Images/navigation-icons.svg#log-out"></use></svg><span class="logout-label">Sign out</span></button>
             </div>
         </div>
     </header>
@@ -105,7 +103,7 @@
                         </a>
 
                         <a href="Handouts.html" class="dropdown-item" data-section="handouts">
-                            <i data-lucide="file-text" style="width: 16px; height: 16px;"></i>
+                            <i data-lucide="notebook-tabs" style="width: 16px; height: 16px;" aria-hidden="true"></i>
                             Handouts
                         </a>
                     </div>
@@ -113,7 +111,7 @@
 
 
                 <a href="videos.html" class="nav-item" data-section="videos">
-                    <i data-lucide="play-circle" class="nav-icon-svg"></i>
+                    <i data-lucide="circle-play" class="nav-icon-svg" aria-hidden="true"></i>
                     <span>Videos</span>
                 </a>
 
@@ -448,7 +446,7 @@
         </div>
     </div>
 
-    <script src="JS/shared-app-shell.js?v=12"></script>
+    <script src="JS/shared-app-shell.js?v=13"></script>
     <script src="JS/course.js?v=14"></script>
     <script src="JS/quizzes.js"></script>
 </body>

@@ -7,7 +7,7 @@
     <link rel="icon" href="Images/favicon.png" type="image/png">
     <link rel="stylesheet" href="Styles/course.css">
     <link rel="stylesheet" href="Styles/course-feed.css?v=33">
-    <link rel="stylesheet" href="Styles/shared-app.css?v=6">
+    <link rel="stylesheet" href="Styles/shared-app.css?v=7">
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -39,13 +39,7 @@
                         <line x1="9" y1="15" x2="9" y2="15.01"></line>
                     </svg>
                 </button>
-                <button type="button" class="logout-btn header-logout-btn" title="Sign out" aria-label="Sign out">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
-                        <polyline points="16 17 21 12 16 7"></polyline>
-                        <line x1="21" y1="12" x2="9" y2="12"></line>
-                    </svg>
-                </button>
+                <button type="button" class="logout-btn header-logout-btn" title="Sign out" aria-label="Sign out"><svg class="app-navigation-icon" data-nav-icon="log-out" width="20" height="20" aria-hidden="true"><use href="Images/navigation-icons.svg#log-out"></use></svg><span class="logout-label">Sign out</span></button>
             </div>
         </div>
     </header>
@@ -109,7 +103,7 @@
                         </a>
 
                         <a href="Handouts.html" class="dropdown-item" data-section="handouts">
-                            <i data-lucide="file-text"></i>
+                            <i data-lucide="notebook-tabs" aria-hidden="true"></i>
                             Handouts
                         </a>
                     </div>
@@ -117,7 +111,7 @@
 
 
                 <a href="videos.html" class="nav-item" data-section="videos">
-                    <i data-lucide="play-circle" class="nav-icon-svg"></i>
+                    <i data-lucide="circle-play" class="nav-icon-svg" aria-hidden="true"></i>
                     <span>Videos</span>
                 </a>
 
@@ -679,7 +673,7 @@
 
 
 
-    <script src="JS/shared-app-shell.js?v=12"></script>
+    <script src="JS/shared-app-shell.js?v=13"></script>
     <script src="JS/course.js?v=14"></script>
     <script src="JS/interactive-tasks.js?v=2"></script>
 </body>

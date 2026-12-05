@@ -600,6 +600,7 @@
     </style>
     <link rel="stylesheet" href="Styles/typography.css?v=4">
     <link rel="stylesheet" href="Styles/responsive-layout.css?v=2">
+    <link rel="stylesheet" href="Styles/shared-app.css?v=7">
 </head>
 <body>
     <!-- Header -->
@@ -622,13 +623,7 @@
                 <div class="profile-info-mini">
                     <div class="profile-name-mini" id="profileName">Loading...</div>
                 </div>
-                <button class="logout-btn" title="Logout" onclick="handleLogout()">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
-                        <polyline points="16 17 21 12 16 7"></polyline>
-                        <line x1="21" y1="12" x2="9" y2="12"></line>
-                    </svg>
-                </button>
+                <button class="header-logout-btn logout-btn" title="Sign out" onclick="handleLogout()" aria-label="Sign out" type="button"><svg class="app-navigation-icon" data-nav-icon="log-out" width="20" height="20" aria-hidden="true"><use href="Images/navigation-icons.svg#log-out"></use></svg><span class="logout-label">Sign out</span></button>
             </div>
         </div>
     </header>

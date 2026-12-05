@@ -12,6 +12,97 @@
     --app-nav: #625a54;
 }
 
+.app-navigation-icon {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+body .header .app-navigation-icon {
+    stroke-width: 1.8;
+}
+
+body .header .header-logout-btn:has(.logout-label) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    gap: 7px;
+    width: auto;
+    min-width: 0;
+    min-height: 40px;
+    height: 40px;
+    padding: 0 12px;
+    border: 1px solid var(--app-border);
+    border-radius: 8px;
+    background: #faf7f1;
+    color: var(--app-brown);
+    cursor: pointer;
+}
+
+body .header .header-logout-btn:has(.logout-label):hover {
+    background: var(--app-soft);
+    border-color: #c7b9aa;
+    color: var(--app-burgundy);
+}
+
+.home-page .home-icon .app-navigation-icon { stroke-width: 1.8; }
+
+.header .logout-label {
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+.header-container .user-profile-mini:has(.logout-label) {
+    width: auto;
+    max-width: none;
+    flex-shrink: 0;
+}
+
+.header .header-logout-btn svg {
+    flex-shrink: 0;
+}
+
+.header .header-logout-btn:focus-visible {
+    outline: 2px solid var(--app-burgundy);
+    outline-offset: 3px;
+}
+
+@media (max-width: 720px) {
+    body .header .header-logout-btn:has(.logout-label) {
+        gap: 6px;
+        padding: 0 9px;
+        min-height: 36px;
+        height: 36px;
+    }
+
+    .header .logout-label {
+        font-size: 13px;
+    }
+}
+
+@media (max-width: 480px) {
+    body:not(.unified-app-page) .header-container:has(> #toggleSidebar, > #menuToggle) {
+        display: grid;
+        grid-template-columns: 32px minmax(0, 1fr);
+        gap: 8px;
+    }
+
+    body:not(.unified-app-page) .header-container:has(> #toggleSidebar, > #menuToggle) > .header-logo {
+        grid-column: 2;
+        width: 100%;
+    }
+
+    body:not(.unified-app-page) .header-container:has(> #toggleSidebar, > #menuToggle) > .header-actions {
+        grid-column: 1 / -1;
+        justify-self: end;
+    }
+}
+
 .unified-app-page {
     background: var(--app-ivory);
     color: var(--app-brown);

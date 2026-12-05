@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="Styles/course.css">
     <link rel="stylesheet" href="Styles/cry-of-rebellion.css">
     <link rel="stylesheet" href="Styles/course-feed.css?v=33">
-    <link rel="stylesheet" href="Styles/shared-app.css?v=6">
+    <link rel="stylesheet" href="Styles/shared-app.css?v=7">
     <link rel="stylesheet" href="Styles/topic-pages.css?v=4">
     <link rel="stylesheet" href="Styles/topic-image-viewer.css?v=4">
     <script src="JS/topic-image-viewer.js?v=3" defer></script>
@@ -18,7 +18,7 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="JS/supabase-config.js"></script>
     <script src="JS/db-helpers.js"></script>
-    <script src="JS/shared-app-shell.js?v=12" defer></script>
+    <script src="JS/shared-app-shell.js?v=13" defer></script>
     <script src="JS/course.js?v=14"></script>
     <link rel="stylesheet" href="Styles/typography.css?v=4">
     <link rel="stylesheet" href="Styles/responsive-layout.css?v=2">
@@ -46,13 +46,7 @@
                         <line x1="9" y1="15" x2="9" y2="15.01"></line>
                     </svg>
                 </button>
-                <button class="logout-btn" title="Logout">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
-                        <polyline points="16 17 21 12 16 7"></polyline>
-                        <line x1="21" y1="12" x2="9" y2="12"></line>
-                    </svg>
-                </button>
+                <button class="header-logout-btn logout-btn" title="Sign out" aria-label="Sign out" type="button"><svg class="app-navigation-icon" data-nav-icon="log-out" width="20" height="20" aria-hidden="true"><use href="Images/navigation-icons.svg#log-out"></use></svg><span class="logout-label">Sign out</span></button>
             </div>
         </div>
     </header>
@@ -117,7 +111,7 @@
                         </a>
 
                         <a href="Handouts.html" class="dropdown-item" data-section="handouts">
-                            <i data-lucide="file-text" style="width: 16px; height: 16px;"></i>
+                            <i data-lucide="notebook-tabs" style="width: 16px; height: 16px;" aria-hidden="true"></i>
                             Handouts
                         </a>
                     </div>
@@ -125,7 +119,7 @@
 
 
                 <a href="videos.html" class="nav-item" data-section="videos">
-                    <i data-lucide="play-circle" class="nav-icon-svg"></i>
+                    <i data-lucide="circle-play" class="nav-icon-svg" aria-hidden="true"></i>
                     <span>Videos</span>
                 </a>
 

@@ -26,7 +26,8 @@
             </div>
             <div class="header-actions">
                 <button type="button" class="logout-btn header-logout-btn" title="Sign out" aria-label="Sign out">
-                    <i data-lucide="log-out" aria-hidden="true"></i>
+                    <svg class="app-navigation-icon" data-nav-icon="log-out" aria-hidden="true"><use href="Images/navigation-icons.svg#log-out"></use></svg>
+                    <span class="logout-label">Sign out</span>
                 </button>
             </div>
         </div>`;
@@ -48,11 +49,11 @@
         <p class="sidebar-eyebrow">Your Learning Space</p>
         <nav class="sidebar-nav" aria-label="Primary navigation">
             <a href="course.html" class="nav-item${activeClass('course.html')}" data-section="feed"${activeAttribute('course.html')}>
-                <i data-lucide="radio" class="nav-icon-svg" aria-hidden="true"></i><span>Feed</span>
+                <svg class="nav-icon-svg app-navigation-icon" data-nav-icon="radio" aria-hidden="true"><use href="Images/navigation-icons.svg#radio"></use></svg><span>Feed</span>
             </a>
             <div class="nav-item-dropdown${topicOpen ? ' open' : ''}">
                 <button class="nav-item nav-dropdown-toggle${topicOpen ? ' active' : ''}" type="button" data-section="topic" aria-expanded="${topicOpen}">
-                    <i data-lucide="book-open" class="nav-icon-svg" aria-hidden="true"></i><span>Topic</span>
+                    <svg class="nav-icon-svg app-navigation-icon" data-nav-icon="book-open" aria-hidden="true"><use href="Images/navigation-icons.svg#book-open"></use></svg><span>Topic</span>
                     <i data-lucide="chevron-down" class="dropdown-arrow" aria-hidden="true"></i>
                 </button>
                 <div class="dropdown-menu"${topicOpen ? ' style="display:flex"' : ''}>
@@ -64,7 +65,7 @@
             </div>
             <div class="nav-item-dropdown${hubOpen ? ' open' : ''}">
                 <button class="nav-item nav-dropdown-toggle${hubOpen ? ' active' : ''}" type="button" data-section="activities" aria-expanded="${hubOpen}">
-                    <i data-lucide="calendar" class="nav-icon-svg" aria-hidden="true"></i><span>Learning Hub</span>
+                    <svg class="nav-icon-svg app-navigation-icon" data-nav-icon="calendar" aria-hidden="true"><use href="Images/navigation-icons.svg#calendar"></use></svg><span>Learning Hub</span>
                     <i data-lucide="chevron-down" class="dropdown-arrow" aria-hidden="true"></i>
                 </button>
                 <div class="dropdown-menu"${hubOpen ? ' style="display:flex"' : ''}>
@@ -79,7 +80,7 @@
                 <i data-lucide="circle-play" class="nav-icon-svg" aria-hidden="true"></i><span>Videos</span>
             </a>
             <a href="reference.html" class="nav-item${activeClass('reference.html')}" data-section="reference"${activeAttribute('reference.html')}>
-                <i data-lucide="book-open" class="nav-icon-svg" aria-hidden="true"></i><span>Reference</span>
+                <svg class="nav-icon-svg app-navigation-icon" data-nav-icon="book-open" aria-hidden="true"><use href="Images/navigation-icons.svg#book-open"></use></svg><span>Reference</span>
             </a>
         </nav>
         <div class="sidebar-tagline" aria-label="Site tagline">
@@ -279,6 +280,7 @@
             sharedLogoutButton.disabled = true;
             sharedLogoutButton.setAttribute('aria-busy', 'true');
             sharedLogoutButton.title = 'Signing out...';
+            sharedLogoutButton.querySelector('.logout-label').textContent = 'Signing out...';
         }
 
         try {
@@ -302,6 +304,7 @@
                 sharedLogoutButton.disabled = false;
                 sharedLogoutButton.removeAttribute('aria-busy');
                 sharedLogoutButton.title = 'Sign out failed. Try again.';
+                sharedLogoutButton.querySelector('.logout-label').textContent = 'Sign out';
             }
         }
     }

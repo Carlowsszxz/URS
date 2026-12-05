@@ -7,7 +7,7 @@
     <link rel="icon" href="Images/favicon.png" type="image/png">
     <link rel="stylesheet" href="Styles/course.css?v=3">
     <link rel="stylesheet" href="Styles/course-feed.css?v=40">
-    <link rel="stylesheet" href="Styles/shared-app.css?v=6">
+    <link rel="stylesheet" href="Styles/shared-app.css?v=7">
     <!-- Lucide Icons - Modern Icon Library -->
     <script src="https://unpkg.com/lucide@latest"></script>
     <!-- Supabase -->
@@ -31,9 +31,7 @@
             </div>
 
             <div class="header-actions">
-                <button type="button" class="logout-btn header-logout-btn" title="Sign out" aria-label="Sign out">
-                    <i data-lucide="log-out" aria-hidden="true"></i>
-                </button>
+                <button type="button" class="logout-btn header-logout-btn" title="Sign out" aria-label="Sign out"><svg class="app-navigation-icon" data-nav-icon="log-out" width="20" height="20" aria-hidden="true"><use href="Images/navigation-icons.svg#log-out"></use></svg><span class="logout-label">Sign out</span></button>
             </div>
         </div>
     </header>
@@ -57,7 +55,7 @@
 
             <nav class="sidebar-nav">
                 <a href="course.html" class="nav-item active" data-section="feed">
-                    <i data-lucide="house" class="nav-icon-svg"></i>
+                    <i data-lucide="radio" class="nav-icon-svg" aria-hidden="true"></i>
                     <span>Feed</span>
                 </a>
                 <div class="nav-item-dropdown">
@@ -102,7 +100,7 @@
                         </a>
 
                         <a href="Handouts.html" class="dropdown-item" data-section="handouts">
-                            <i data-lucide="file-text" style="width: 16px; height: 16px;"></i>
+                            <i data-lucide="notebook-tabs" style="width: 16px; height: 16px;" aria-hidden="true"></i>
                             Handouts
                         </a>
                     </div>
@@ -110,12 +108,12 @@
 
 
                 <a href="videos.html" class="nav-item" data-section="videos">
-                    <i data-lucide="rectangle-horizontal" class="nav-icon-svg"></i>
+                    <i data-lucide="circle-play" class="nav-icon-svg" aria-hidden="true"></i>
                     <span>Videos</span>
                 </a>
 
                 <a href="reference.html" class="nav-item" data-section="reference">
-                    <i data-lucide="bookmark" class="nav-icon-svg"></i>
+                    <i data-lucide="book-open" class="nav-icon-svg" aria-hidden="true"></i>
                     <span>Reference</span>
                 </a>
             </nav>
@@ -336,7 +334,7 @@
         </div>
     </div>
 
-    <script src="JS/shared-app-shell.js?v=12"></script>
+    <script src="JS/shared-app-shell.js?v=13"></script>
     <script src="JS/course.js?v=21"></script>
     <script src="JS/course-comments.js?v=1"></script>
 </body>

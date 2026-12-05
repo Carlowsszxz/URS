@@ -7,430 +7,156 @@
     <link rel="icon" href="Images/favicon.png" type="image/png">
     <link rel="stylesheet" href="Styles/course.css">
     <link rel="stylesheet" href="Styles/course-feed.css?v=33">
-    <link rel="stylesheet" href="Styles/shared-app.css?v=6">
-    <!-- Lucide Icons - Modern Icon Library -->
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <!-- Supabase -->
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="JS/supabase-config.js"></script>
-    <script src="JS/db-helpers.js"></script>
-    <script src="JS/shared-app-shell.js?v=12" defer></script>
-    <script src="JS/course.js?v=14"></script>
+    <link rel="stylesheet" href="Styles/shared-app.css?v=7">
     <link rel="stylesheet" href="Styles/typography.css?v=4">
     <link rel="stylesheet" href="Styles/responsive-layout.css?v=2">
+    <link rel="stylesheet" href="Styles/reference.css?v=1">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="JS/supabase-config.js"></script>
+    <script src="JS/shared-app-shell.js?v=13" defer></script>
+    <script src="JS/reference.js?v=1" defer></script>
 </head>
-<body class="course-feed-page unified-app-page">
-    <!-- Header Navigation -->
-    <header class="header">
-        <div class="header-container">
-            <button id="referenceMobileToggle" style="background: none; border: none; color: #5C3422; cursor: pointer; font-size: 24px; width: 40px; height: 40px; display: none; align-items: center; justify-content: center; z-index: 1001; padding: 0;">
-                ☰
-            </button>
-
-            <div class="header-logo">
-                <img src="Images/favicon.png" alt="RPH Logo" class="header-logo-img">
-                <h1 class="header-title">
-                    <a href="home.html" class="header-title-link">RPH Interactive Learning Hub</a>
-                </h1>
-            </div>
-
-            <div class="header-actions">
-                
-                <button class="sidebar-toggle-right" id="sidebarToggleRight" title="Show more">
-                    <i data-lucide="layout-grid" style="width: 20px; height: 20px;"></i>
-                </button>
-                <button class="logout-btn" title="Logout">
-                    <i data-lucide="log-out" style="width: 20px; height: 20px;"></i>
-                </button>
-            </div>
-        </div>
-    </header>
-
+<body class="course-feed-page unified-app-page reference-page">
+    <a class="reference-skip-link" href="#referenceMain">Skip to reference materials</a>
+    <header class="header"></header>
     <div class="main-layout">
-        <!-- Left Sidebar Navigation -->
-        <aside class="left-sidebar mobile-sidebar" id="leftSidebar">
-            <!-- User Profile Section -->
-            <div class="user-profile">
-                <img src="https://i.pravatar.cc/80?img=20" alt="User avatar" class="profile-avatar" id="profileAvatar" />
-                <div class="profile-info">
-                    <h4 class="profile-name" id="profileName">Loading...</h4>
-                    <p class="profile-email" id="profileEmail">Loading...</p>
+        <aside class="left-sidebar mobile-sidebar" id="leftSidebar"></aside>
+        <main class="main-content" id="referenceMain" tabindex="-1">
+            <div class="reference-library">
+                <div class="page-title">
+                    <span class="resource-eyebrow">Resource library</span>
+                    <h1>Reference Materials</h1>
+                    <p>Read, watch, and explore the sources behind Philippine history.</p>
                 </div>
-                
-            </div>
-
-            <nav class="sidebar-nav">
-                <a href="course.html" class="nav-item" data-section="feed">
-                    <i data-lucide="radio" class="nav-icon-svg"></i>
-                    <span>Feed</span>
-                </a>
-                <div class="nav-item-dropdown">
-                    <div class="nav-item" data-section="topic">
-                        <i data-lucide="book-open" class="nav-icon-svg"></i>
-                        <span>Topic</span>
-                        <i data-lucide="chevron-down" class="dropdown-arrow"></i>
-                    </div>
-                    <div class="dropdown-menu">
-                        <a href="first-mass.html" class="dropdown-item">First Mass</a>
-                        <a href="cavite-mutiny.html" class="dropdown-item">Cavite Mutiny</a>
-                        <a href="retraction-of-rizal.html" class="dropdown-item">Retraction of Rizal</a>
-                        <a href="cry-of-rebellion.html" class="dropdown-item">Cry of Rebellion</a>
+                <div class="library-controls">
+                    <label class="library-search" for="referenceSearch">
+                        <i data-lucide="search" aria-hidden="true"></i>
+                        <span class="reference-sr-only">Search reference materials</span>
+                        <input type="search" id="referenceSearch" placeholder="Search by title, author, or topic..." autocomplete="off" aria-controls="referenceContent">
+                    </label>
+                    <div class="library-filters" role="group" aria-label="Resource type">
+                        <button class="filter-btn active" type="button" data-filter="all" aria-pressed="true">All resources</button>
+                        <button class="filter-btn" type="button" data-filter="books" aria-pressed="false">Books</button>
+                        <button class="filter-btn" type="button" data-filter="videos" aria-pressed="false">Videos</button>
                     </div>
                 </div>
-                <div class="nav-item-dropdown">
-                    <div class="nav-item" data-section="activities">
-                        <i data-lucide="calendar" class="nav-icon-svg"></i>
-                        <span>Learning Hub</span>
-                        <i data-lucide="chevron-down" class="dropdown-arrow"></i>
-                    </div>
-                    <div class="dropdown-menu">
-                        <a href="games.html" class="dropdown-item" data-section="games">
-                            <i data-lucide="gamepad-2" style="width: 16px; height: 16px;"></i>
-                            Games
+                <p class="reference-sr-only" id="referenceStatus" role="status" aria-live="polite"></p>
+                <div class="reference-content" id="referenceContent">
+                    <section class="library-section" data-category="books" aria-labelledby="referenceBooksTitle">
+                        <div class="library-section-heading">
+                            <span class="section-number" aria-hidden="true">01</span>
+                            <div><h2 id="referenceBooksTitle">Reference Books</h2><p>Foundational texts used throughout the learning hub</p></div>
+                            <span class="resource-count" data-count>2 titles</span>
+                        </div>
+                        <div class="library-list">
+                    <article class="reference-card library-book">
+                        <div class="library-cover library-cover--navy" aria-hidden="true">
+                            <span class="cover-series">RPH</span>
+                            <div><strong>Readings in Philippine History</strong><span class="cover-authors">J. L. Candelaria &amp; V. C. Alporha</span></div>
+                        </div>
+                        <div class="library-book-info">
+                            <span class="resource-eyebrow">Core text</span>
+                            <h3>Readings in Philippine History</h3>
+                            <p class="resource-authors">J. L. Candelaria &amp; V. C. Alporha</p>
+                            <p class="resource-meta">1st Edition, 2018, Rex Bookstore</p>
+                            <p class="resource-description">A comprehensive textbook covering key events and figures in Philippine colonial history.</p>
+                            <details class="book-citation">
+                                <summary>View book details <i data-lucide="arrow-right" aria-hidden="true"></i></summary>
+                                <div class="citation-content"><span class="resource-eyebrow">Reference entry</span><p>Candelaria, J. L., &amp; Alporha, V. C. (2018). <cite>Readings in Philippine History</cite> (1st ed.). Rex Bookstore.</p></div>
+                            </details>
+                        </div>
+                    </article>
+                    <article class="reference-card library-book">
+                        <div class="library-cover library-cover--burgundy" aria-hidden="true">
+                            <span class="cover-series">RPH</span>
+                            <div><strong>Understanding Philippine History: Readings and Discourse</strong><span class="cover-authors">A. C. Rosales, J. R. Viray &amp; R. R. Sebastian</span></div>
+                        </div>
+                        <div class="library-book-info">
+                            <span class="resource-eyebrow">Further reading</span>
+                            <h3>Understanding Philippine History: Readings and Discourse</h3>
+                            <p class="resource-authors">A. C. Rosales, J. R. Viray &amp; R. R. Sebastian</p>
+                            <p class="resource-meta">2020, Lorimar Publishing</p>
+                            <p class="resource-description">An in-depth exploration of Philippine historical narratives and discourses.</p>
+                            <details class="book-citation">
+                                <summary>View book details <i data-lucide="arrow-right" aria-hidden="true"></i></summary>
+                                <div class="citation-content"><span class="resource-eyebrow">Reference entry</span><p>Rosales, A. C., Viray, J. R., &amp; Sebastian, R. R. (2020). <cite>Understanding Philippine History: Readings and Discourse</cite>. Lorimar Publishing.</p></div>
+                            </details>
+                        </div>
+                    </article>
+                        </div>
+                    </section>
+                    <section class="library-section" data-category="videos" aria-labelledby="referenceVideosTitle">
+                        <div class="library-section-heading">
+                            <span class="section-number" aria-hidden="true">02</span>
+                            <div><h2 id="referenceVideosTitle">Video Resources</h2><p>Stories and discussions that bring key events into focus</p></div>
+                            <span class="resource-count" data-count>4 videos</span>
+                        </div>
+                        <div class="library-list">
+                    <article class="reference-card library-video">
+                        <a class="library-video-art library-video-art--1" href="https://youtu.be/Dtc9q_V8_hs?si=V15c_dwqkPLp6QgW" target="_blank" rel="noopener noreferrer" aria-label="Watch Ang Unang Sigaw Ng Himagsikan Sa Balintawak, Caloocan on YouTube (opens in a new tab)">
+                            <span class="video-number" aria-hidden="true">01</span>
+                            <span class="video-play" aria-hidden="true"><i data-lucide="play"></i></span>
+                            <span class="video-channel">Xiao Time</span>
                         </a>
-                        
-                        <a href="quizzes.html" class="dropdown-item" data-section="quizzes">
-                            <i data-lucide="clipboard-list" style="width: 16px; height: 16px;"></i>
-                            Quizzes
+                        <div class="library-video-info">
+                            <div class="resource-topline"><span class="resource-eyebrow">Revolution</span><time class="resource-meta" datetime="2020-05-28">May 28, 2020</time></div>
+                            <h3>Ang Unang Sigaw Ng Himagsikan Sa Balintawak, Caloocan</h3>
+                            <p class="resource-description">A detailed video on the Cry of Rebellion in Balintawak, Caloocan.</p>
+                            <a href="https://youtu.be/Dtc9q_V8_hs?si=V15c_dwqkPLp6QgW" class="resource-link" target="_blank" rel="noopener noreferrer">Watch on YouTube <i data-lucide="external-link" aria-hidden="true"></i><span class="reference-sr-only"> (opens in a new tab)</span></a>
+                        </div>
+                    </article>
+                    <article class="reference-card library-video">
+                        <a class="library-video-art library-video-art--2" href="https://youtu.be/5CwmcUCwuv8?si=OIpVryseX3K8t8MR" target="_blank" rel="noopener noreferrer" aria-label="Watch Ang Pag-aaklas Sa Cavite (Cavite Mutiny) on YouTube (opens in a new tab)">
+                            <span class="video-number" aria-hidden="true">02</span>
+                            <span class="video-play" aria-hidden="true"><i data-lucide="play"></i></span>
+                            <span class="video-channel">Xiao Time</span>
                         </a>
-
-                        <a href="interactive-tasks.html" class="dropdown-item" data-section="interactive">
-                            <i data-lucide="clock" style="width: 16px; height: 16px;"></i>
-                            Interactive Tasks
+                        <div class="library-video-info">
+                            <div class="resource-topline"><span class="resource-eyebrow">Colonial era</span><time class="resource-meta" datetime="2020-06-04">June 4, 2020</time></div>
+                            <h3>Ang Pag-aaklas Sa Cavite (Cavite Mutiny)</h3>
+                            <p class="resource-description">Exploration of the Cavite Mutiny and its historical significance.</p>
+                            <a href="https://youtu.be/5CwmcUCwuv8?si=OIpVryseX3K8t8MR" class="resource-link" target="_blank" rel="noopener noreferrer">Watch on YouTube <i data-lucide="external-link" aria-hidden="true"></i><span class="reference-sr-only"> (opens in a new tab)</span></a>
+                        </div>
+                    </article>
+                    <article class="reference-card library-video">
+                        <a class="library-video-art library-video-art--3" href="https://youtu.be/YPLn_u0x5k4?si=mNLdBMtkna99A620" target="_blank" rel="noopener noreferrer" aria-label="Watch Retraction Ni Jose Rizal on YouTube (opens in a new tab)">
+                            <span class="video-number" aria-hidden="true">03</span>
+                            <span class="video-play" aria-hidden="true"><i data-lucide="play"></i></span>
+                            <span class="video-channel">Xiao Time HD</span>
                         </a>
-
-                        <a href="worksheets.html" class="dropdown-item" data-section="worksheets">
-                            <i data-lucide="file-text" style="width: 16px; height: 16px;"></i>
-                            Worksheets
+                        <div class="library-video-info">
+                            <div class="resource-topline"><span class="resource-eyebrow">Rizal</span><time class="resource-meta" datetime="2022-07-20">July 20, 2022</time></div>
+                            <h3>Retraction Ni Jose Rizal</h3>
+                            <p class="resource-description">Discussion on Jose Rizal's retraction and its context.</p>
+                            <a href="https://youtu.be/YPLn_u0x5k4?si=mNLdBMtkna99A620" class="resource-link" target="_blank" rel="noopener noreferrer">Watch on YouTube <i data-lucide="external-link" aria-hidden="true"></i><span class="reference-sr-only"> (opens in a new tab)</span></a>
+                        </div>
+                    </article>
+                    <article class="reference-card library-video">
+                        <a class="library-video-art library-video-art--4" href="https://youtu.be/qQgYPV-mAUY?si=tmwYUGVafR-eEvc-" target="_blank" rel="noopener noreferrer" aria-label="Watch Ang KASAYSAYAN unang MISA Sa PILIPINAS | March 31, 1521 | Easter Sunday on YouTube (opens in a new tab)">
+                            <span class="video-number" aria-hidden="true">04</span>
+                            <span class="video-play" aria-hidden="true"><i data-lucide="play"></i></span>
+                            <span class="video-channel">Knowledge Power TV</span>
                         </a>
-
-                        <a href="Handouts.html" class="dropdown-item" data-section="handouts">
-                            <i data-lucide="file-text" style="width: 16px; height: 16px;"></i>
-                            Handouts
-                        </a>
-                    </div>
+                        <div class="library-video-info">
+                            <div class="resource-topline"><span class="resource-eyebrow">Early encounters</span><time class="resource-meta" datetime="2021-04-03">April 3, 2021</time></div>
+                            <h3>Ang KASAYSAYAN unang MISA Sa PILIPINAS | March 31, 1521 | Easter Sunday</h3>
+                            <p class="resource-description">Historical account of the first mass in the Philippines on Easter Sunday 1521.</p>
+                            <a href="https://youtu.be/qQgYPV-mAUY?si=tmwYUGVafR-eEvc-" class="resource-link" target="_blank" rel="noopener noreferrer">Watch on YouTube <i data-lucide="external-link" aria-hidden="true"></i><span class="reference-sr-only"> (opens in a new tab)</span></a>
+                        </div>
+                    </article>
+                        </div>
+                    </section>
                 </div>
-
-                <a href="videos.html" class="nav-item" data-section="videos">
-                    <i data-lucide="play-circle" class="nav-icon-svg"></i>
-                    <span>Videos</span>
-                </a>
-
-                <a href="reference.html" class="nav-item active" data-section="reference">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="book-open" aria-hidden="true" class="lucide lucide-book-open nav-icon-svg"><path d="M12 7v14"></path><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"></path></svg>
-                    <span>Reference</span>
-                </a>
-            </nav>
-        </aside>
-
-        <!-- Main Content -->
-        <main class="main-content">
-            <div class="page-title">
-                <h1>Reference Materials</h1>
-                <p>Essential resources and materials for Readings in Philippine History</p>
-            </div>
-
-            <!-- Search and Filter Section -->
-            <div class="reference-controls">
-                <div class="search-container">
-                    <input type="text" id="referenceSearch" placeholder="Search reference materials..." class="reference-search-input">
+                <div class="library-empty" id="referenceEmpty" hidden>
+                    <i data-lucide="search-x" aria-hidden="true"></i>
+                    <h2>No matching resources</h2>
+                    <p>Try another title, author, or topic, or reset the filters to see everything.</p>
+                    <button type="button" class="filter-btn" id="resetReferences">Reset filters</button>
                 </div>
-                <div class="filter-buttons">
-                    <button class="filter-btn active" data-filter="all">All</button>
-                    <button class="filter-btn" data-filter="books">Books</button>
-                    <button class="filter-btn" data-filter="videos">Videos</button>
-                </div>
-            </div>
-
-            <!-- Reference Content Sections -->
-            <div class="reference-content">
-
-                <!-- Books Section -->
-                <section class="reference-section" data-category="books">
-                    <div class="section-header">
-                        <h2><i data-lucide="book" style="width: 24px; height: 24px;"></i> Reference Books</h2>
-                        <p>Books referenced and used throughout the RPH Interactive Learning Hub</p>
-                    </div>
-
-                    <div class="books-grid">
-                        <div class="reference-card">
-                            <div class="book-icon">
-                                <i data-lucide="book-open" style="width: 48px; height: 48px;"></i>
-                            </div>
-                            <div class="book-info">
-                                <h3>Readings in Philippine History</h3>
-                                <p class="book-authors">J. L. Candelaria & V. C. Alporha</p>
-                                <p class="book-details">1st Edition, 2018, Rex Bookstore</p>
-                                <p class="book-description">A comprehensive textbook covering key events and figures in Philippine colonial history.</p>
-                            </div>
-                        </div>
-
-                        <div class="reference-card">
-                            <div class="book-icon">
-                                <i data-lucide="book-open" style="width: 48px; height: 48px;"></i>
-                            </div>
-                            <div class="book-info">
-                                <h3>Understanding Philippine History: Readings and Discourse</h3>
-                                <p class="book-authors">A. C. Rosales, J. R. Viray & R. R. Sebastian</p>
-                                <p class="book-details">2020, Lorimar Publishing</p>
-                                <p class="book-description">An in-depth exploration of Philippine historical narratives and discourses.</p>
-                            </div>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- Videos Section -->
-                <section class="reference-section" data-category="videos">
-                    <div class="section-header">
-                        <h2><i data-lucide="play-circle" style="width: 24px; height: 24px;"></i> Video Resources</h2>
-                        <p>Educational videos covering key Philippine history topics</p>
-                    </div>
-
-                    <div class="videos-grid">
-                        <div class="reference-card">
-                            <div class="video-thumbnail">
-                                <i data-lucide="play" style="width: 32px; height: 32px;"></i>
-                            </div>
-                            <div class="video-info">
-                                <h3>Ang Unang Sigaw Ng Himagsikan Sa Balintawak, Caloocan</h3>
-                                <p class="video-creator">Xiao Time</p>
-                                <p class="video-date">May 28, 2020</p>
-                                <p class="video-description">A detailed video on the Cry of Rebellion in Balintawak, Caloocan.</p>
-                                <a href="https://youtu.be/Dtc9q_V8_hs?si=V15c_dwqkPLp6QgW" class="video-link" target="_blank">Watch on YouTube</a>
-                            </div>
-                        </div>
-
-                        <div class="reference-card">
-                            <div class="video-thumbnail">
-                                <i data-lucide="play" style="width: 32px; height: 32px;"></i>
-                            </div>
-                            <div class="video-info">
-                                <h3>Ang Pag-aaklas Sa Cavite (Cavite Mutiny)</h3>
-                                <p class="video-creator">Xiao Time</p>
-                                <p class="video-date">June 4, 2020</p>
-                                <p class="video-description">Exploration of the Cavite Mutiny and its historical significance.</p>
-                                <a href="https://youtu.be/5CwmcUCwuv8?si=OIpVryseX3K8t8MR" class="video-link" target="_blank">Watch on YouTube</a>
-                            </div>
-                        </div>
-
-                        <div class="reference-card">
-                            <div class="video-thumbnail">
-                                <i data-lucide="play" style="width: 32px; height: 32px;"></i>
-                            </div>
-                            <div class="video-info">
-                                <h3>Retraction Ni Jose Rizal</h3>
-                                <p class="video-creator">Xiao Time HD</p>
-                                <p class="video-date">July 20, 2022</p>
-                                <p class="video-description">Discussion on Jose Rizal's retraction and its context.</p>
-                                <a href="https://youtu.be/YPLn_u0x5k4?si=mNLdBMtkna99A620" class="video-link" target="_blank">Watch on YouTube</a>
-                            </div>
-                        </div>
-
-                        <div class="reference-card">
-                            <div class="video-thumbnail">
-                                <i data-lucide="play" style="width: 32px; height: 32px;"></i>
-                            </div>
-                            <div class="video-info">
-                                <h3>Ang KASAYSAYAN unang MISA Sa PILIPINAS | March 31, 1521 | Easter Sunday</h3>
-                                <p class="video-creator">Knowledge Power TV</p>
-                                <p class="video-date">April 3, 2021</p>
-                                <p class="video-description">Historical account of the first mass in the Philippines on Easter Sunday 1521.</p>
-                                <a href="https://youtu.be/qQgYPV-mAUY?si=tmwYUGVafR-eEvc-" class="video-link" target="_blank">Watch on YouTube</a>
-                            </div>
-                        </div>
-                    </div>
-                </section>
-
+                <footer class="library-footer"><span>RPH Learning Hub</span><p>Use sources critically. Keep exploring the stories behind our history.</p></footer>
             </div>
         </main>
-
-        <!-- Right Sidebar -->
-        <aside class="right-sidebar">
-            <!-- Right sidebar content can be added here if needed -->
-        </aside>
     </div>
-
-    <!-- Scripts -->
-    <script src="JS/script.js"></script>
-    <script>
-
-        // Initialize Lucide icons
-        lucide.createIcons();
-
-        // Add active class to reference nav item
-        document.addEventListener('DOMContentLoaded', function() {
-            const referenceNav = document.querySelector('[data-section="reference"]');
-            if (referenceNav) {
-                referenceNav.classList.add('active');
-            }
-
-            // Populate user profile using the centralized function
-            const nameEl = document.getElementById('profileName');
-            const emailEl = document.getElementById('profileEmail');
-            const avatarEl = document.getElementById('profileAvatar');
-            loadUserProfile(nameEl, emailEl, avatarEl);
-        });
-
-        // ==================== RIGHT SIDEBAR TOGGLE ====================
-        const sidebarToggleRight = document.getElementById('sidebarToggleRight');
-        const rightSidebar = document.querySelector('.right-sidebar');
-
-        if (sidebarToggleRight && rightSidebar) {
-            sidebarToggleRight.addEventListener('click', function() {
-                rightSidebar.classList.toggle('sidebar-open');
-            });
-        }
-
-        // ==================== LOGOUT BUTTON ====================
-        const referenceLogoutBtn = document.querySelector('.logout-btn');
-        console.log('Logout button found:', referenceLogoutBtn);
-        if (referenceLogoutBtn) {
-            console.log('Adding logout event listener');
-            referenceLogoutBtn.addEventListener('click', async () => {
-                console.log('Logout button clicked');
-                try {
-                    // Clear all local storage
-                    localStorage.clear();
-                    sessionStorage.clear();
-                    console.log('Cleared localStorage and sessionStorage');
-
-                    // Sign out from Supabase globally
-                    const supabaseClient = await getSupabaseClient();
-                    console.log('Got supabase client, signing out...');
-                    const { error } = await supabaseClient.auth.signOut({ scope: 'global' });
-                    if (error) {
-                        console.error('Supabase signOut error:', error);
-                    } else {
-                        console.log('Supabase signOut successful');
-                    }
-                } catch (error) {
-                    console.error('Logout error:', error);
-                } finally {
-                    // Force redirect to index after clearing everything
-                    console.log('Redirecting to index.html');
-                    window.location.href = 'index.html';
-                }
-            });
-        } else {
-            console.error('Logout button not found!');
-        }
-        // ==================== LEFT SIDEBAR TOGGLE ====================
-        const referenceMobileToggle = document.getElementById('referenceMobileToggle');
-        const referenceSidebar = document.getElementById('leftSidebar');
-
-        console.log('referenceMobileToggle:', referenceMobileToggle);
-        console.log('referenceSidebar:', referenceSidebar);
-
-        if (referenceMobileToggle && referenceSidebar) {
-            referenceMobileToggle.addEventListener('click', function(e) {
-                e.preventDefault();
-                e.stopPropagation();
-                console.log('Mobile toggle button clicked!');
-                console.log('Before toggle:', referenceSidebar.className);
-                referenceSidebar.classList.toggle('mobile-open');
-                console.log('After toggle:', referenceSidebar.className);
-            });
-        } else {
-            console.warn('Mobile toggle or sidebar element not found');
-        }
-
-        // ==================== REFERENCE PAGE FUNCTIONALITY ====================
-
-        // Search functionality
-        const referenceSearchInput = document.getElementById('referenceSearch');
-        const referenceSections = document.querySelectorAll('.reference-section');
-
-        if (referenceSearchInput) {
-            referenceSearchInput.addEventListener('input', function() {
-                const searchTerm = this.value.toLowerCase().trim();
-
-                referenceSections.forEach(section => {
-                    const sectionText = section.textContent.toLowerCase();
-                    const isVisible = searchTerm === '' || sectionText.includes(searchTerm);
-                    section.style.display = isVisible ? 'block' : 'none';
-                });
-            });
-        }
-
-        // Filter functionality
-        const filterButtons = document.querySelectorAll('.filter-btn');
-
-        filterButtons.forEach(button => {
-            button.addEventListener('click', function() {
-                const filter = this.getAttribute('data-filter');
-
-                // Update active button
-                filterButtons.forEach(btn => btn.classList.remove('active'));
-                this.classList.add('active');
-
-                // Filter sections
-                referenceSections.forEach(section => {
-                    if (filter === 'all') {
-                        section.style.display = 'block';
-                    } else {
-                        const category = section.getAttribute('data-category');
-                        section.style.display = category === filter ? 'block' : 'none';
-                    }
-                });
-
-                // Clear search when filtering
-                if (referenceSearchInput) {
-                    referenceSearchInput.value = '';
-                }
-            });
-        });
-
-        // Highlight search terms
-        function highlightSearchTerms(text, searchTerm) {
-            if (!searchTerm) return text;
-
-            const regex = new RegExp(`(${searchTerm})`, 'gi');
-            return text.replace(regex, '<mark>$1</mark>');
-        }
-
-        // Enhanced search with highlighting
-        if (referenceSearchInput) {
-            referenceSearchInput.addEventListener('input', function() {
-                const searchTerm = this.value.toLowerCase().trim();
-
-                referenceSections.forEach(section => {
-                    const sectionText = section.textContent.toLowerCase();
-                    const isVisible = searchTerm === '' || sectionText.includes(searchTerm);
-
-                    if (isVisible) {
-                        section.style.display = 'block';
-
-                        // Remove previous highlights
-                        section.querySelectorAll('mark').forEach(mark => {
-                            const textNode = document.createTextNode(mark.textContent);
-                            mark.parentNode.replaceChild(textNode, mark);
-                        });
-
-                        // Add new highlights if there's a search term
-                        if (searchTerm) {
-                            const textElements = section.querySelectorAll('p, h3, li');
-                            textElements.forEach(element => {
-                                if (element.textContent.toLowerCase().includes(searchTerm)) {
-                                    element.innerHTML = highlightSearchTerms(element.innerHTML, searchTerm);
-                                }
-                            });
-                        }
-                    } else {
-                        section.style.display = 'none';
-                    }
-                });
-            });
-        }
-    </script>
-    <style>
-        @media (max-width: 768px) {
-            #referenceMobileToggle {
-                display: flex !important;
-            }
-        }
-    </style>
 </body>
 </html>
-
-
-
