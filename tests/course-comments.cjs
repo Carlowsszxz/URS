@@ -70,6 +70,14 @@ async function run() {
                         }
                         if (action === 'insert' && table === 'comment_likes') state.likes.push(values);
                         if (action === 'delete' && table === 'comment_likes') state.likes = state.likes.filter(row => !filters.every(test => test(row)));
+                        if (action === 'delete' && table === 'comments') {
+                            const deleted = state.denyDelete ? [] : state.comments.filter(row => filters.every(test => test(row)) && row.author_id === feed.currentUser.id);
+                            const ids = new Set(deleted.map(row => row.id));
+                            state.comments.filter(row => ids.has(row.parent_comment_id)).forEach(row => ids.add(row.id));
+                            state.comments = state.comments.filter(row => !ids.has(row.id));
+                            state.likes = state.likes.filter(row => !ids.has(row.comment_id));
+                            return resolve({ data: deleted.map(row => ({ id: row.id })), error: null });
+                        }
                         if (action === 'select') rows = rows.filter(row => filters.every(test => test(row)));
                         return resolve({ data: rows, error: null, count: rows.length });
                     }
@@ -186,6 +194,70 @@ async function run() {
         assert.equal(await first.locator('.feed-comment-image-preview').isVisible(), false);
         assert.equal(await first.locator('.comment-btn span').textContent(), '8');
 
+        // Only the author can delete; cancellation, denied writes, and failures retain the comment.
+        assert.equal(await first.locator('[data-comment-id="1"] > .feed-comment-bubble .feed-comment-delete').count(), 0);
+        await page.evaluate(async () => {
+            const section = document.querySelector('[data-post-id="1"] .post-comments');
+            await commentsTest.feed.deleteComment(section, commentsTest.comments.find(row => row.id === 1));
+        });
+        assert.equal(await page.evaluate(() => commentsTest.requests.filter(r => r.table === 'comments' && r.action === 'delete').length), 0);
+        const deleteComment = first.locator('[data-comment-id="10"]').getByRole('button', { name: 'Delete your comment', exact: true });
+        page.once('dialog', dialog => dialog.dismiss());
+        await deleteComment.click();
+        assert.equal(await page.evaluate(() => commentsTest.requests.filter(r => r.table === 'comments' && r.action === 'delete').length), 0);
+        await page.evaluate(() => { commentsTest.fail = 'comments:delete'; });
+        page.once('dialog', dialog => dialog.accept());
+        await deleteComment.click();
+        await first.getByRole('status').filter({ hasText: 'Could not delete your comment' }).waitFor();
+        assert.equal(await deleteComment.isEnabled(), true);
+        assert.equal(await first.locator('.comment-btn span').textContent(), '8');
+        await page.evaluate(() => { commentsTest.fail = ''; commentsTest.denyDelete = true; });
+        page.once('dialog', dialog => dialog.accept());
+        await deleteComment.click();
+        await first.getByRole('status').filter({ hasText: 'Could not delete your comment' }).waitFor();
+        assert.equal(await deleteComment.isEnabled(), true, 'A zero-row deletion is not reported as success');
+        await page.evaluate(() => { commentsTest.denyDelete = false; });
+
+        // Replies have their own delete control and update the root's reply count.
+        page.once('dialog', dialog => dialog.accept());
+        await first.locator('[data-comment-id="11"]').getByRole('button', { name: 'Delete your reply', exact: true }).click();
+        await first.getByRole('status').filter({ hasText: 'Comment deleted.' }).waitFor();
+        assert.equal(await first.locator('[data-comment-id="11"]').count(), 0);
+        assert.equal(await first.locator('.comment-btn span').textContent(), '7');
+        await page.evaluate(async () => {
+            const section = document.querySelector('[data-post-id="1"] .post-comments');
+            const reply = { ...commentsTest.comments.find(row => row.id === 2), id: 90, parent_comment_id: 10 };
+            commentsTest.comments.push(reply);
+            commentsTest.likes.push({ comment_id: 90, user_id: 'another-user' });
+            await commentsTest.feed.loadCommentsForPost(1, section);
+            commentsTest.feed.setCommentReply(section, reply);
+        });
+        await first.getByRole('textbox', { name: 'Write a reply', exact: true }).fill('Keep this draft');
+        await page.setViewportSize({ width: 375, height: 950 });
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+        await page.screenshot({ path: path.join(output, 'comment-delete-375.png') });
+        const beforeDelete = await page.evaluate(() => commentsTest.requests.filter(r => r.table === 'comments' && r.action === 'delete').length);
+        page.once('dialog', async dialog => {
+            assert.equal(dialog.message(), 'Delete this comment and all its replies?');
+            await dialog.accept();
+        });
+        await deleteComment.click();
+        await page.evaluate(() => {
+            const section = document.querySelector('[data-post-id="1"] .post-comments');
+            commentsTest.feed.deleteComment(section, commentsTest.comments.find(row => row.id === 10));
+        });
+        await first.getByRole('status').filter({ hasText: 'Comment deleted.' }).waitFor();
+        assert.equal(await page.evaluate(() => commentsTest.requests.filter(r => r.table === 'comments' && r.action === 'delete').length), beforeDelete + 1, 'Repeated deletion is ignored while pending');
+        assert.equal(await first.locator('[data-comment-id="10"], [data-comment-id="90"]').count(), 0);
+        assert.equal(await first.locator('.comment-btn span').textContent(), '6');
+        assert.equal(await input.inputValue(), 'Keep this draft');
+        assert.equal(await first.locator('.feed-reply-context').isVisible(), false, 'Deleting a reply target clears the reply context');
+        assert.equal(await page.evaluate(() => commentsTest.likes.some(row => row.comment_id === 90)), false);
+        page.once('dialog', dialog => dialog.accept());
+        await first.locator('[data-comment-id="12"]').getByRole('button', { name: 'Delete your comment', exact: true }).click();
+        await first.getByRole('status').filter({ hasText: 'Comment deleted.' }).waitFor();
+        assert.equal(await first.locator('[data-comment-id="12"]').count(), 0, 'Image-only comments can be deleted');
+
         // Legacy schema still reads and posts text, without advertising unavailable interactions.
         await page.evaluate(async () => {
             commentsTest.legacy = true;
@@ -197,6 +269,12 @@ async function run() {
         await card(2).getByRole('button', { name: 'Comment', exact: true }).click();
         await card(2).locator('[data-comment-id="13"]').waitFor();
         assert.equal(await card(2).locator('.feed-comment-reply, .feed-comment-like').count(), 0);
+        page.once('dialog', dialog => dialog.accept());
+        await card(2).getByRole('button', { name: 'Delete your comment', exact: true }).click();
+        await card(2).getByRole('status').filter({ hasText: 'Comment deleted.' }).waitFor();
+        assert.equal(await card(2).locator('.comment-btn span').textContent(), '0');
+        assert.equal(await card(2).locator('.feed-comments-empty').count(), 1);
+        assert.equal(await page.evaluate(() => commentsTest.requests.some(r => r.table === 'posts' && r.action === 'update' && r.values.comments_count === 0)), true, 'Legacy deletion syncs the post count');
 
         // A failed fetch offers a retry and remains scoped to its own post.
         await page.evaluate(async () => {
@@ -209,7 +287,7 @@ async function run() {
         await card(2).getByRole('button', { name: 'Try again' }).click();
         await page.waitForFunction(() => !document.querySelector('[data-post-id="2"] .feed-comments-list').getAttribute('aria-busy').includes('true'));
         assert.deepEqual(errors, []);
-        console.log('PASS: inline threads, responsive layout, independent drafts, hide/show, reply expansion, likes and rollback, safe text, failed submission retry, nested replies, image validation/removal/upload/cleanup, counters, legacy fallback, and fetch retry.');
+        console.log('PASS: inline threads, responsive layout, independent drafts, hide/show, reply expansion, likes and rollback, safe text, failed submission retry, nested replies, image validation/removal/upload/cleanup, owner-only deletion, cancellation, deletion failures and retry, duplicate deletion guard, reply cascades, counters, legacy fallback, and fetch retry.');
         console.log('Screenshots: ' + output);
     } finally { await browser.close(); server.close(); }
 }

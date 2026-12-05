@@ -42,7 +42,7 @@
             section.thread = {
                 postData, card, comments: [], profiles: new Map(this.feedProfileMap || []),
                 likes: new Map(), liked: new Set(), pendingLikes: new Set(), expandedReplies: new Set(),
-                features: null, likesAvailable: false, loaded: false, loading: false, submitting: false,
+                features: null, likesAvailable: false, loaded: false, loading: false, submitting: false, deleting: null,
                 replyTo: null, image: null, imagePreview: null
             };
             section.innerHTML = `
@@ -98,14 +98,18 @@
         updateCommentComposer(section) {
             const state = section.thread;
             const input = section.querySelector('textarea');
+            const busy = state.submitting || state.deleting !== null;
             input.style.height = 'auto';
             input.style.height = `${Math.min(input.scrollHeight, 120)}px`;
-            input.disabled = state.submitting;
-            section.querySelector('input[type="file"]').disabled = state.submitting;
-            section.querySelector('.feed-comment-image-preview button').disabled = state.submitting;
-            section.querySelector('.feed-reply-context button').disabled = state.submitting;
+            input.disabled = busy;
+            section.querySelector('input[type="file"]').disabled = busy;
+            section.querySelector('.feed-comment-image-preview button').disabled = busy;
+            section.querySelector('.feed-reply-context button').disabled = busy;
+            section.querySelectorAll('.feed-comment-delete, .feed-comment-reply').forEach(button => {
+                button.disabled = busy || state.loading;
+            });
             const submit = section.querySelector('.feed-comment-submit');
-            submit.disabled = state.submitting || state.loading || (!input.value.trim() && !state.image) || input.value.length > 500;
+            submit.disabled = busy || state.loading || (!input.value.trim() && !state.image) || input.value.length > 500;
             submit.textContent = state.submitting ? 'Posting...' : state.replyTo ? 'Reply' : 'Comment';
         },
 
@@ -307,7 +311,69 @@
                     actions.append(count);
                 }
             }
+            if (this.canDeleteComment(comment)) {
+                const remove = document.createElement('button');
+                remove.type = 'button';
+                remove.className = 'feed-comment-delete';
+                remove.textContent = state.deleting === String(comment.id) ? 'Deleting...' : 'Delete';
+                remove.setAttribute('aria-label', isReply ? 'Delete your reply' : 'Delete your comment');
+                remove.disabled = state.deleting !== null || state.submitting || state.loading;
+                remove.onclick = () => this.deleteComment(section, comment);
+                actions.append(remove);
+            }
             return row;
+        },
+
+        canDeleteComment(comment) {
+            return !!this.currentUser?.id && this.currentUser.id !== 'guest' &&
+                comment.author_id === this.currentUser.id;
+        },
+
+        async deleteComment(section, comment) {
+            const state = section.thread;
+            if (!this.canDeleteComment(comment) || state.deleting !== null || state.submitting || state.loading) return;
+            const hasReplies = state.comments.some(row => String(row.parent_comment_id) === String(comment.id));
+            if (!confirm(hasReplies ? 'Delete this comment and all its replies?' : 'Delete this comment?')) return;
+            state.deleting = String(comment.id);
+            this.renderCommentThread(section);
+            this.updateCommentComposer(section);
+            const status = section.querySelector('.feed-comment-status');
+            status.textContent = 'Deleting comment...';
+            try {
+                const { data, error } = await window.supabaseClient.from('comments').delete()
+                    .eq('id', comment.id).eq('post_id', state.postData.id).eq('author_id', this.currentUser.id).select('id');
+                if (error) throw error;
+                if (!data?.length) throw new Error('Comment was not deleted.');
+                // The database cascades root deletion to its replies and likes.
+                const removed = new Set(state.comments.filter(row => String(row.id) === String(comment.id) ||
+                    String(row.parent_comment_id) === String(comment.id)).map(row => String(row.id)));
+                state.comments = state.comments.filter(row => !removed.has(String(row.id)));
+                state.count = Math.max(0, state.count - removed.size);
+                removed.forEach(id => {
+                    state.likes.delete(id);
+                    state.liked.delete(id);
+                    state.expandedReplies.delete(id);
+                });
+                if (state.replyTo && removed.has(String(state.replyTo.id))) this.setCommentReply(section, null);
+                this.renderCommentThread(section);
+                this.updatePostCommentCount(section);
+                const refreshed = await this.loadCommentsForPost(state.postData.id, section);
+                if (refreshed) {
+                    if (!state.features) {
+                        const { error: countError } = await window.supabaseClient.from('posts')
+                            .update({ comments_count: state.count }).eq('id', state.postData.id);
+                        if (countError) console.warn('Could not sync legacy comment count:', countError);
+                    }
+                    status.textContent = 'Comment deleted.';
+                }
+            } catch (error) {
+                console.error('Failed to delete comment:', error);
+                status.textContent = 'Could not delete your comment. Please try again.';
+            } finally {
+                state.deleting = null;
+                this.renderCommentThread(section);
+                this.updateCommentComposer(section);
+            }
         },
 
         commentTimeAgo(timestamp) {
@@ -418,7 +484,7 @@
             const state = section.thread;
             const input = section.querySelector('textarea');
             const content = input.value.trim();
-            if (state.submitting || state.loading || (!content && !state.image) || content.length > 500) return;
+            if (state.submitting || state.deleting !== null || state.loading || (!content && !state.image) || content.length > 500) return;
             if (!this.currentUser?.id || this.currentUser.id === 'guest') {
                 section.querySelector('.feed-comment-status').textContent = 'Sign in to join the discussion.';
                 return;
