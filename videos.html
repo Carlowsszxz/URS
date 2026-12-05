@@ -12,12 +12,12 @@
     <link rel="stylesheet" href="Styles/typography.css?v=4">
     <link rel="stylesheet" href="Styles/responsive-layout.css?v=2">
     <link rel="stylesheet" href="Styles/reference.css?v=2">
-    <link rel="stylesheet" href="Styles/videos.css?v=2">
+    <link rel="stylesheet" href="Styles/videos.css?v=3">
     <script src="https://unpkg.com/lucide@latest"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="JS/supabase-config.js"></script>
     <script src="JS/shared-app-shell.js?v=13" defer></script>
-    <script src="JS/videos.js?v=2" defer></script>
+    <script src="JS/videos.js?v=3" defer></script>
 </head>
 <body class="course-feed-page unified-app-page videos-page">
     <a class="reference-skip-link" href="#videosMain">Skip to educational videos</a>
@@ -31,99 +31,86 @@
                     <h1>Educational Videos</h1>
                     <p>Explore the events, debates, and perspectives that shaped Philippine history.</p>
                 </div>
-                <div class="library-controls">
-                    <label class="library-search" for="videoSearch">
-                        <i data-lucide="search" aria-hidden="true"></i>
-                        <span class="reference-sr-only">Search educational videos</span>
-                        <input type="search" id="videoSearch" placeholder="Search by title, topic, or creator..." autocomplete="off" aria-controls="videoCollection">
-                    </label>
-                    <div class="library-filters" role="group" aria-label="Video topic">
-                        <button class="filter-btn active" type="button" data-video-filter="all" aria-pressed="true">All videos</button>
-                        <button class="filter-btn" type="button" data-video-filter="early" aria-pressed="false">Early encounters</button>
-                        <button class="filter-btn" type="button" data-video-filter="colonial" aria-pressed="false">Colonial era</button>
-                        <button class="filter-btn" type="button" data-video-filter="revolution" aria-pressed="false">Revolution</button>
-                        <button class="filter-btn" type="button" data-video-filter="rizal" aria-pressed="false">Rizal</button>
+                <section class="video-watch-section" id="videoWatch" aria-labelledby="watchTitle">
+                    <div class="video-watch-stage" id="watchPlayer">
+                        <button class="library-video-art library-video-art--4 video-watch-preview" id="watchPreview" type="button" aria-label="Play First Mass (1521)">
+                            <img class="video-watch-poster" id="watchPoster" alt="" hidden>
+                            <span class="video-play" aria-hidden="true"><i data-lucide="play"></i></span>
+                            <span class="video-channel" id="watchPosterCreator">Knowledge Power TV</span>
+                        </button>
                     </div>
-                </div>
-                <p class="reference-sr-only" id="videoStatus" role="status" aria-live="polite"></p>
-                <section class="library-section" aria-labelledby="videoCollectionTitle">
+                    <div class="video-watch-details">
+                        <div class="resource-topline"><span class="resource-eyebrow" id="watchTopic">Early encounters</span><span class="resource-meta" id="watchMeta">1521 &middot; Historical Timeline</span></div>
+                        <h2 id="watchTitle">First Mass (1521)</h2>
+                        <p class="video-watch-creator" id="watchCreator">Knowledge Power TV</p>
+                        <p class="resource-description" id="watchDescription">Travel back to 1521 and discover the location and significance of the first Catholic Mass in the Philippines. This video examines primary sources and explores the Butuan vs. Limasawa debate.</p>
+                        <div class="video-watch-actions">
+                            <a class="resource-link video-external-link" id="watchExternal" href="https://youtu.be/qQgYPV-mAUY" target="_blank" rel="noopener noreferrer">Open on YouTube <i data-lucide="external-link" aria-hidden="true"></i><span class="reference-sr-only"> (opens in a new tab)</span></a>
+                            <button class="resource-link video-stop-button" id="stopVideo" type="button" hidden><i data-lucide="square" aria-hidden="true"></i>Stop video</button>
+                        </div>
+                    </div>
+                </section>
+                <p class="reference-sr-only" id="watchStatus" role="status" aria-live="polite"></p>
+                <section class="library-section video-collection-section" aria-labelledby="videoCollectionTitle">
                     <div class="library-section-heading">
-                        <span class="section-number" aria-hidden="true">01</span>
-                        <div><h2 id="videoCollectionTitle">Explore the collection</h2><p>Watch in chronological order, or follow a topic that interests you</p></div>
+                        <div><h2 id="videoCollectionTitle">Choose a video</h2><p>Pick a topic to watch in the player above</p></div>
                         <span class="resource-count" id="videoCount">4 videos</span>
                     </div>
-                    <div class="library-list videos-container" id="videoCollection">
-                        <article class="reference-card library-video video-card" data-topic="early" data-video-id="qQgYPV-mAUY" aria-labelledby="videoTitle1">
-                            <div class="video-stage" id="videoStage1">
-                                <button class="library-video-art library-video-art--4 video-preview-button" type="button" aria-label="Play First Mass (1521)">
-                                    <span class="video-number" aria-hidden="true">01</span>
-                                    <span class="video-play" aria-hidden="true"><i data-lucide="play"></i></span>
-                                    <span class="video-channel">Knowledge Power TV</span>
-                                </button>
-                            </div>
-                            <div class="library-video-info">
-                                <div class="resource-topline"><span class="resource-eyebrow">Early encounters</span><span class="resource-meta">1521 &middot; Historical Timeline</span></div>
-                                <h3 id="videoTitle1">First Mass (1521)</h3>
-                                <p class="resource-description">Travel back to 1521 and discover the location and significance of the first Catholic Mass in the Philippines. This video examines primary sources and explores the Butuan vs. Limasawa debate.</p>
-                                <div class="video-actions">
-                                    <button class="resource-link video-watch-button" type="button" aria-pressed="false" aria-controls="videoStage1"><i data-lucide="circle-play" aria-hidden="true"></i><span>Watch video</span></button>
-                                    <a class="resource-link video-external-link" href="https://youtu.be/qQgYPV-mAUY" target="_blank" rel="noopener noreferrer">Open on YouTube <i data-lucide="external-link" aria-hidden="true"></i><span class="reference-sr-only"> (opens in a new tab)</span></a>
-                                </div>
-                            </div>
+                    <div class="library-controls">
+                        <label class="library-search" for="videoSearch">
+                            <i data-lucide="search" aria-hidden="true"></i>
+                            <span class="reference-sr-only">Search educational videos</span>
+                            <input type="search" id="videoSearch" placeholder="Search by title, topic, or creator..." autocomplete="off" aria-controls="videoCollection">
+                        </label>
+                        <div class="library-filters" role="group" aria-label="Video topic">
+                            <button class="filter-btn active" type="button" data-video-filter="all" aria-pressed="true">All videos</button>
+                            <button class="filter-btn" type="button" data-video-filter="early" aria-pressed="false">Early encounters</button>
+                            <button class="filter-btn" type="button" data-video-filter="colonial" aria-pressed="false">Colonial era</button>
+                            <button class="filter-btn" type="button" data-video-filter="revolution" aria-pressed="false">Revolution</button>
+                            <button class="filter-btn" type="button" data-video-filter="rizal" aria-pressed="false">Rizal</button>
+                        </div>
+                    </div>
+                    <p class="reference-sr-only" id="videoStatus" role="status" aria-live="polite"></p>
+                    <div class="videos-container" id="videoCollection">
+                        <article class="video-card is-selected" data-topic="early" data-video-id="qQgYPV-mAUY" data-label="Early encounters" data-meta="1521 · Historical Timeline" data-color="4">
+                            <button class="library-video-art library-video-art--4 video-select" type="button" aria-pressed="true" aria-controls="watchPlayer" aria-labelledby="videoTitle1">
+                                <span class="video-number" aria-hidden="true">01</span>
+                                <span class="video-selection-label">Now watching</span>
+                                <span class="video-play" aria-hidden="true"><i data-lucide="play"></i></span>
+                            </button>
+                            <h3 id="videoTitle1">First Mass (1521)</h3>
+                            <p class="video-tile-creator">Knowledge Power TV</p>
+                            <p class="reference-sr-only" data-description>Travel back to 1521 and discover the location and significance of the first Catholic Mass in the Philippines. This video examines primary sources and explores the Butuan vs. Limasawa debate.</p>
                         </article>
-                        <article class="reference-card library-video video-card" data-topic="colonial" data-video-id="5CwmcUCwuv8" aria-labelledby="videoTitle2">
-                            <div class="video-stage" id="videoStage2">
-                                <button class="library-video-art library-video-art--2 video-preview-button" type="button" aria-label="Play Cavite Mutiny (1872)">
-                                    <span class="video-number" aria-hidden="true">02</span>
-                                    <span class="video-play" aria-hidden="true"><i data-lucide="play"></i></span>
-                                    <span class="video-channel">Xiao Time</span>
-                                </button>
-                            </div>
-                            <div class="library-video-info">
-                                <div class="resource-topline"><span class="resource-eyebrow">Colonial era</span><span class="resource-meta">1872 &middot; Documentary</span></div>
-                                <h3 id="videoTitle2">Cavite Mutiny (1872)</h3>
-                                <p class="resource-description">Learn about the Cavite Mutiny, a significant armed uprising of Filipino soldiers. This video explores the causes, events, and consequences of this important moment in Philippine colonial history.</p>
-                                <div class="video-actions">
-                                    <button class="resource-link video-watch-button" type="button" aria-pressed="false" aria-controls="videoStage2"><i data-lucide="circle-play" aria-hidden="true"></i><span>Watch video</span></button>
-                                    <a class="resource-link video-external-link" href="https://youtu.be/5CwmcUCwuv8" target="_blank" rel="noopener noreferrer">Open on YouTube <i data-lucide="external-link" aria-hidden="true"></i><span class="reference-sr-only"> (opens in a new tab)</span></a>
-                                </div>
-                            </div>
+                        <article class="video-card" data-topic="colonial" data-video-id="5CwmcUCwuv8" data-label="Colonial era" data-meta="1872 · Documentary" data-color="2">
+                            <button class="library-video-art library-video-art--2 video-select" type="button" aria-pressed="false" aria-controls="watchPlayer" aria-labelledby="videoTitle2">
+                                <span class="video-number" aria-hidden="true">02</span>
+                                <span class="video-selection-label" hidden>Now watching</span>
+                                <span class="video-play" aria-hidden="true"><i data-lucide="play"></i></span>
+                            </button>
+                            <h3 id="videoTitle2">Cavite Mutiny (1872)</h3>
+                            <p class="video-tile-creator">Xiao Time</p>
+                            <p class="reference-sr-only" data-description>Learn about the Cavite Mutiny, a significant armed uprising of Filipino soldiers. This video explores the causes, events, and consequences of this important moment in Philippine colonial history.</p>
                         </article>
-                        <article class="reference-card library-video video-card" data-topic="revolution" data-video-id="Dtc9q_V8_hs" aria-labelledby="videoTitle3">
-                            <div class="video-stage" id="videoStage3">
-                                <button class="library-video-art library-video-art--1 video-preview-button" type="button" aria-label="Play Cry of Rebellion (1896)">
-                                    <span class="video-number" aria-hidden="true">03</span>
-                                    <span class="video-play" aria-hidden="true"><i data-lucide="play"></i></span>
-                                    <span class="video-channel">Xiao Time</span>
-                                </button>
-                            </div>
-                            <div class="library-video-info">
-                                <div class="resource-topline"><span class="resource-eyebrow">Revolution</span><span class="resource-meta">1896 &middot; Historical Analysis</span></div>
-                                <h3 id="videoTitle3">Cry of Rebellion (1896)</h3>
-                                <p class="resource-description">Understand the beginning of the Philippine Revolution. This video covers the controversial debate about where and when the Cry of Rebellion actually occurred, featuring multiple historical perspectives.</p>
-                                <div class="video-actions">
-                                    <button class="resource-link video-watch-button" type="button" aria-pressed="false" aria-controls="videoStage3"><i data-lucide="circle-play" aria-hidden="true"></i><span>Watch video</span></button>
-                                    <a class="resource-link video-external-link" href="https://youtu.be/Dtc9q_V8_hs" target="_blank" rel="noopener noreferrer">Open on YouTube <i data-lucide="external-link" aria-hidden="true"></i><span class="reference-sr-only"> (opens in a new tab)</span></a>
-                                </div>
-                            </div>
+                        <article class="video-card" data-topic="revolution" data-video-id="Dtc9q_V8_hs" data-label="Revolution" data-meta="1896 · Historical Analysis" data-color="1">
+                            <button class="library-video-art library-video-art--1 video-select" type="button" aria-pressed="false" aria-controls="watchPlayer" aria-labelledby="videoTitle3">
+                                <span class="video-number" aria-hidden="true">03</span>
+                                <span class="video-selection-label" hidden>Now watching</span>
+                                <span class="video-play" aria-hidden="true"><i data-lucide="play"></i></span>
+                            </button>
+                            <h3 id="videoTitle3">Cry of Rebellion (1896)</h3>
+                            <p class="video-tile-creator">Xiao Time</p>
+                            <p class="reference-sr-only" data-description>Understand the beginning of the Philippine Revolution. This video covers the controversial debate about where and when the Cry of Rebellion actually occurred, featuring multiple historical perspectives.</p>
                         </article>
-                        <article class="reference-card library-video video-card" data-topic="rizal" data-video-id="YPLn_u0x5k4" aria-labelledby="videoTitle4">
-                            <div class="video-stage" id="videoStage4">
-                                <button class="library-video-art library-video-art--3 video-preview-button" type="button" aria-label="Play Retraction of Rizal (1896)">
-                                    <span class="video-number" aria-hidden="true">04</span>
-                                    <span class="video-play" aria-hidden="true"><i data-lucide="play"></i></span>
-                                    <span class="video-channel">Xiao Time HD</span>
-                                </button>
-                            </div>
-                            <div class="library-video-info">
-                                <div class="resource-topline"><span class="resource-eyebrow">Rizal</span><span class="resource-meta">1896 &middot; Documentary</span></div>
-                                <h3 id="videoTitle4">Retraction of Rizal (1896)</h3>
-                                <p class="resource-description">Explore the controversial retraction of Jose Rizal, one of the most debated moments in Philippine history. This video examines the historical evidence and interpretations surrounding this pivotal event.</p>
-                                <div class="video-actions">
-                                    <button class="resource-link video-watch-button" type="button" aria-pressed="false" aria-controls="videoStage4"><i data-lucide="circle-play" aria-hidden="true"></i><span>Watch video</span></button>
-                                    <a class="resource-link video-external-link" href="https://youtu.be/YPLn_u0x5k4" target="_blank" rel="noopener noreferrer">Open on YouTube <i data-lucide="external-link" aria-hidden="true"></i><span class="reference-sr-only"> (opens in a new tab)</span></a>
-                                </div>
-                            </div>
+                        <article class="video-card" data-topic="rizal" data-video-id="YPLn_u0x5k4" data-label="Rizal" data-meta="1896 · Documentary" data-color="3">
+                            <button class="library-video-art library-video-art--3 video-select" type="button" aria-pressed="false" aria-controls="watchPlayer" aria-labelledby="videoTitle4">
+                                <span class="video-number" aria-hidden="true">04</span>
+                                <span class="video-selection-label" hidden>Now watching</span>
+                                <span class="video-play" aria-hidden="true"><i data-lucide="play"></i></span>
+                            </button>
+                            <h3 id="videoTitle4">Retraction of Rizal (1896)</h3>
+                            <p class="video-tile-creator">Xiao Time HD</p>
+                            <p class="reference-sr-only" data-description>Explore the controversial retraction of Jose Rizal, one of the most debated moments in Philippine history. This video examines the historical evidence and interpretations surrounding this pivotal event.</p>
                         </article>
                     </div>
                     <div class="library-empty" id="videoEmpty" hidden>
